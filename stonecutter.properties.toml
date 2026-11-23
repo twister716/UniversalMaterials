@@ -1,0 +1,14 @@
+mod.id = "unimats"
+mod.name = "Universal Materials"
+mod.group = "io.github.twister716.unimats"
+mod.version = "0.1.0"
+mod.authors = "Twister716"
+mod.description = "Unifies and complements materials across tech and magic mods."
+mod.license = "LGPL-3.0-only"
+
+["1.21.1"]
+mod.mc_releases = ["1.21", "1.21.1"]
+
+[neoforge."1.21.1"]
+mod.mc_compat = "[1.21, 1.21.1]"
+deps.neo_loader = "21.1.266"
