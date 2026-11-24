@@ -1,0 +1,13 @@
+{
+  "itemGroup.unimats": "Universal Materials",
+  "item.unimats.tab_icon": "Universal Materials",
+
+  "group.unimats.general": "General",
+
+  "tagprefix.unimats.ingot": "%s Ingot",
+  "tagprefix.unimats.nugget": "%s Nugget",
+  "tagprefix.unimats.dust": "%s Dust",
+  "tagprefix.unimats.block": "Block of %s",
+
+  "material.unimats.tin": "Tin"
+}

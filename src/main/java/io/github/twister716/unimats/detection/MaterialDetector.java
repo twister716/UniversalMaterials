@@ -1,0 +1,73 @@
+package io.github.twister716.unimats.detection;
+
+import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.tag.CommonTags;
+import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.platform.ModSource;
+import io.github.twister716.unimats.platform.Platform;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public final class MaterialDetector {
+    private static final Map<Material, Map<TagPrefix, Set<ModSource>>> DETECTED = new LinkedHashMap<>();
+
+    private MaterialDetector() {
+    }
+
+    public static void detect() {
+        DETECTED.clear();
+        List<ModSource> sources = Platform.INSTANCE.getModSources().stream()
+                .filter(source -> !source.modId().equals(UniMats.MOD_ID))
+                .toList();
+
+        for (Material material : Material.all()) {
+            for (TagPrefix prefix : material.getPrefixes()) {
+                String path = tagFilePath(material, prefix);
+                for (ModSource source : sources) {
+                    if (Files.exists(source.root().resolve(path))) {
+                        DETECTED.computeIfAbsent(material, key -> new LinkedHashMap<>())
+                                .computeIfAbsent(prefix, key -> new LinkedHashSet<>())
+                                .add(source);
+                    }
+                }
+            }
+        }
+
+        logResults();
+    }
+
+    public static boolean isDetected(Material material) {
+        return DETECTED.containsKey(material);
+    }
+
+    public static boolean isDetected(Material material, TagPrefix prefix) {
+        return DETECTED.getOrDefault(material, Map.of()).containsKey(prefix);
+    }
+
+    public static Set<ModSource> getSources(Material material) {
+        Set<ModSource> sources = new LinkedHashSet<>();
+        DETECTED.getOrDefault(material, Map.of()).values().forEach(sources::addAll);
+        return Collections.unmodifiableSet(sources);
+    }
+
+    private static String tagFilePath(Material material, TagPrefix prefix) {
+        return "data/" + CommonTags.NAMESPACE + "/" + CommonTags.ITEM_TAG_DIR + "/"
+                + prefix.getTagFolder() + "/" + material.getName() + ".json";
+    }
+
+    private static void logResults() {
+        DETECTED.forEach((material, prefixes) -> prefixes.forEach((prefix, sources) ->
+                UniMats.LOGGER.info("Detected {} {} from {}", material.getName(), prefix.getId().getPath(),
+                        sources.stream().map(ModSource::modId).collect(Collectors.joining(", ")))));
+        UniMats.LOGGER.info("Detected {} of {} materials", DETECTED.size(), Material.all().size());
+    }
+}

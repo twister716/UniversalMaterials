@@ -25,8 +25,16 @@ repositories {
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
 }
 
-dependencies {
+val localRuntime: Configuration by configurations.creating
 
+configurations.runtimeClasspath {
+    extendsFrom(localRuntime)
+}
+
+dependencies {
+    localRuntime(sc.properties["dev.jei"])
+    localRuntime(sc.properties["dev.jade"])
+    localRuntime(sc.properties["dev.tags_viewer"])
 }
 
 neoForge {

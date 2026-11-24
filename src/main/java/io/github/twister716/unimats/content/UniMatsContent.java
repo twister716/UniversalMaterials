@@ -1,0 +1,149 @@
+package io.github.twister716.unimats.content;
+
+import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.MaterialGroup;
+import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.config.UniMatsConfig;
+import io.github.twister716.unimats.detection.MaterialDetector;
+import io.github.twister716.unimats.platform.Platform;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
+public final class UniMatsContent {
+    private static final Map<Material, Map<TagPrefix, MaterialBlock>> BLOCKS = new LinkedHashMap<>();
+    private static final Map<Material, Map<TagPrefix, Item>> ITEMS = new LinkedHashMap<>();
+    private static final int ROW_SIZE = 9;
+    private static Item tabIcon;
+
+    private UniMatsContent() {
+    }
+
+    public static void registerBlocks(BiConsumer<ResourceLocation, Block> registrar) {
+        forEachEntry((material, prefix) -> {
+            if (!prefix.isBlock()) {
+                return;
+            }
+            MaterialBlock block = new MaterialBlock(material, prefix, blockProperties());
+            registrar.accept(id(material, prefix), block);
+            BLOCKS.computeIfAbsent(material, key -> new LinkedHashMap<>()).put(prefix, block);
+        });
+    }
+
+    public static void registerItems(BiConsumer<ResourceLocation, Item> registrar) {
+        tabIcon = new Item(new Item.Properties());
+        registrar.accept(UniMats.id("tab_icon"), tabIcon);
+        registrar.accept(UniMats.id("section_marker"), SectionMarkers.createItem());
+
+        forEachEntry((material, prefix) -> {
+            Item item = prefix.isBlock()
+                    ? new MaterialBlockItem(BLOCKS.get(material).get(prefix), new Item.Properties())
+                    : new MaterialItem(material, prefix, new Item.Properties());
+            registrar.accept(id(material, prefix), item);
+            ITEMS.computeIfAbsent(material, key -> new LinkedHashMap<>()).put(prefix, item);
+        });
+
+        int count = ITEMS.values().stream().mapToInt(Map::size).sum();
+        UniMats.LOGGER.info("Registered {} items for {} materials", count, ITEMS.size());
+    }
+
+    public static void registerCreativeTabs(BiConsumer<ResourceLocation, CreativeModeTab> registrar) {
+        CreativeModeTab tab = Platform.INSTANCE.creativeTabBuilder()
+                .title(Component.translatable("itemGroup." + UniMats.MOD_ID))
+                .icon(() -> new ItemStack(tabIcon))
+                .displayItems((parameters, output) -> fillCreativeTab(output))
+                .build();
+        registrar.accept(UniMats.id("materials"), tab);
+    }
+
+    private static void fillCreativeTab(CreativeModeTab.Output output) {
+        int index = 0;
+        for (MaterialGroup group : MaterialGroup.all()) {
+            List<Item> items = getOrderedItems(group);
+            if (items.isEmpty()) {
+                continue;
+            }
+
+            output.accept(SectionMarkers.create(SectionMarkers.Type.HEADER, group, index++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+            for (int i = 1; i < ROW_SIZE; i++) {
+                output.accept(SectionMarkers.create(SectionMarkers.Type.HEADER_FILL, group, index++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+            }
+
+            items.forEach(item -> output.accept(item));
+
+            int remainder = items.size() % ROW_SIZE;
+            if (remainder != 0) {
+                for (int i = remainder; i < ROW_SIZE; i++) {
+                    output.accept(SectionMarkers.create(SectionMarkers.Type.PADDING, group, index++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                }
+            }
+        }
+    }
+
+    public static List<Item> getOrderedItems(MaterialGroup group) {
+        List<Item> result = new ArrayList<>();
+        for (Material material : Material.all()) {
+            if (material.getGroup() != group) {
+                continue;
+            }
+            Map<TagPrefix, Item> items = ITEMS.getOrDefault(material, Map.of());
+            for (TagPrefix prefix : TagPrefix.all()) {
+                Item item = items.get(prefix);
+                if (item != null) {
+                    result.add(item);
+                }
+            }
+        }
+        return result;
+    }
+
+    public static Optional<Item> getItem(Material material, TagPrefix prefix) {
+        return Optional.ofNullable(ITEMS.getOrDefault(material, Map.of()).get(prefix));
+    }
+
+    public static Collection<Map<TagPrefix, Item>> allItems() {
+        return Collections.unmodifiableCollection(ITEMS.values());
+    }
+
+    private static void forEachEntry(BiConsumer<Material, TagPrefix> action) {
+        boolean registerAll = UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
+        for (Material material : Material.all()) {
+            if (!MaterialDetector.isDetected(material)) {
+                continue;
+            }
+            for (TagPrefix prefix : material.getPrefixes()) {
+                if (registerAll || MaterialDetector.isDetected(material, prefix)) {
+                    action.accept(material, prefix);
+                }
+            }
+        }
+    }
+
+    private static ResourceLocation id(Material material, TagPrefix prefix) {
+        return UniMats.id(prefix.getItemPath(material));
+    }
+
+    private static BlockBehaviour.Properties blockProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(5.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.METAL);
+    }
+}

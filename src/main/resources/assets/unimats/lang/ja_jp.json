@@ -1,0 +1,13 @@
+{
+  "itemGroup.unimats": "Universal Materials",
+  "item.unimats.tab_icon": "Universal Materials",
+
+  "group.unimats.general": "一般",
+
+  "tagprefix.unimats.ingot": "%sインゴット",
+  "tagprefix.unimats.nugget": "%s塊",
+  "tagprefix.unimats.dust": "%sの粉",
+  "tagprefix.unimats.block": "%sブロック",
+
+  "material.unimats.tin": "錫"
+}
