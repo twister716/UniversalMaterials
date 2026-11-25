@@ -14,12 +14,21 @@ import java.util.Optional;
 
 public final class MaterialGroup {
     private static final Map<ResourceLocation, MaterialGroup> REGISTRY = new LinkedHashMap<>();
+    private static final int DEFAULT_COLOR = 0xDBDBDB;
+    private static final int DEFAULT_TEXT_COLOR = 0x404040;
 
     private final ResourceLocation id;
     @Nullable
     private final String modId;
     @Nullable
     private ResourceLocation banner;
+    private int gradientStart = DEFAULT_COLOR;
+    private int gradientEnd = DEFAULT_COLOR;
+    @Nullable
+    private ResourceLocation icon;
+    private int textColor = DEFAULT_TEXT_COLOR;
+    @Nullable
+    private Integer textShadowColor;
 
     private MaterialGroup(ResourceLocation id, @Nullable String modId) {
         this.id = id;
@@ -68,6 +77,58 @@ public final class MaterialGroup {
     public MaterialGroup withBanner(ResourceLocation texture) {
         this.banner = texture;
         return this;
+    }
+
+    /**
+     * Draws the default header bar as a horizontal gradient between two RGB colors.
+     */
+    public MaterialGroup withGradient(int start, int end) {
+        this.gradientStart = start;
+        this.gradientEnd = end;
+        return this;
+    }
+
+    /**
+     * Shows this item at the left of the creative tab header.
+     */
+    public MaterialGroup withIcon(String item) {
+        this.icon = UniMats.parse(item);
+        return this;
+    }
+
+    public MaterialGroup withTextColor(int color) {
+        this.textColor = color;
+        this.textShadowColor = null;
+        return this;
+    }
+
+    /**
+     * Sets the header text color and draws a 1px shadow in the given color.
+     */
+    public MaterialGroup withTextColor(int color, int shadowColor) {
+        this.textColor = color;
+        this.textShadowColor = shadowColor;
+        return this;
+    }
+
+    public Optional<ResourceLocation> getIcon() {
+        return Optional.ofNullable(icon);
+    }
+
+    public int getTextColor() {
+        return textColor;
+    }
+
+    public Optional<Integer> getTextShadowColor() {
+        return Optional.ofNullable(textShadowColor);
+    }
+
+    public int getGradientStart() {
+        return gradientStart;
+    }
+
+    public int getGradientEnd() {
+        return gradientEnd;
     }
 
     public Optional<ResourceLocation> getBanner() {

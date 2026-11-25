@@ -21,6 +21,7 @@ public final class UnificationMap {
     private final Map<Item, Item> targets = new LinkedHashMap<>();
     private final Map<Item, TagKey<Item>> tags = new LinkedHashMap<>();
     private final Map<ResourceLocation, Item> tagTargets = new LinkedHashMap<>();
+    private final Map<Item, TagKey<Item>> targetTags = new LinkedHashMap<>();
 
     private UnificationMap() {
     }
@@ -39,6 +40,7 @@ public final class UnificationMap {
         UniMatsContent.forEachUnificationTarget((material, prefix, target) -> {
             TagKey<Item> tag = prefix.itemTag(material);
             Optional<String> variant = prefix.getOreVariant();
+            map.targetTags.putIfAbsent(target, tag);
             if (variant.isEmpty()) {
                 map.tagTargets.put(tag.location(), target);
             }
@@ -65,6 +67,10 @@ public final class UnificationMap {
 
     public Optional<TagKey<Item>> getTag(Item item) {
         return Optional.ofNullable(tags.get(item));
+    }
+
+    public Optional<TagKey<Item>> getTagOfTarget(Item target) {
+        return Optional.ofNullable(targetTags.get(target));
     }
 
     public Optional<Item> getTargetForTag(ResourceLocation tag) {

@@ -3,9 +3,12 @@ package io.github.twister716.unimats.client;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.content.SectionMarkers;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -13,9 +16,7 @@ import java.util.Optional;
 public final class SectionHeaderRenderer {
     private static final int WIDTH = 162;
     private static final int HEIGHT = 18;
-    private static final int BAR_COLOR = 0xFFDBDBDB;
-    private static final int BAR_SHADOW_COLOR = 0xFFA8A8A8;
-    private static final int TEXT_COLOR = 0xFF404040;
+    private static final float SHADOW_SCALE = 0.77F;
 
     private SectionHeaderRenderer() {
     }
@@ -32,14 +33,42 @@ public final class SectionHeaderRenderer {
         return true;
     }
 
+    private static int lerp(int from, int to, float t) {
+        int red = Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * t);
+        int green = Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * t);
+        int blue = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * t);
+        return (red << 16) | (green << 8) | blue;
+    }
+
+    private static int scale(int color, float factor) {
+        int red = Math.round(((color >> 16) & 0xFF) * factor);
+        int green = Math.round(((color >> 8) & 0xFF) * factor);
+        int blue = Math.round((color & 0xFF) * factor);
+        return (red << 16) | (green << 8) | blue;
+    }
+
     private static void renderHeader(GuiGraphics graphics, MaterialGroup group, int x, int y) {
         Optional<ResourceLocation> banner = group.getBanner();
         if (banner.isPresent()) {
             graphics.blit(banner.get(), x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         } else {
-            graphics.fill(x, y, x + WIDTH, y + HEIGHT, BAR_SHADOW_COLOR);
-            graphics.fill(x, y, x + WIDTH - 1, y + HEIGHT - 1, BAR_COLOR);
+            for (int column = 0; column < WIDTH; column++) {
+                int color = lerp(group.getGradientStart(), group.getGradientEnd(), column / (float) (WIDTH - 1));
+                int shadow = scale(color, SHADOW_SCALE);
+                if (column == WIDTH - 1) {
+                    graphics.fill(x + column, y, x + column + 1, y + HEIGHT, 0xFF000000 | shadow);
+                } else {
+                    graphics.fill(x + column, y, x + column + 1, y + HEIGHT - 1, 0xFF000000 | color);
+                    graphics.fill(x + column, y + HEIGHT - 1, x + column + 1, y + HEIGHT, 0xFF000000 | shadow);
+                }
+            }
         }
-        graphics.drawString(Minecraft.getInstance().font, group.getDisplayName(), x + 4, y + 5, TEXT_COLOR, false);
+        Optional<Item> icon = group.getIcon().flatMap(BuiltInRegistries.ITEM::getOptional);
+        icon.ifPresent(item -> graphics.renderItem(new ItemStack(item), x + 1, y + 1));
+        int textX = icon.isPresent() ? x + 19 : x + 4;
+        Font font = Minecraft.getInstance().font;
+        group.getTextShadowColor().ifPresent(shadow ->
+                graphics.drawString(font, group.getDisplayName(), textX + 1, y + 6, 0xFF000000 | shadow, false));
+        graphics.drawString(font, group.getDisplayName(), textX, y + 5, 0xFF000000 | group.getTextColor(), false);
     }
 }

@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.config.UniMatsConfig;
+import io.github.twister716.unimats.recipe.RecipeGenerator;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -46,7 +47,13 @@ public final class RecipeUnifier {
         });
         UniMats.LOGGER.info("Built unification map with {} items", map.size());
 
-        UniMatsConfig.Unification config = UniMatsConfig.get().getUnification();
+        UniMatsConfig settings = UniMatsConfig.get();
+        UniMatsConfig.Unification config = settings.getUnification();
+        boolean removeDuplicates = settings.isRemoveDuplicateRecipes() && config.recipeOutputs();
+        if (settings.isGenerateRecipes() || removeDuplicates) {
+            RecipeGenerator.generate(recipes, map, settings.isGenerateRecipes(), removeDuplicates);
+        }
+
         if (map.size() == 0 || !(config.recipeOutputs() || config.recipeInputs())) {
             return;
         }

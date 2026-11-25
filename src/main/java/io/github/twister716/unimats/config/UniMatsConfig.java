@@ -23,6 +23,8 @@ public final class UniMatsConfig {
 
     private PrefixRegistrationMode prefixRegistration = PrefixRegistrationMode.DETECTED;
     private boolean debugRegisterAll = false;
+    private boolean generateRecipes = true;
+    private boolean removeDuplicateRecipes = true;
     private Unification unification = new Unification();
 
     public static UniMatsConfig get() {
@@ -35,6 +37,14 @@ public final class UniMatsConfig {
 
     public boolean isDebugRegisterAll() {
         return debugRegisterAll;
+    }
+
+    public boolean isGenerateRecipes() {
+        return generateRecipes;
+    }
+
+    public boolean isRemoveDuplicateRecipes() {
+        return removeDuplicateRecipes;
     }
 
     public Unification getUnification() {
