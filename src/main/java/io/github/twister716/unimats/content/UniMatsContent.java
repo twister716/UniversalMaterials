@@ -18,8 +18,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -117,8 +115,8 @@ public final class UniMatsContent {
         return Optional.ofNullable(ITEMS.getOrDefault(material, Map.of()).get(prefix));
     }
 
-    public static Collection<Map<TagPrefix, Item>> allItems() {
-        return Collections.unmodifiableCollection(ITEMS.values());
+    public static void forEachRegistered(BiConsumer<Material, TagPrefix> action) {
+        ITEMS.forEach((material, items) -> items.keySet().forEach(prefix -> action.accept(material, prefix)));
     }
 
     private static void forEachEntry(BiConsumer<Material, TagPrefix> action) {
@@ -135,7 +133,7 @@ public final class UniMatsContent {
         }
     }
 
-    private static ResourceLocation id(Material material, TagPrefix prefix) {
+    public static ResourceLocation id(Material material, TagPrefix prefix) {
         return UniMats.id(prefix.getItemPath(material));
     }
 
