@@ -23,6 +23,7 @@ repositories {
     }
     strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+    strictMaven("https://modmaven.dev", "ModMaven", "mekanism")
 }
 
 val localRuntime: Configuration by configurations.creating
@@ -33,6 +34,7 @@ configurations.runtimeClasspath {
 
 dependencies {
     compileOnly(sc.properties["dev.jei"])
+    compileOnly(sc.properties["deps.mekanism_api"])
     localRuntime(sc.properties["dev.jei"])
     localRuntime(sc.properties["dev.jade"])
     localRuntime(sc.properties["dev.tags_viewer"])

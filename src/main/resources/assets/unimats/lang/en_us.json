@@ -18,6 +18,13 @@
   "tagprefix.unimats.deepslate_ore": "Deepslate %s Ore",
   "tagprefix.unimats.netherrack_ore": "Nether %s Ore",
   "tagprefix.unimats.end_stone_ore": "End %s Ore",
+  "tagprefix.unimats.clump": "%s Clump",
+  "tagprefix.unimats.shard": "%s Shard",
+  "tagprefix.unimats.crystal": "%s Crystal",
+  "tagprefix.unimats.dirty_dust": "Dirty %s Dust",
+
+  "slurry.unimats.dirty": "Dirty %s Slurry",
+  "slurry.unimats.clean": "Clean %s Slurry",
 
   "material.unimats.iron": "Iron",
   "material.unimats.gold": "Gold",

@@ -2,6 +2,7 @@ package io.github.twister716.unimats.platform.neoforge;
 
 //? if neoforge {
 import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.resource.GeneratedData;
 import io.github.twister716.unimats.resource.GeneratedPack;
@@ -26,6 +27,9 @@ public final class UniMatsNeoForge {
         event.register(Registries.BLOCK, helper -> UniMatsContent.registerBlocks(helper::register));
         event.register(Registries.ITEM, helper -> UniMatsContent.registerItems(helper::register));
         event.register(Registries.CREATIVE_MODE_TAB, helper -> UniMatsContent.registerCreativeTabs(helper::register));
+        if (MekanismCompat.isLoaded()) {
+            MekanismRegistration.register(event);
+        }
     }
 
     private static void onAddPackFinders(AddPackFindersEvent event) {

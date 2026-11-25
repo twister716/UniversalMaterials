@@ -39,6 +39,10 @@ public final class TagPrefix {
                     .requiresCorrectToolForDrops().sound(SoundType.STONE))
             .oreRelated()
             .build();
+    public static final TagPrefix CLUMP = mekanism("clump", "clumps/%s", "%s_clump");
+    public static final TagPrefix SHARD = mekanism("shard", "shards/%s", "%s_shard");
+    public static final TagPrefix CRYSTAL = mekanism("crystal", "crystals/%s", "%s_crystal");
+    public static final TagPrefix DIRTY_DUST = mekanism("dirty_dust", "dirty_dusts/%s", "dirty_%s_dust");
     public static final TagPrefix ORE = ore("ore", "%s_ore", "stone", "ores_in_ground/stone",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
@@ -63,6 +67,13 @@ public final class TagPrefix {
     private final boolean oreRelated;
     @Nullable
     private final ResourceLocation oreGround;
+    @Nullable
+    private final String requiredMod;
+    @Nullable
+    private final ExternalTexture externalTexture;
+    @Nullable
+    private final ResourceLocation creativeGroup;
+    private final List<ResourceLocation> parentTags;
 
     private TagPrefix(Builder builder) {
         this.id = builder.id;
@@ -73,6 +84,10 @@ public final class TagPrefix {
         this.oreVariant = builder.oreVariant;
         this.oreRelated = builder.oreRelated;
         this.oreGround = builder.oreGround;
+        this.requiredMod = builder.requiredMod;
+        this.externalTexture = builder.externalTexture;
+        this.creativeGroup = builder.creativeGroup;
+        this.parentTags = List.copyOf(builder.parentTags);
     }
 
     /**
@@ -100,6 +115,16 @@ public final class TagPrefix {
             builder.extraTag(groundTag);
         }
         return builder.build();
+    }
+
+    private static TagPrefix mekanism(String name, String tagPattern, String idPattern) {
+        return builder(name, tagPattern, idPattern)
+                .oreRelated()
+                .requiresMod("mekanism")
+                .creativeGroup(UniMats.id("mekanism"))
+                .parentTag(UniMats.id("mekanism", tagPattern.substring(0, tagPattern.indexOf('/'))))
+                .externalTexture(new ExternalTexture("mekanism", "item/" + name + "_%s", "iron", name.equals("dirty_dust")))
+                .build();
     }
 
     public static Optional<TagPrefix> get(ResourceLocation id) {
@@ -158,8 +183,28 @@ public final class TagPrefix {
         return Optional.ofNullable(oreGround);
     }
 
+    public Optional<String> getRequiredMod() {
+        return Optional.ofNullable(requiredMod);
+    }
+
+    public Optional<ExternalTexture> getExternalTexture() {
+        return Optional.ofNullable(externalTexture);
+    }
+
+    public Optional<ResourceLocation> getCreativeGroup() {
+        return Optional.ofNullable(creativeGroup);
+    }
+
+    public List<ResourceLocation> getParentTags() {
+        return parentTags;
+    }
+
     public ResourceLocation tagId(Material material) {
-        return UniMats.id(CommonTags.NAMESPACE, String.format(tagPattern, material.getName()));
+        return tagId(material.getName());
+    }
+
+    public ResourceLocation tagId(String materialName) {
+        return UniMats.id(CommonTags.NAMESPACE, String.format(tagPattern, materialName));
     }
 
     public TagKey<Item> itemTag(Material material) {
@@ -183,6 +228,13 @@ public final class TagPrefix {
         private boolean oreRelated;
         @Nullable
         private ResourceLocation oreGround;
+        @Nullable
+        private String requiredMod;
+        @Nullable
+        private ExternalTexture externalTexture;
+        @Nullable
+        private ResourceLocation creativeGroup;
+        private final List<ResourceLocation> parentTags = new ArrayList<>();
 
         private Builder(ResourceLocation id, String tagPattern, String idPattern) {
             this.id = id;
@@ -222,6 +274,36 @@ public final class TagPrefix {
 
         public Builder oreGround(ResourceLocation texture) {
             this.oreGround = texture;
+            return this;
+        }
+
+        /**
+         * Only registers this prefix when the given mod is loaded.
+         */
+        public Builder requiresMod(String modId) {
+            this.requiredMod = modId;
+            return this;
+        }
+
+        public Builder externalTexture(ExternalTexture texture) {
+            this.externalTexture = texture;
+            return this;
+        }
+
+        /**
+         * Shows items of this prefix in the given material group of the creative tab,
+         * instead of the material's own group.
+         */
+        public Builder creativeGroup(ResourceLocation group) {
+            this.creativeGroup = group;
+            return this;
+        }
+
+        /**
+         * Adds each material tag of this prefix (e.g. c:clumps/tin) to another tag (e.g. mekanism:clumps).
+         */
+        public Builder parentTag(ResourceLocation tag) {
+            this.parentTags.add(tag);
             return this;
         }
 

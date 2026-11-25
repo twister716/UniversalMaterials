@@ -82,6 +82,25 @@ public final class BaseTextures {
         return Files.exists(path) ? read(path) : Optional.empty();
     }
 
+    public static boolean modTextureExists(String modId, String path) {
+        return modTexturePath(modId, path).filter(Files::exists).isPresent();
+    }
+
+    public static Optional<BufferedImage> readModTexture(String modId, String path) {
+        return modTexturePath(modId, path).filter(Files::exists).flatMap(BaseTextures::read).map(image -> {
+            BufferedImage frame = new BufferedImage(image.getWidth(), image.getWidth(), BufferedImage.TYPE_INT_ARGB);
+            frame.getGraphics().drawImage(image, 0, 0, null);
+            return frame;
+        });
+    }
+
+    private static Optional<Path> modTexturePath(String modId, String path) {
+        return Platform.INSTANCE.getModSources().stream()
+                .filter(source -> source.modId().equals(modId))
+                .findFirst()
+                .map(source -> source.root().resolve("assets/" + modId + "/textures/" + path + ".png"));
+    }
+
     public static Optional<BufferedImage> readVanilla(ResourceLocation location) {
         IoSupplier<InputStream> supplier = Minecraft.getInstance().getVanillaPackResources()
                 .getResource(PackType.CLIENT_RESOURCES, location);

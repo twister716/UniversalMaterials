@@ -46,6 +46,9 @@ public final class GeneratedData {
         for (String extra : prefix.getExtraTags()) {
             tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, extra, item);
         }
+        for (ResourceLocation parent : prefix.getParentTags()) {
+            tag(CommonTags.ITEM_TAG_DIR, parent.getNamespace(), parent.getPath(), "#" + CommonTags.NAMESPACE + ":" + child);
+        }
 
         if (prefix.isBlock()) {
             tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, child, item);

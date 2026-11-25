@@ -4,6 +4,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
 import io.github.twister716.unimats.platform.Platform;
@@ -92,14 +93,18 @@ public final class UniMatsContent {
         }
     }
 
+    private static MaterialGroup getCreativeGroup(Material material, TagPrefix prefix) {
+        return prefix.getCreativeGroup().flatMap(MaterialGroup::get).orElse(material.getGroup());
+    }
+
     public static List<Item> getOrderedItems(MaterialGroup group) {
         List<Item> result = new ArrayList<>();
         for (Material material : Material.all()) {
-            if (material.getGroup() != group) {
-                continue;
-            }
             Map<TagPrefix, Item> items = ITEMS.getOrDefault(material, Map.of());
             for (TagPrefix prefix : TagPrefix.all()) {
+                if (getCreativeGroup(material, prefix) != group) {
+                    continue;
+                }
                 Optional<Item> existing = material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional);
                 Item item = existing.orElse(items.get(prefix));
                 if (item != null) {
@@ -136,21 +141,36 @@ public final class UniMatsContent {
     }
 
     private static void forEachEntry(BiConsumer<Material, TagPrefix> action) {
-        boolean debugAll = UniMatsConfig.get().isDebugRegisterAll();
-        boolean registerAll = debugAll || UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
         for (Material material : Material.all()) {
-            if (!debugAll && !MaterialDetector.isDetected(material)) {
-                continue;
-            }
             for (TagPrefix prefix : material.getPrefixes()) {
-                if (material.getExistingItem(prefix).isPresent()) {
-                    continue;
-                }
-                if (registerAll || prefix.isOreRelated() || MaterialDetector.isDetected(material, prefix)) {
+                if (shouldRegister(material, prefix)) {
                     action.accept(material, prefix);
                 }
             }
         }
+    }
+
+    public static boolean shouldRegister(Material material, TagPrefix prefix) {
+        boolean debugAll = UniMatsConfig.get().isDebugRegisterAll();
+        boolean registerAll = debugAll || UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
+        if (!debugAll && !MaterialDetector.isDetected(material)) {
+            return false;
+        }
+        if (material.getExistingItem(prefix).isPresent()) {
+            return false;
+        }
+        if (prefix.getRequiredMod().filter(mod -> !Platform.INSTANCE.isModLoaded(mod)).isPresent()) {
+            return false;
+        }
+        if (prefix.getRequiredMod().filter(MekanismCompat.MOD_ID::equals).isPresent() && MekanismCompat.isNative(material)) {
+            return false;
+        }
+        return registerAll || prefix.isOreRelated() || isRequiredByProcessing(material, prefix)
+                || MaterialDetector.isDetected(material, prefix);
+    }
+
+    private static boolean isRequiredByProcessing(Material material, TagPrefix prefix) {
+        return prefix == TagPrefix.DUST && material.hasOre() && Platform.INSTANCE.isModLoaded("mekanism");
     }
 
     public static ResourceLocation id(Material material, TagPrefix prefix) {

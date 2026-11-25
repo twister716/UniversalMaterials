@@ -7,6 +7,8 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
+import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,6 +68,9 @@ public final class RecipeGenerator {
         generator.removeDuplicates = removeDuplicates;
         if (generate) {
             targets.forEach(generator::addMaterial);
+            if (MekanismCompat.isLoaded()) {
+                MekanismRecipes.generate(recipes, targets);
+            }
         }
 
         int removed = 0;

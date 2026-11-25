@@ -7,6 +7,7 @@ public final class TextureColorizer {
     private static final float SHADOW = 0.35F;
     private static final float HIGHLIGHT = 0.55F;
     private static final float MAX_HUE_SHIFT = 0.04F;
+    private static final float GRAY_SATURATION = 0.15F;
 
     private TextureColorizer() {
     }
@@ -53,6 +54,35 @@ public final class TextureColorizer {
                         | shade(blue, t));
             }
         }
+        return result;
+    }
+
+    /**
+     * Desaturates an already colored texture and colors it again. With {@code keepGray},
+     * pixels that have almost no color keep their original color.
+     */
+    public static BufferedImage recolor(BufferedImage image, int color, boolean keepGray) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        BufferedImage gray = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage kept = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = image.getRGB(x, y);
+                if ((argb >>> 24) == 0) {
+                    continue;
+                }
+                float[] hsb = Color.RGBtoHSB((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, null);
+                if (keepGray && hsb[1] < GRAY_SATURATION) {
+                    kept.setRGB(x, y, argb);
+                } else {
+                    int value = Math.round(luminance(argb) * 255.0F);
+                    gray.setRGB(x, y, (argb & 0xFF000000) | (value << 16) | (value << 8) | value);
+                }
+            }
+        }
+        BufferedImage result = colorize(gray, color);
+        result.getGraphics().drawImage(kept, 0, 0, null);
         return result;
     }
 

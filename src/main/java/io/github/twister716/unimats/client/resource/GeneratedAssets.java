@@ -2,6 +2,7 @@ package io.github.twister716.unimats.client.resource;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.tag.ExternalTexture;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.client.texture.BaseTextures;
 import io.github.twister716.unimats.client.texture.TextureColorizer;
@@ -59,6 +60,21 @@ public final class GeneratedAssets {
             return;
         }
 
+        Optional<ExternalTexture> externalTexture = prefix.getExternalTexture();
+        if (custom.isEmpty() && externalTexture.isPresent()) {
+            ExternalTexture source = externalTexture.get();
+            String own = String.format(source.materialPattern(), material.getName());
+            if (BaseTextures.modTextureExists(source.modId(), own)) {
+                json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + source.modId() + ":" + own + "\"}}");
+            } else {
+                json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + UniMats.MOD_ID + ":item/material/" + name + "\"}}");
+                externalTexture(source, material).ifPresentOrElse(
+                        image -> png("textures/item/material/" + name, image),
+                        () -> UniMats.LOGGER.warn("No base texture for {} {}", material, prefix));
+            }
+            return;
+        }
+
         String texture = custom.orElse(UniMats.MOD_ID + ":item/material/" + name);
         json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + texture + "\"}}");
         if (custom.isEmpty()) {
@@ -76,6 +92,12 @@ public final class GeneratedAssets {
         return TextureColorizer.colorize(base, material.getColor());
     }
 
+    private static Optional<BufferedImage> externalTexture(ExternalTexture source, Material material) {
+        String template = String.format(source.materialPattern(), source.templateMaterial());
+        return BaseTextures.readModTexture(source.modId(), template)
+                .map(image -> TextureColorizer.recolor(image, material.getColor(), source.keepGrayPixels()));
+    }
+
     private static Optional<BufferedImage> oreTexture(Material material, ResourceLocation ground) {
         Optional<BufferedImage> background = BaseTextures.readVanilla(ground);
         Optional<BufferedImage> overlay = material.getOreStyle().flatMap(BaseTextures::getOreOverlay);
@@ -87,6 +109,15 @@ public final class GeneratedAssets {
         graphics.drawImage(TextureColorizer.colorizeOre(overlay.get(), material.getRawColor()), 0, 0, result.getWidth(), result.getHeight(), null);
         graphics.dispose();
         return Optional.of(result);
+    }
+
+    private void png(String path, BufferedImage image) {
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            ImageIO.write(image, "png", output);
+            files.put(UniMats.id(path + ".png"), output.toByteArray());
+        } catch (IOException e) {
+            UniMats.LOGGER.error("Failed to write texture {}", path, e);
+        }
     }
 
     private void json(String path, String content) {
@@ -102,12 +133,6 @@ public final class GeneratedAssets {
             return;
         }
 
-        BufferedImage colored = image.get();
-        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            ImageIO.write(colored, "png", output);
-            files.put(UniMats.id(path + ".png"), output.toByteArray());
-        } catch (IOException e) {
-            UniMats.LOGGER.error("Failed to write texture {}", path, e);
-        }
+        png(path, image.get());
     }
 }

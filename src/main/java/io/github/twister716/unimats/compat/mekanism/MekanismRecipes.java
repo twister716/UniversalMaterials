@@ -1,0 +1,134 @@
+package io.github.twister716.unimats.compat.mekanism;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.tag.TagPrefix;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+public final class MekanismRecipes {
+    private static final String TEMPLATE = "tin";
+    private static final String TEMPLATE_PATH = "processing/" + TEMPLATE + "/";
+    private static final Set<String> STEPS = Set.of("clump", "crystal", "dirty_dust", "dust", "shard", "slurry", "ore");
+    private static final Map<String, TagPrefix> ORES = Map.of(
+            "mekanism:" + TEMPLATE + "_ore", TagPrefix.ORE,
+            "mekanism:deepslate_" + TEMPLATE + "_ore", TagPrefix.DEEPSLATE_ORE,
+            "mekanism:netherrack_" + TEMPLATE + "_ore", TagPrefix.NETHERRACK_ORE,
+            "mekanism:end_stone_" + TEMPLATE + "_ore", TagPrefix.END_STONE_ORE
+    );
+    private static final Map<String, TagPrefix> ITEMS = Map.of(
+            "clump", TagPrefix.CLUMP,
+            "shard", TagPrefix.SHARD,
+            "crystal", TagPrefix.CRYSTAL,
+            "dirty_dust", TagPrefix.DIRTY_DUST,
+            "dust", TagPrefix.DUST
+    );
+
+    private MekanismRecipes() {
+    }
+
+    public static void generate(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets) {
+        Map<String, JsonObject> templates = new LinkedHashMap<>();
+        recipes.forEach((id, recipe) -> {
+            if (id.getNamespace().equals(MekanismCompat.MOD_ID) && id.getPath().startsWith(TEMPLATE_PATH)
+                    && recipe instanceof JsonObject object) {
+                String path = id.getPath().substring(TEMPLATE_PATH.length());
+                if (STEPS.contains(path.substring(0, path.indexOf('/')))) {
+                    templates.put(path, object);
+                }
+            }
+        });
+        if (templates.isEmpty()) {
+            UniMats.LOGGER.warn("Mekanism processing recipes for {} were not found, skipping Mekanism processing", TEMPLATE);
+            return;
+        }
+
+        JsonObject stoneOre = templates.get("ore/from_raw");
+        if (stoneOre != null) {
+            templates.put("ore/netherrack_from_raw", groundVariant(stoneOre, "c:netherracks", "mekanism:netherrack_" + TEMPLATE + "_ore"));
+            templates.put("ore/end_stone_from_raw", groundVariant(stoneOre, "c:end_stones", "mekanism:end_stone_" + TEMPLATE + "_ore"));
+        }
+
+        int count = 0;
+        for (Material material : MekanismCompat.getProcessedMaterials()) {
+            Map<TagPrefix, Item> items = targets.getOrDefault(material, Map.of());
+            for (Map.Entry<String, JsonObject> template : templates.entrySet()) {
+                JsonObject recipe = template.getValue().deepCopy();
+                if (rewrite(recipe, material, items)) {
+                    recipes.put(UniMats.id("mekanism/" + material.getName() + "/" + template.getKey()), recipe);
+                    count++;
+                }
+            }
+        }
+        UniMats.LOGGER.info("Generated {} Mekanism processing recipes", count);
+    }
+
+    private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {
+        JsonObject recipe = template.deepCopy();
+        if (recipe.get("extra_input") instanceof JsonObject extra) {
+            extra.addProperty("tag", groundTag);
+        }
+        if (recipe.get("output") instanceof JsonObject result) {
+            result.addProperty("id", output);
+        }
+        return recipe;
+    }
+
+    private static boolean rewrite(JsonElement element, Material material, Map<TagPrefix, Item> items) {
+        if (element instanceof JsonObject object) {
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                if (entry.getValue() instanceof JsonPrimitive primitive && primitive.isString()) {
+                    String replaced = replace(primitive.getAsString(), material, items);
+                    if (replaced == null) {
+                        return false;
+                    }
+                    entry.setValue(new JsonPrimitive(replaced));
+                } else if (!rewrite(entry.getValue(), material, items)) {
+                    return false;
+                }
+            }
+        } else if (element instanceof JsonArray array) {
+            for (JsonElement child : array) {
+                if (!rewrite(child, material, items)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static String replace(String value, Material material, Map<TagPrefix, Item> items) {
+        if (value.equals("mekanism:dirty_" + TEMPLATE)) {
+            return MekanismCompat.dirtySlurry(material).toString();
+        }
+        if (value.equals("mekanism:clean_" + TEMPLATE)) {
+            return MekanismCompat.cleanSlurry(material).toString();
+        }
+        TagPrefix ore = ORES.get(value);
+        if (ore != null) {
+            Item target = items.get(ore);
+            return target == null ? null : BuiltInRegistries.ITEM.getKey(target).toString();
+        }
+        for (Map.Entry<String, TagPrefix> item : ITEMS.entrySet()) {
+            if (value.equals("mekanism:" + item.getKey() + "_" + TEMPLATE)) {
+                Item target = items.get(item.getValue());
+                return target == null ? null : BuiltInRegistries.ITEM.getKey(target).toString();
+            }
+        }
+        for (TagPrefix prefix : TagPrefix.all()) {
+            if (value.equals(prefix.tagId(TEMPLATE).toString())) {
+                return items.containsKey(prefix) ? prefix.tagId(material).toString() : null;
+            }
+        }
+        return value.endsWith("_" + TEMPLATE) || value.endsWith("/" + TEMPLATE) ? null : value;
+    }
+}

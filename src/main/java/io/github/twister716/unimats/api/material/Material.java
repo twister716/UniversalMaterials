@@ -235,7 +235,8 @@ public final class Material {
         public Builder ore(String style) {
             this.oreStyle = style;
             Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,
-                    TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE);
+                    TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE,
+                    TagPrefix.CLUMP, TagPrefix.SHARD, TagPrefix.CRYSTAL, TagPrefix.DIRTY_DUST);
             return this;
         }
 
