@@ -2,7 +2,8 @@ package io.github.twister716.unimats.platform.neoforge;
 
 //? if neoforge {
 import io.github.twister716.unimats.UniMats;
-import io.github.twister716.unimats.client.resource.GeneratedPack;
+import io.github.twister716.unimats.client.resource.GeneratedAssets;
+import io.github.twister716.unimats.resource.GeneratedPack;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.neoforged.api.distmarker.Dist;
@@ -21,7 +22,7 @@ public final class UniMatsNeoForgeClient {
             return;
         }
         event.addRepositorySource(consumer -> {
-            Pack pack = GeneratedPack.create();
+            Pack pack = GeneratedPack.create(PackType.CLIENT_RESOURCES, GeneratedAssets::generate);
             if (pack != null) {
                 consumer.accept(pack);
             }

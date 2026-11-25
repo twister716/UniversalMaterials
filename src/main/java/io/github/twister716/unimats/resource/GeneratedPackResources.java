@@ -1,8 +1,6 @@
-package io.github.twister716.unimats.client.resource;
+package io.github.twister716.unimats.resource;
 
-import io.github.twister716.unimats.UniMats;
 import net.minecraft.SharedConstants;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -17,21 +15,25 @@ import java.io.InputStream;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public final class GeneratedPackResources implements PackResources {
-    private static final String ASSETS_PREFIX = "assets/" + UniMats.MOD_ID + "/";
-
     private final PackLocationInfo location;
+    private final PackType type;
+    private final Supplier<Map<ResourceLocation, byte[]>> generator;
     @Nullable
-    private Map<String, byte[]> files;
+    private Map<ResourceLocation, byte[]> files;
 
-    public GeneratedPackResources(PackLocationInfo location) {
+    public GeneratedPackResources(PackLocationInfo location, PackType type, Supplier<Map<ResourceLocation, byte[]>> generator) {
         this.location = location;
+        this.type = type;
+        this.generator = generator;
     }
 
-    private synchronized Map<String, byte[]> files() {
+    private synchronized Map<ResourceLocation, byte[]> files() {
         if (files == null) {
-            files = GeneratedResources.generate();
+            files = generator.get();
         }
         return files;
     }
@@ -45,29 +47,32 @@ public final class GeneratedPackResources implements PackResources {
     @Nullable
     @Override
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-        if (type != PackType.CLIENT_RESOURCES || !location.getNamespace().equals(UniMats.MOD_ID)) {
+        if (type != this.type) {
             return null;
         }
-        byte[] data = files().get(location.getPath());
+        byte[] data = files().get(location);
         return data == null ? null : () -> new ByteArrayInputStream(data);
     }
 
     @Override
     public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-        if (type != PackType.CLIENT_RESOURCES || !namespace.equals(UniMats.MOD_ID)) {
+        if (type != this.type) {
             return;
         }
         String prefix = path.endsWith("/") ? path : path + "/";
         files().forEach((file, data) -> {
-            if (file.startsWith(prefix)) {
-                output.accept(UniMats.id(file), () -> new ByteArrayInputStream(data));
+            if (file.getNamespace().equals(namespace) && file.getPath().startsWith(prefix)) {
+                output.accept(file, () -> new ByteArrayInputStream(data));
             }
         });
     }
 
     @Override
     public Set<String> getNamespaces(PackType type) {
-        return type == PackType.CLIENT_RESOURCES ? Set.of(UniMats.MOD_ID) : Set.of();
+        if (type != this.type) {
+            return Set.of();
+        }
+        return files().keySet().stream().map(ResourceLocation::getNamespace).collect(Collectors.toSet());
     }
 
     @SuppressWarnings("unchecked")
@@ -75,8 +80,8 @@ public final class GeneratedPackResources implements PackResources {
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
         if (deserializer == PackMetadataSection.TYPE) {
-            int format = SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES);
-            return (T) new PackMetadataSection(Component.literal("Universal Materials generated resources"), format, Optional.empty());
+            int format = SharedConstants.getCurrentVersion().getPackVersion(type);
+            return (T) new PackMetadataSection(location.title(), format, Optional.empty());
         }
         return null;
     }

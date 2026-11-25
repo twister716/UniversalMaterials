@@ -17,17 +17,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public final class GeneratedResources {
-    private final Map<String, byte[]> files = new LinkedHashMap<>();
+public final class GeneratedAssets {
+    private final Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
 
-    private GeneratedResources() {
+    private GeneratedAssets() {
     }
 
-    public static Map<String, byte[]> generate() {
-        GeneratedResources resources = new GeneratedResources();
-        UniMatsContent.forEachRegistered(resources::add);
-        UniMats.LOGGER.info("Generated {} client resources", resources.files.size());
-        return resources.files;
+    public static Map<ResourceLocation, byte[]> generate() {
+        GeneratedAssets assets = new GeneratedAssets();
+        UniMatsContent.forEachRegistered(assets::add);
+        UniMats.LOGGER.info("Generated {} client resources", assets.files.size());
+        return assets.files;
     }
 
     private void add(Material material, TagPrefix prefix) {
@@ -54,7 +54,7 @@ public final class GeneratedResources {
     }
 
     private void json(String path, String content) {
-        files.put(path + ".json", content.getBytes(StandardCharsets.UTF_8));
+        files.put(UniMats.id(path + ".json"), content.getBytes(StandardCharsets.UTF_8));
     }
 
     private void texture(String path, Material material, TagPrefix prefix) {
@@ -67,7 +67,7 @@ public final class GeneratedResources {
         BufferedImage colored = TextureColorizer.colorize(base.get(), material.getColor());
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             ImageIO.write(colored, "png", output);
-            files.put(path + ".png", output.toByteArray());
+            files.put(UniMats.id(path + ".png"), output.toByteArray());
         } catch (IOException e) {
             UniMats.LOGGER.error("Failed to write texture {}", path, e);
         }

@@ -5,8 +5,11 @@ public final class CommonTags {
 
     //? if >=1.21 {
     public static final String ITEM_TAG_DIR = "tags/item";
-    //?} else
-    /*public static final String ITEM_TAG_DIR = "tags/items";*/
+    public static final String BLOCK_TAG_DIR = "tags/block";
+    //?} else {
+    /*public static final String ITEM_TAG_DIR = "tags/items";
+    public static final String BLOCK_TAG_DIR = "tags/blocks";
+    *///?}
 
     private CommonTags() {
     }
