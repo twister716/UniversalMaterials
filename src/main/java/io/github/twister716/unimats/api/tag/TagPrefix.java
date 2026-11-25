@@ -6,45 +6,100 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class TagPrefix {
     private static final Map<ResourceLocation, TagPrefix> REGISTRY = new LinkedHashMap<>();
 
-    public static final TagPrefix INGOT = create(UniMats.id("ingot"), "ingots", "%s_ingot", false);
-    public static final TagPrefix NUGGET = create(UniMats.id("nugget"), "nuggets", "%s_nugget", false);
-    public static final TagPrefix DUST = create(UniMats.id("dust"), "dusts", "%s_dust", false);
-    public static final TagPrefix BLOCK = create(UniMats.id("block"), "storage_blocks", "%s_block", true);
+    public static final TagPrefix INGOT = builder("ingot", "ingots/%s", "%s_ingot").build();
+    public static final TagPrefix NUGGET = builder("nugget", "nuggets/%s", "%s_nugget").build();
+    public static final TagPrefix DUST = builder("dust", "dusts/%s", "%s_dust").build();
+    public static final TagPrefix PLATE = builder("plate", "plates/%s", "%s_plate").build();
+    public static final TagPrefix GEAR = builder("gear", "gears/%s", "%s_gear").build();
+    public static final TagPrefix ROD = builder("rod", "rods/%s", "%s_rod").build();
+    public static final TagPrefix BLOCK = builder("block", "storage_blocks/%s", "%s_block")
+            .block(() -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL))
+            .build();
+    public static final TagPrefix RAW = builder("raw", "raw_materials/%s", "raw_%s").oreRelated().build();
+    public static final TagPrefix RAW_BLOCK = builder("raw_block", "storage_blocks/raw_%s", "raw_%s_block")
+            .block(() -> BlockBehaviour.Properties.of().mapColor(MapColor.RAW_IRON).strength(5.0F, 6.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE))
+            .oreRelated()
+            .build();
+    public static final TagPrefix ORE = ore("ore", "%s_ore", "stone", "ores_in_ground/stone",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final TagPrefix DEEPSLATE_ORE = ore("deepslate_ore", "deepslate_%s_ore", "deepslate", "ores_in_ground/deepslate",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    public static final TagPrefix NETHERRACK_ORE = ore("netherrack_ore", "netherrack_%s_ore", "netherrack", "ores_in_ground/netherrack",
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).strength(3.0F, 3.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHER_ORE));
+    public static final TagPrefix END_STONE_ORE = ore("end_stone_ore", "end_stone_%s_ore", "end_stone", null,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(3.0F, 9.0F)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE));
 
     private final ResourceLocation id;
-    private final String tagFolder;
+    private final String tagPattern;
     private final String idPattern;
-    private final boolean block;
+    @Nullable
+    private final Supplier<BlockBehaviour.Properties> blockProperties;
+    private final List<String> extraTags;
+    @Nullable
+    private final String oreVariant;
+    private final boolean oreRelated;
+    @Nullable
+    private final ResourceLocation oreGround;
 
-    private TagPrefix(ResourceLocation id, String tagFolder, String idPattern, boolean block) {
-        this.id = id;
-        this.tagFolder = tagFolder;
-        this.idPattern = idPattern;
-        this.block = block;
+    private TagPrefix(Builder builder) {
+        this.id = builder.id;
+        this.tagPattern = builder.tagPattern;
+        this.idPattern = builder.idPattern;
+        this.blockProperties = builder.blockProperties;
+        this.extraTags = List.copyOf(builder.extraTags);
+        this.oreVariant = builder.oreVariant;
+        this.oreRelated = builder.oreRelated;
+        this.oreGround = builder.oreGround;
     }
 
     /**
-     * Creates and registers a new tag prefix.
-     * {@code tagFolder} is the common tag folder, e.g. "ingots" for c:ingots/iron.
+     * Starts building a tag prefix.
+     * {@code tagPattern} is the common tag path, e.g. "ingots/%s" for c:ingots/iron.
      * {@code idPattern} builds the item id from the material name, e.g. "%s_ingot" for iron_ingot.
      */
-    public static TagPrefix create(ResourceLocation id, String tagFolder, String idPattern, boolean block) {
-        if (REGISTRY.containsKey(id)) {
-            throw new IllegalArgumentException("Tag prefix already exists: " + id);
+    public static Builder builder(ResourceLocation id, String tagPattern, String idPattern) {
+        return new Builder(id, tagPattern, idPattern);
+    }
+
+    private static Builder builder(String name, String tagPattern, String idPattern) {
+        return builder(UniMats.id(name), tagPattern, idPattern);
+    }
+
+    private static TagPrefix ore(String name, String idPattern, String ground, @Nullable String groundTag,
+                                 Supplier<BlockBehaviour.Properties> properties) {
+        Builder builder = builder(name, "ores/%s", idPattern)
+                .block(properties)
+                .oreRelated()
+                .oreVariant(ground)
+                .extraTag("ore_rates/singular")
+                .oreGround(UniMats.id("minecraft", "textures/block/" + ground + ".png"));
+        if (groundTag != null) {
+            builder.extraTag(groundTag);
         }
-        TagPrefix prefix = new TagPrefix(id, tagFolder, idPattern, block);
-        REGISTRY.put(id, prefix);
-        return prefix;
+        return builder.build();
     }
 
     public static Optional<TagPrefix> get(ResourceLocation id) {
@@ -60,7 +115,8 @@ public final class TagPrefix {
     }
 
     public String getTagFolder() {
-        return tagFolder;
+        int slash = tagPattern.indexOf('/');
+        return slash < 0 ? tagPattern : tagPattern.substring(0, slash);
     }
 
     public String getTranslationKey() {
@@ -72,11 +128,38 @@ public final class TagPrefix {
     }
 
     public boolean isBlock() {
-        return block;
+        return blockProperties != null;
+    }
+
+    public BlockBehaviour.Properties createBlockProperties() {
+        if (blockProperties == null) {
+            throw new IllegalStateException("Tag prefix is not a block: " + id);
+        }
+        return blockProperties.get();
+    }
+
+    public List<String> getExtraTags() {
+        return extraTags;
+    }
+
+    /**
+     * The ground this ore is in, e.g. "stone" or "deepslate". Ores of every ground share one tag,
+     * so unification only replaces ores of the same ground.
+     */
+    public Optional<String> getOreVariant() {
+        return Optional.ofNullable(oreVariant);
+    }
+
+    public boolean isOreRelated() {
+        return oreRelated;
+    }
+
+    public Optional<ResourceLocation> getOreGround() {
+        return Optional.ofNullable(oreGround);
     }
 
     public ResourceLocation tagId(Material material) {
-        return UniMats.id(CommonTags.NAMESPACE, tagFolder + "/" + material.getName());
+        return UniMats.id(CommonTags.NAMESPACE, String.format(tagPattern, material.getName()));
     }
 
     public TagKey<Item> itemTag(Material material) {
@@ -86,5 +169,69 @@ public final class TagPrefix {
     @Override
     public String toString() {
         return id.toString();
+    }
+
+    public static final class Builder {
+        private final ResourceLocation id;
+        private final String tagPattern;
+        private final String idPattern;
+        @Nullable
+        private Supplier<BlockBehaviour.Properties> blockProperties;
+        private final List<String> extraTags = new ArrayList<>();
+        @Nullable
+        private String oreVariant;
+        private boolean oreRelated;
+        @Nullable
+        private ResourceLocation oreGround;
+
+        private Builder(ResourceLocation id, String tagPattern, String idPattern) {
+            this.id = id;
+            this.tagPattern = tagPattern;
+            this.idPattern = idPattern;
+        }
+
+        /**
+         * Makes this prefix a block with the given properties.
+         */
+        public Builder block(Supplier<BlockBehaviour.Properties> properties) {
+            this.blockProperties = properties;
+            return this;
+        }
+
+        /**
+         * Adds another common tag path, e.g. "ore_rates/singular".
+         */
+        public Builder extraTag(String tagPath) {
+            this.extraTags.add(tagPath);
+            return this;
+        }
+
+        public Builder oreVariant(String ground) {
+            this.oreVariant = ground;
+            return this;
+        }
+
+        /**
+         * Marks this prefix as part of ore processing. It is only used by materials with ores,
+         * and registered whenever the material itself is registered.
+         */
+        public Builder oreRelated() {
+            this.oreRelated = true;
+            return this;
+        }
+
+        public Builder oreGround(ResourceLocation texture) {
+            this.oreGround = texture;
+            return this;
+        }
+
+        public TagPrefix build() {
+            if (REGISTRY.containsKey(id)) {
+                throw new IllegalArgumentException("Tag prefix already exists: " + id);
+            }
+            TagPrefix prefix = new TagPrefix(this);
+            REGISTRY.put(id, prefix);
+            return prefix;
+        }
     }
 }

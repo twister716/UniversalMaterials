@@ -2,47 +2,162 @@ package io.github.twister716.unimats.client.texture;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.IconSet;
+import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.platform.ModSource;
+import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class BaseTextures {
-    private static final Map<TagPrefix, ResourceLocation> PLACEHOLDERS = Map.of(
-            TagPrefix.INGOT, UniMats.id("minecraft", "textures/item/iron_ingot.png"),
-            TagPrefix.NUGGET, UniMats.id("minecraft", "textures/item/iron_nugget.png"),
-            TagPrefix.DUST, UniMats.id("minecraft", "textures/item/redstone.png"),
-            TagPrefix.BLOCK, UniMats.id("minecraft", "textures/block/iron_block.png")
+    private static final String BASE_DIR = "assets/" + UniMats.MOD_ID + "/textures/base/";
+    private static final String CUSTOM_DIR = "assets/" + UniMats.MOD_ID + "/textures/item/custom/";
+    private static final int VANILLA_FALLBACK_LEVELS = 8;
+    private static final Map<String, ResourceLocation> VANILLA_FALLBACKS = Map.of(
+            "raw_block", UniMats.id("minecraft", "textures/block/raw_iron_block.png")
     );
+
+    @Nullable
+    private static Path root;
 
     private BaseTextures() {
     }
 
+    public static Optional<String> getCustomTexture(Material material, TagPrefix prefix) {
+        Path modRoot = root();
+        if (modRoot == null) {
+            return Optional.empty();
+        }
+        String path = material.getName() + "/" + prefix.getId().getPath();
+        if (!Files.exists(modRoot.resolve(CUSTOM_DIR + path + ".png"))) {
+            return Optional.empty();
+        }
+        return Optional.of(UniMats.MOD_ID + ":item/custom/" + path);
+    }
+
     public static Optional<BufferedImage> get(IconSet iconSet, TagPrefix prefix) {
-        ResourceLocation location = PLACEHOLDERS.get(prefix);
-        if (location == null) {
+        Path modRoot = root();
+        if (modRoot == null) {
             return Optional.empty();
         }
 
+        for (IconSet set = iconSet; set != null; set = set.getParent()) {
+            Optional<Path> path = find(modRoot, set, prefix);
+            if (path.isPresent()) {
+                return read(path.get());
+            }
+        }
+        for (IconSet set : IconSet.all()) {
+            Optional<Path> path = find(modRoot, set, prefix);
+            if (path.isPresent()) {
+                return read(path.get());
+            }
+        }
+
+        ResourceLocation fallback = VANILLA_FALLBACKS.get(prefix.getId().getPath());
+        return fallback == null ? Optional.empty() : readVanilla(fallback).map(BaseTextures::posterize);
+    }
+
+    public static Optional<BufferedImage> getOreOverlay(String style) {
+        Path modRoot = root();
+        if (modRoot == null) {
+            return Optional.empty();
+        }
+        Path path = modRoot.resolve(BASE_DIR + "ore/" + style + ".png");
+        return Files.exists(path) ? read(path) : Optional.empty();
+    }
+
+    public static Optional<BufferedImage> readVanilla(ResourceLocation location) {
         IoSupplier<InputStream> supplier = Minecraft.getInstance().getVanillaPackResources()
                 .getResource(PackType.CLIENT_RESOURCES, location);
         if (supplier == null) {
             return Optional.empty();
         }
-
         try (InputStream stream = supplier.get()) {
-            return Optional.ofNullable(ImageIO.read(stream));
+            BufferedImage image = ImageIO.read(stream);
+            if (image == null) {
+                return Optional.empty();
+            }
+            int size = image.getWidth();
+            BufferedImage frame = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+            frame.getGraphics().drawImage(image, 0, 0, null);
+            return Optional.of(frame);
         } catch (IOException e) {
-            UniMats.LOGGER.error("Failed to read base texture {}", location, e);
+            UniMats.LOGGER.error("Failed to read vanilla texture {}", location, e);
             return Optional.empty();
         }
+    }
+
+    private static BufferedImage posterize(BufferedImage image) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        List<Integer> values = new ArrayList<>();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                values.add(gray(image.getRGB(x, y)));
+            }
+        }
+        List<Integer> sorted = new ArrayList<>(values);
+        Collections.sort(sorted);
+
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int value = values.get(y * width + x);
+                int rank = sorted.indexOf(value);
+                int level = Math.min(VANILLA_FALLBACK_LEVELS - 1, rank * VANILLA_FALLBACK_LEVELS / sorted.size());
+                int shade = 40 + level * 200 / (VANILLA_FALLBACK_LEVELS - 1);
+                result.setRGB(x, y, 0xFF000000 | (shade << 16) | (shade << 8) | shade);
+            }
+        }
+        return result;
+    }
+
+    private static int gray(int argb) {
+        int r = (argb >> 16) & 0xFF;
+        int g = (argb >> 8) & 0xFF;
+        int b = argb & 0xFF;
+        return Math.round(0.299F * r + 0.587F * g + 0.114F * b);
+    }
+
+    private static Optional<Path> find(Path modRoot, IconSet set, TagPrefix prefix) {
+        Path path = modRoot.resolve(BASE_DIR + set.getId().getPath() + "/" + prefix.getId().getPath() + ".png");
+        return Files.exists(path) ? Optional.of(path) : Optional.empty();
+    }
+
+    private static Optional<BufferedImage> read(Path path) {
+        try (InputStream stream = Files.newInputStream(path)) {
+            return Optional.ofNullable(ImageIO.read(stream));
+        } catch (IOException e) {
+            UniMats.LOGGER.error("Failed to read base texture {}", path, e);
+            return Optional.empty();
+        }
+    }
+
+    @Nullable
+    private static Path root() {
+        if (root == null) {
+            root = Platform.INSTANCE.getModSources().stream()
+                    .filter(source -> source.modId().equals(UniMats.MOD_ID))
+                    .map(ModSource::root)
+                    .findFirst()
+                    .orElse(null);
+        }
+        return root;
     }
 }

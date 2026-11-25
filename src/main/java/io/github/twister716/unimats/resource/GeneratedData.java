@@ -31,6 +31,7 @@ public final class GeneratedData {
         GeneratedData data = new GeneratedData();
         UniMatsContent.forEachRegistered(data::add);
         data.tags.forEach((path, values) -> data.files.put(path, tagJson(values)));
+        GeneratedWorldgen.generate(data.files);
         UniMats.LOGGER.info("Generated {} data files", data.files.size());
         return data.files;
     }
@@ -38,18 +39,83 @@ public final class GeneratedData {
     private void add(Material material, TagPrefix prefix) {
         String item = UniMatsContent.id(material, prefix).toString();
         String folder = prefix.getTagFolder();
-        String child = folder + "/" + material.getName();
+        String child = prefix.tagId(material).getPath();
 
         tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, child, item);
         tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, folder, "#" + CommonTags.NAMESPACE + ":" + child);
+        for (String extra : prefix.getExtraTags()) {
+            tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, extra, item);
+        }
 
         if (prefix.isBlock()) {
             tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, child, item);
             tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, folder, "#" + CommonTags.NAMESPACE + ":" + child);
+            for (String extra : prefix.getExtraTags()) {
+                tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, extra, item);
+            }
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", "mineable/pickaxe", item);
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", "needs_stone_tool", item);
-            lootTable(UniMatsContent.id(material, prefix));
+
+            ResourceLocation block = UniMatsContent.id(material, prefix);
+            if (prefix.getOreGround().isPresent() && material.hasPrefix(TagPrefix.RAW)) {
+                oreLootTable(block, UniMatsContent.id(material, TagPrefix.RAW));
+            } else {
+                lootTable(block);
+            }
         }
+    }
+
+    private void oreLootTable(ResourceLocation block, ResourceLocation raw) {
+        JsonObject level = new JsonObject();
+        level.addProperty("min", 1);
+        JsonObject enchantment = new JsonObject();
+        enchantment.addProperty("enchantments", "minecraft:silk_touch");
+        enchantment.add("levels", level);
+        JsonObject predicates = new JsonObject();
+        predicates.add("minecraft:enchantments", array(enchantment));
+        JsonObject predicate = new JsonObject();
+        predicate.add("predicates", predicates);
+        JsonObject silkTouch = new JsonObject();
+        silkTouch.addProperty("condition", "minecraft:match_tool");
+        silkTouch.add("predicate", predicate);
+
+        JsonObject self = new JsonObject();
+        self.addProperty("type", "minecraft:item");
+        self.add("conditions", array(silkTouch));
+        self.addProperty("name", block.toString());
+
+        JsonObject fortune = new JsonObject();
+        fortune.addProperty("function", "minecraft:apply_bonus");
+        fortune.addProperty("enchantment", "minecraft:fortune");
+        fortune.addProperty("formula", "minecraft:ore_drops");
+        JsonObject decay = new JsonObject();
+        decay.addProperty("function", "minecraft:explosion_decay");
+        JsonArray functions = new JsonArray();
+        functions.add(fortune);
+        functions.add(decay);
+
+        JsonObject drop = new JsonObject();
+        drop.addProperty("type", "minecraft:item");
+        drop.add("functions", functions);
+        drop.addProperty("name", raw.toString());
+
+        JsonArray children = new JsonArray();
+        children.add(self);
+        children.add(drop);
+        JsonObject alternatives = new JsonObject();
+        alternatives.addProperty("type", "minecraft:alternatives");
+        alternatives.add("children", children);
+
+        JsonObject pool = new JsonObject();
+        pool.addProperty("rolls", 1);
+        pool.addProperty("bonus_rolls", 0);
+        pool.add("entries", array(alternatives));
+
+        JsonObject table = new JsonObject();
+        table.addProperty("type", "minecraft:block");
+        table.add("pools", array(pool));
+
+        files.put(UniMats.id(block.getNamespace(), LOOT_TABLE_DIR + "/blocks/" + block.getPath() + ".json"), bytes(table));
     }
 
     private void tag(String dir, String namespace, String path, String value) {

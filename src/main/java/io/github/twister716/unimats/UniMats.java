@@ -5,6 +5,7 @@ import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.material.MaterialGroups;
 import io.github.twister716.unimats.api.material.Materials;
 import io.github.twister716.unimats.config.UniMatsConfig;
+import io.github.twister716.unimats.config.UniMatsWorldgenConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -25,8 +26,12 @@ public final class UniMats {
         MaterialFlags.init();
         MaterialGroups.init();
         Materials.init();
+        UniMatsWorldgenConfig.load();
 
         LOGGER.info("Prefix registration mode: {}", UniMatsConfig.get().getPrefixRegistration());
+        if (UniMatsConfig.get().isDebugRegisterAll()) {
+            LOGGER.warn("Debug mode: registering every material and prefix regardless of installed mods");
+        }
         LOGGER.info("Defined {} materials", Material.all().size());
 
         MaterialDetector.detect();
@@ -34,6 +39,17 @@ public final class UniMats {
 
     public static ResourceLocation id(String path) {
         return id(MOD_ID, path);
+    }
+
+    public static ResourceLocation parse(String id) {
+        return id.contains(":") ? parseFull(id) : id(id);
+    }
+
+    private static ResourceLocation parseFull(String id) {
+        //? if <1.21 {
+        /*return new ResourceLocation(id);
+        *///?} else
+        return ResourceLocation.parse(id);
     }
 
     public static ResourceLocation id(String namespace, String path) {

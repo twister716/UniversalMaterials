@@ -25,6 +25,14 @@ public final class SectionMarkers {
         return marker;
     }
 
+    public static Item getItem() {
+        return marker;
+    }
+
+    public static String getSubtypeKey(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().toString();
+    }
+
     public static ItemStack create(Type type, MaterialGroup group, int index) {
         CompoundTag tag = new CompoundTag();
         tag.putString(TYPE_KEY, type.name());

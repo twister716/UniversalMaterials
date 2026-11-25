@@ -7,15 +7,13 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
 import io.github.twister716.unimats.platform.Platform;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,7 +36,7 @@ public final class UniMatsContent {
             if (!prefix.isBlock()) {
                 return;
             }
-            MaterialBlock block = new MaterialBlock(material, prefix, blockProperties());
+            MaterialBlock block = new MaterialBlock(material, prefix, prefix.createBlockProperties());
             registrar.accept(id(material, prefix), block);
             BLOCKS.computeIfAbsent(material, key -> new LinkedHashMap<>()).put(prefix, block);
         });
@@ -102,7 +100,8 @@ public final class UniMatsContent {
             }
             Map<TagPrefix, Item> items = ITEMS.getOrDefault(material, Map.of());
             for (TagPrefix prefix : TagPrefix.all()) {
-                Item item = items.get(prefix);
+                Optional<Item> existing = material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional);
+                Item item = existing.orElse(items.get(prefix));
                 if (item != null) {
                     result.add(item);
                 }
@@ -115,18 +114,39 @@ public final class UniMatsContent {
         return Optional.ofNullable(ITEMS.getOrDefault(material, Map.of()).get(prefix));
     }
 
+    public static void forEachUnificationTarget(TriConsumer<Material, TagPrefix, Item> action) {
+        for (Material material : Material.all()) {
+            Map<TagPrefix, Item> registered = ITEMS.getOrDefault(material, Map.of());
+            for (TagPrefix prefix : material.getPrefixes()) {
+                Optional<Item> target = material.getExistingItem(prefix)
+                        .flatMap(BuiltInRegistries.ITEM::getOptional)
+                        .or(() -> Optional.ofNullable(registered.get(prefix)));
+                target.ifPresent(item -> action.accept(material, prefix, item));
+            }
+        }
+    }
+
+    @FunctionalInterface
+    public interface TriConsumer<A, B, C> {
+        void accept(A a, B b, C c);
+    }
+
     public static void forEachRegistered(BiConsumer<Material, TagPrefix> action) {
         ITEMS.forEach((material, items) -> items.keySet().forEach(prefix -> action.accept(material, prefix)));
     }
 
     private static void forEachEntry(BiConsumer<Material, TagPrefix> action) {
-        boolean registerAll = UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
+        boolean debugAll = UniMatsConfig.get().isDebugRegisterAll();
+        boolean registerAll = debugAll || UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
         for (Material material : Material.all()) {
-            if (!MaterialDetector.isDetected(material)) {
+            if (!debugAll && !MaterialDetector.isDetected(material)) {
                 continue;
             }
             for (TagPrefix prefix : material.getPrefixes()) {
-                if (registerAll || MaterialDetector.isDetected(material, prefix)) {
+                if (material.getExistingItem(prefix).isPresent()) {
+                    continue;
+                }
+                if (registerAll || prefix.isOreRelated() || MaterialDetector.isDetected(material, prefix)) {
                     action.accept(material, prefix);
                 }
             }
@@ -135,13 +155,5 @@ public final class UniMatsContent {
 
     public static ResourceLocation id(Material material, TagPrefix prefix) {
         return UniMats.id(prefix.getItemPath(material));
-    }
-
-    private static BlockBehaviour.Properties blockProperties() {
-        return BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL)
-                .strength(5.0F, 6.0F)
-                .requiresCorrectToolForDrops()
-                .sound(SoundType.METAL);
     }
 }

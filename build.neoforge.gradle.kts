@@ -32,6 +32,7 @@ configurations.runtimeClasspath {
 }
 
 dependencies {
+    compileOnly(sc.properties["dev.jei"])
     localRuntime(sc.properties["dev.jei"])
     localRuntime(sc.properties["dev.jade"])
     localRuntime(sc.properties["dev.tags_viewer"])

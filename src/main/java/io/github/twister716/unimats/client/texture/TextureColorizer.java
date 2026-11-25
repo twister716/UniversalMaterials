@@ -1,10 +1,12 @@
 package io.github.twister716.unimats.client.texture;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 
 public final class TextureColorizer {
     private static final float SHADOW = 0.35F;
     private static final float HIGHLIGHT = 0.55F;
+    private static final float MAX_HUE_SHIFT = 0.04F;
 
     private TextureColorizer() {
     }
@@ -18,7 +20,7 @@ public final class TextureColorizer {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int argb = base.getRGB(x, y);
-                if ((argb >>> 24) == 0) {
+                if ((argb >>> 24) != 0xFF) {
                     continue;
                 }
                 float luminance = luminance(argb);
@@ -39,6 +41,10 @@ public final class TextureColorizer {
                 if (alpha == 0) {
                     continue;
                 }
+                if (alpha != 0xFF) {
+                    result.setRGB(x, y, argb);
+                    continue;
+                }
 
                 float t = max > min ? (luminance(argb) - min) / (max - min) : 0.5F;
                 result.setRGB(x, y, (alpha << 24)
@@ -48,6 +54,103 @@ public final class TextureColorizer {
             }
         }
         return result;
+    }
+
+    public static BufferedImage colorizeOre(BufferedImage base, int color) {
+        return colorizeMineral(base, color, false, 0.42F, 0.80F, 0.75F);
+    }
+
+    public static BufferedImage colorizeRaw(BufferedImage base, int color) {
+        return colorizeMineral(base, color, true, 0.38F, 0.98F, 0.8F);
+    }
+
+    private static BufferedImage colorizeMineral(BufferedImage base, int color, boolean deepShadow,
+                                                 float low, float high, float saturationScale) {
+        float[] hsb = Color.RGBtoHSB((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, null);
+        float hue = hsb[0];
+        float saturation = Math.min(0.9F, hsb[1] * 1.8F + 0.072F) * saturationScale;
+        float value = Math.min(1.0F, hsb[2] / 0.85F);
+        float dark = low * Math.max(value, 0.7F);
+        int shadow = hsb(towards(hue, 0.11F, 0.35F), saturation, dark);
+        int lowMid = hsb(towards(hue, 0.10F, 0.21F), saturation * 1.1F, dark + (high - low) * 0.35F * value);
+        int highMid = hsb(towards(hue, 0.07F, 0.105F), saturation, low + (high - low) * 0.75F * value);
+        int light = hsb(hue, saturation * 0.6F, high * Math.max(value, 0.85F));
+
+        float[] stops;
+        int[] colors;
+        if (deepShadow) {
+            stops = new float[]{0.0F, 0.2F, 0.45F, 0.75F, 1.0F};
+            colors = new int[]{hsb(towards(hue, 0.11F, 0.35F), saturation, 0.18F), shadow, lowMid, highMid, light};
+        } else {
+            stops = new float[]{0.0F, 0.35F, 0.7F, 1.0F};
+            colors = new int[]{shadow, lowMid, highMid, light};
+        }
+        return map(base, t -> {
+            for (int i = 0; i < stops.length - 1; i++) {
+                if (t <= stops[i + 1]) {
+                    return lerp(colors[i], colors[i + 1], (t - stops[i]) / (stops[i + 1] - stops[i]));
+                }
+            }
+            return colors[colors.length - 1];
+        });
+    }
+
+    private static BufferedImage map(BufferedImage base, FloatToIntFunction gradient) {
+        int width = base.getWidth();
+        int height = base.getHeight();
+        float min = 1.0F;
+        float max = 0.0F;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = base.getRGB(x, y);
+                if ((argb >>> 24) != 0xFF) {
+                    continue;
+                }
+                float luminance = luminance(argb);
+                min = Math.min(min, luminance);
+                max = Math.max(max, luminance);
+            }
+        }
+
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = base.getRGB(x, y);
+                int alpha = argb >>> 24;
+                if (alpha == 0) {
+                    continue;
+                }
+                if (alpha != 0xFF) {
+                    result.setRGB(x, y, argb);
+                    continue;
+                }
+                float t = max > min ? (luminance(argb) - min) / (max - min) : 0.5F;
+                result.setRGB(x, y, 0xFF000000 | (gradient.apply(t) & 0xFFFFFF));
+            }
+        }
+        return result;
+    }
+
+    private static float towards(float hue, float target, float amount) {
+        float difference = ((target - hue + 1.5F) % 1.0F) - 0.5F;
+        float shift = Math.max(-MAX_HUE_SHIFT, Math.min(MAX_HUE_SHIFT, difference * amount));
+        return (hue + shift + 1.0F) % 1.0F;
+    }
+
+    private static int hsb(float hue, float saturation, float brightness) {
+        return Color.HSBtoRGB(hue, Math.max(0.0F, Math.min(1.0F, saturation)), Math.max(0.0F, Math.min(1.0F, brightness)));
+    }
+
+    private static int lerp(int from, int to, float t) {
+        int red = Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * t);
+        int green = Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * t);
+        int blue = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * t);
+        return (red << 16) | (green << 8) | blue;
+    }
+
+    @FunctionalInterface
+    private interface FloatToIntFunction {
+        int apply(float value);
     }
 
     private static float luminance(int argb) {

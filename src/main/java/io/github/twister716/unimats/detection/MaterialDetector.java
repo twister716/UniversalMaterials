@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 public final class MaterialDetector {
     private static final Map<Material, Map<TagPrefix, Set<ModSource>>> DETECTED = new LinkedHashMap<>();
+    private static final Set<String> IGNORED_MODS = Set.of(UniMats.MOD_ID, "minecraft", "neoforge", "forge");
 
     private MaterialDetector() {
     }
@@ -26,7 +27,7 @@ public final class MaterialDetector {
     public static void detect() {
         DETECTED.clear();
         List<ModSource> sources = Platform.INSTANCE.getModSources().stream()
-                .filter(source -> !source.modId().equals(UniMats.MOD_ID))
+                .filter(source -> !IGNORED_MODS.contains(source.modId()))
                 .toList();
 
         for (Material material : Material.all()) {
@@ -61,7 +62,7 @@ public final class MaterialDetector {
 
     private static String tagFilePath(Material material, TagPrefix prefix) {
         return "data/" + CommonTags.NAMESPACE + "/" + CommonTags.ITEM_TAG_DIR + "/"
-                + prefix.getTagFolder() + "/" + material.getName() + ".json";
+                + prefix.tagId(material).getPath() + ".json";
     }
 
     private static void logResults() {

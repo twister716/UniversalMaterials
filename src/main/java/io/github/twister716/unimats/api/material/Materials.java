@@ -3,16 +3,144 @@ package io.github.twister716.unimats.api.material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 
 public final class Materials {
-    public static final Material TIN = Material.builder("tin")
-            .color(0xDCDCE6)
-            .iconSet(IconSet.METALLIC)
-            .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.BLOCK)
-            .flags(MaterialFlags.HAS_DESCRIPTION)
+    public static final Material IRON = metal("iron", 0xD8D8D8)
+            .group(MaterialGroups.VANILLA)
+            .existingItem(TagPrefix.INGOT, "minecraft:iron_ingot")
+            .existingItem(TagPrefix.NUGGET, "minecraft:iron_nugget")
+            .existingItem(TagPrefix.BLOCK, "minecraft:iron_block")
+            .byproducts("nickel", "tin")
+            .build();
+    public static final Material GOLD = metal("gold", 0xFFE650)
+            .group(MaterialGroups.VANILLA)
+            .iconSet(IconSet.SHINY)
+            .existingItem(TagPrefix.INGOT, "minecraft:gold_ingot")
+            .existingItem(TagPrefix.NUGGET, "minecraft:gold_nugget")
+            .existingItem(TagPrefix.BLOCK, "minecraft:gold_block")
+            .byproducts("copper", "silver")
+            .build();
+    public static final Material COPPER = metal("copper", 0xE0784A)
+            .group(MaterialGroups.VANILLA)
+            .existingItem(TagPrefix.INGOT, "minecraft:copper_ingot")
+            .existingItem(TagPrefix.BLOCK, "minecraft:copper_block")
+            .byproducts("gold", "iron")
+            .build();
+    public static final Material NETHERITE = metal("netherite", 0x4A3F40)
+            .group(MaterialGroups.VANILLA)
+            .existingItem(TagPrefix.INGOT, "minecraft:netherite_ingot")
+            .existingItem(TagPrefix.BLOCK, "minecraft:netherite_block")
+            .build();
+
+    public static final Material TIN = metal("tin", 0xC8D2DC)
+            .ore()
+            .oreGeneration(9, 8, -16, 96)
+            .rawColor(0xD0E0DC)
+            .byproducts("iron", "zinc")
+            .build();
+    public static final Material NICKEL = metal("nickel", 0xC8C8A0)
+            .ore()
+            .oreGeneration(8, 5, -48, 48)
+            .byproducts("iron", "platinum")
+            .build();
+    public static final Material LEAD = metal("lead", 0x6E6E8C)
+            .ore()
+            .oreGeneration(8, 6, -48, 48)
+            .byproducts("silver")
+            .build();
+    public static final Material SILVER = metal("silver", 0xDCE6F0)
+            .ore()
+            .oreGeneration(8, 4, -64, 32)
+            .rawColor(0xE4E6EC)
+            .iconSet(IconSet.SHINY)
+            .byproducts("lead")
+            .build();
+    public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
+            .ore()
+            .oreGeneration(9, 7, 0, 96)
+            .rawColor(0xD0A890)
+            .byproducts("titanium")
+            .build();
+    public static final Material ZINC = metal("zinc", 0xB4B4A0)
+            .ore()
+            .oreGeneration(8, 6, -16, 80)
+            .rawColor(0xC8B890)
+            .byproducts("tin")
+            .build();
+    public static final Material PLATINUM = metal("platinum", 0xE6F0FF)
+            .ore()
+            .oreGeneration(6, 2, -64, 0)
+            .rawColor(0xA0D0E0)
+            .iconSet(IconSet.SHINY)
+            .byproducts("nickel")
+            .build();
+    public static final Material URANIUM = metal("uranium", 0x5A8C3C)
+            .ore()
+            .oreGeneration(6, 3, -64, 16)
+            .iconSet(IconSet.DULL)
+            .byproducts("lead")
+            .build();
+    public static final Material OSMIUM = metal("osmium", 0x8CA0C8)
+            .ore()
+            .oreGeneration(8, 6, -32, 64)
+            .rawColor(0x98A8C8)
+            .byproducts("iron")
+            .build();
+    public static final Material TUNGSTEN = metal("tungsten", 0x50505A)
+            .ore()
+            .oreGeneration(6, 2, -64, -16)
+            .rawColor(0x707888)
+            .iconSet(IconSet.DULL)
+            .byproducts("iron")
+            .build();
+    public static final Material TITANIUM = metal("titanium", 0xC8B4DC)
+            .ore()
+            .oreGeneration(6, 3, -64, 16)
+            .byproducts("iron", "aluminum")
+            .build();
+    public static final Material LITHIUM = metal("lithium", 0xE6E6D2)
+            .ore()
+            .oreGeneration(7, 4, -32, 48)
+            .rawColor(0xD8B0D0)
+            .iconSet(IconSet.DULL)
+            .byproducts("aluminum")
+            .build();
+
+    public static final Material BRONZE = metal("bronze", 0xCD7F32).build();
+    public static final Material STEEL = metal("steel", 0x787882).build();
+    public static final Material INVAR = metal("invar", 0xA0A88C).build();
+    public static final Material ELECTRUM = metal("electrum", 0xF0DC64).iconSet(IconSet.SHINY).build();
+    public static final Material CONSTANTAN = metal("constantan", 0xC8966E).build();
+    public static final Material BRASS = metal("brass", 0xDCB450).build();
+    public static final Material SIGNALUM = metal("signalum", 0xFF6E14).iconSet(IconSet.SHINY).build();
+    public static final Material LUMIUM = metal("lumium", 0xF0F096).iconSet(IconSet.SHINY).build();
+    public static final Material ENDERIUM = metal("enderium", 0x14646E).iconSet(IconSet.SHINY).build();
+
+    public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
+            .group(MaterialGroups.MEKANISM)
+            .externalModel(TagPrefix.INGOT, "mekanism:item/ingot_refined_obsidian")
+            .externalModel(TagPrefix.NUGGET, "mekanism:item/nugget_refined_obsidian")
+            .externalModel(TagPrefix.DUST, "mekanism:item/dust_refined_obsidian")
+            .externalModel(TagPrefix.BLOCK, "mekanism:block/storage/refined_obsidian")
+            .flags(MaterialFlags.PORTAL_FRAME)
+            .build();
+    public static final Material REFINED_GLOWSTONE = metal("refined_glowstone", 0xFFDC50)
+            .group(MaterialGroups.MEKANISM)
+            .iconSet(IconSet.SHINY)
+            .externalModel(TagPrefix.INGOT, "mekanism:item/ingot_refined_glowstone")
+            .externalModel(TagPrefix.NUGGET, "mekanism:item/nugget_refined_glowstone")
+            .externalModel(TagPrefix.BLOCK, "mekanism:block/storage/refined_glowstone")
             .build();
 
     private Materials() {
     }
 
     public static void init() {
+    }
+
+    private static Material.Builder metal(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .iconSet(IconSet.METALLIC)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.BLOCK)
+                .flags(MaterialFlags.HAS_DESCRIPTION);
     }
 }

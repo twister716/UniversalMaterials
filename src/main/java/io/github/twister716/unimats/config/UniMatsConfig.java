@@ -12,6 +12,8 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class UniMatsConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -20,6 +22,8 @@ public final class UniMatsConfig {
     private static UniMatsConfig instance = new UniMatsConfig();
 
     private PrefixRegistrationMode prefixRegistration = PrefixRegistrationMode.DETECTED;
+    private boolean debugRegisterAll = false;
+    private Unification unification = new Unification();
 
     public static UniMatsConfig get() {
         return instance;
@@ -27,6 +31,14 @@ public final class UniMatsConfig {
 
     public PrefixRegistrationMode getPrefixRegistration() {
         return prefixRegistration;
+    }
+
+    public boolean isDebugRegisterAll() {
+        return debugRegisterAll;
+    }
+
+    public Unification getUnification() {
+        return unification;
     }
 
     public static void load() {
@@ -47,6 +59,9 @@ public final class UniMatsConfig {
         if (instance.prefixRegistration == null) {
             instance.prefixRegistration = PrefixRegistrationMode.DETECTED;
         }
+        if (instance.unification == null) {
+            instance.unification = new Unification();
+        }
 
         save(path);
     }
@@ -59,6 +74,40 @@ public final class UniMatsConfig {
             }
         } catch (IOException e) {
             UniMats.LOGGER.error("Failed to write {}", path, e);
+        }
+    }
+
+    public static final class Unification {
+        private boolean enabled = true;
+        private boolean recipeOutputs = true;
+        private boolean recipeInputs = true;
+        private boolean recipeInputsAsUnifiedItem = true;
+        private boolean loot = true;
+        private boolean hideInRecipeViewers = true;
+        private Map<String, String> oreVariantOverrides = new LinkedHashMap<>();
+
+        public boolean recipeOutputs() {
+            return enabled && recipeOutputs;
+        }
+
+        public boolean recipeInputs() {
+            return enabled && recipeInputs;
+        }
+
+        public boolean recipeInputsAsUnifiedItem() {
+            return recipeInputs() && recipeInputsAsUnifiedItem;
+        }
+
+        public boolean loot() {
+            return enabled && loot;
+        }
+
+        public boolean hideInRecipeViewers() {
+            return enabled && hideInRecipeViewers;
+        }
+
+        public Map<String, String> getOreVariantOverrides() {
+            return oreVariantOverrides == null ? Map.of() : oreVariantOverrides;
         }
     }
 

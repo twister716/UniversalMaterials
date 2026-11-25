@@ -3,11 +3,14 @@ package io.github.twister716.unimats.api.material;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -22,6 +25,13 @@ public final class Material {
     private final Set<TagPrefix> prefixes;
     private final Set<MaterialFlag> flags;
     private final Map<TagPrefix, ResourceLocation> externalModels;
+    private final Map<TagPrefix, ResourceLocation> existingItems;
+    private final List<ResourceLocation> byproducts;
+    @Nullable
+    private final String oreStyle;
+    @Nullable
+    private final Integer rawColor;
+    private final OreGeneration oreGeneration;
 
     private Material(Builder builder) {
         this.id = builder.id;
@@ -31,6 +41,11 @@ public final class Material {
         this.prefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.prefixes));
         this.flags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.flags));
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
+        this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
+        this.byproducts = List.copyOf(builder.byproducts);
+        this.oreStyle = builder.oreStyle;
+        this.rawColor = builder.rawColor;
+        this.oreGeneration = builder.oreGeneration;
     }
 
     /**
@@ -92,6 +107,33 @@ public final class Material {
         return Optional.ofNullable(externalModels.get(prefix));
     }
 
+    public Optional<ResourceLocation> getExistingItem(TagPrefix prefix) {
+        return Optional.ofNullable(existingItems.get(prefix));
+    }
+
+    public boolean hasOre() {
+        return oreStyle != null;
+    }
+
+    /**
+     * The color used for ores and raw materials. Defaults to the material color.
+     */
+    public int getRawColor() {
+        return rawColor != null ? rawColor : color;
+    }
+
+    public OreGeneration getOreGeneration() {
+        return oreGeneration;
+    }
+
+    public Optional<String> getOreStyle() {
+        return Optional.ofNullable(oreStyle);
+    }
+
+    public List<Material> getByproducts() {
+        return byproducts.stream().map(Material::get).flatMap(Optional::stream).toList();
+    }
+
     public String getTranslationKey() {
         return "material." + id.getNamespace() + "." + id.getPath();
     }
@@ -109,6 +151,13 @@ public final class Material {
         private final Set<TagPrefix> prefixes = new LinkedHashSet<>();
         private final Set<MaterialFlag> flags = new LinkedHashSet<>();
         private final Map<TagPrefix, ResourceLocation> externalModels = new LinkedHashMap<>();
+        private final Map<TagPrefix, ResourceLocation> existingItems = new LinkedHashMap<>();
+        private final List<ResourceLocation> byproducts = new ArrayList<>();
+        @Nullable
+        private String oreStyle;
+        @Nullable
+        private Integer rawColor;
+        private OreGeneration oreGeneration = OreGeneration.DEFAULT;
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -145,6 +194,61 @@ public final class Material {
          */
         public Builder externalModel(TagPrefix prefix, ResourceLocation model) {
             this.externalModels.put(prefix, model);
+            return this;
+        }
+
+        public Builder externalModel(TagPrefix prefix, String model) {
+            return externalModel(prefix, UniMats.parse(model));
+        }
+
+        /**
+         * Uses an item that already exists, e.g. "minecraft:iron_ingot", for this prefix.
+         * Universal Materials will not register its own item for it and unifies into the given item instead.
+         */
+        public Builder existingItem(TagPrefix prefix, String item) {
+            this.prefixes.add(prefix);
+            this.existingItems.put(prefix, UniMats.parse(item));
+            return this;
+        }
+
+        /**
+         * Sets the byproducts of ore processing. Names without a namespace refer to Universal Materials materials.
+         */
+        public Builder byproducts(String... materials) {
+            for (String material : materials) {
+                this.byproducts.add(UniMats.parse(material));
+            }
+            return this;
+        }
+
+        /**
+         * Gives this material ores, raw materials and raw blocks, using the default ore overlay.
+         */
+        public Builder ore() {
+            return ore("ore_1");
+        }
+
+        /**
+         * Gives this material ores, raw materials and raw blocks, using the given ore overlay
+         * from textures/base/ore/.
+         */
+        public Builder ore(String style) {
+            this.oreStyle = style;
+            Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,
+                    TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE);
+            return this;
+        }
+
+        /**
+         * Sets a separate color for ores and raw materials, like raw iron differs from iron ingots.
+         */
+        public Builder rawColor(int rawColor) {
+            this.rawColor = rawColor;
+            return this;
+        }
+
+        public Builder oreGeneration(int veinSize, int veinsPerChunk, int minY, int maxY) {
+            this.oreGeneration = new OreGeneration(veinSize, veinsPerChunk, minY, maxY);
             return this;
         }
 

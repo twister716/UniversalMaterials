@@ -4,6 +4,8 @@ import io.github.twister716.unimats.UniMats;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -38,6 +40,10 @@ public final class IconSet {
 
     public static Optional<IconSet> get(ResourceLocation id) {
         return Optional.ofNullable(REGISTRY.get(id));
+    }
+
+    public static Collection<IconSet> all() {
+        return Collections.unmodifiableCollection(REGISTRY.values());
     }
 
     public ResourceLocation getId() {

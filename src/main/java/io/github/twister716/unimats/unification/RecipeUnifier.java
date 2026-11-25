@@ -1,0 +1,171 @@
+package io.github.twister716.unimats.unification;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.tag.CommonTags;
+import io.github.twister716.unimats.config.UniMatsConfig;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.tags.TagLoader;
+import net.minecraft.world.item.Item;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+public final class RecipeUnifier {
+    private static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs");
+    private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
+
+    private final UnificationMap map;
+    private final boolean outputs;
+    private final boolean inputs;
+    private final boolean inputsAsItem;
+    private int outputCount;
+    private int inputCount;
+
+    private RecipeUnifier(UnificationMap map, UniMatsConfig.Unification config) {
+        this.map = map;
+        this.outputs = config.recipeOutputs();
+        this.inputs = config.recipeInputs();
+        this.inputsAsItem = config.recipeInputsAsUnifiedItem();
+    }
+
+    public static void unify(Map<ResourceLocation, JsonElement> recipes, ResourceManager resourceManager) {
+        TagLoader<Item> loader = new TagLoader<>(BuiltInRegistries.ITEM::getOptional, CommonTags.ITEM_TAG_DIR);
+        var tags = loader.loadAndBuild(resourceManager);
+        UnificationMap map = UnificationMap.build(id -> {
+            Collection<Item> items = tags.get(id);
+            return items == null ? List.of() : items;
+        });
+        UniMats.LOGGER.info("Built unification map with {} items", map.size());
+
+        UniMatsConfig.Unification config = UniMatsConfig.get().getUnification();
+        if (map.size() == 0 || !(config.recipeOutputs() || config.recipeInputs())) {
+            return;
+        }
+
+        RecipeUnifier unifier = new RecipeUnifier(map, config);
+        recipes.values().forEach(unifier::unifyRecipe);
+        UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
+    }
+
+    private void unifyRecipe(JsonElement recipe) {
+        if (!recipe.isJsonObject()) {
+            return;
+        }
+        for (Map.Entry<String, JsonElement> entry : recipe.getAsJsonObject().entrySet()) {
+            if (OUTPUT_KEYS.contains(entry.getKey())) {
+                if (outputs) {
+                    replaceOutputs(entry.getValue());
+                }
+            } else if (inputs) {
+                replaceInputs(entry.getValue());
+            }
+        }
+    }
+
+    private void replaceOutputs(JsonElement element) {
+        if (element.isJsonArray()) {
+            element.getAsJsonArray().forEach(this::replaceOutputs);
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+        JsonObject object = element.getAsJsonObject();
+        for (String key : STACK_ID_KEYS) {
+            findItem(object.get(key)).flatMap(map::getTarget).ifPresent(target -> {
+                object.addProperty(key, BuiltInRegistries.ITEM.getKey(target).toString());
+                outputCount++;
+            });
+        }
+        object.entrySet().forEach(entry -> replaceOutputs(entry.getValue()));
+    }
+
+    private void replaceInputs(JsonElement element) {
+        if (element.isJsonArray()) {
+            JsonArray array = element.getAsJsonArray();
+            for (int i = 0; i < array.size(); i++) {
+                JsonElement replaced = replaceIngredient(array.get(i));
+                if (replaced != null) {
+                    array.set(i, replaced);
+                } else {
+                    replaceInputs(array.get(i));
+                }
+            }
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+        JsonObject object = element.getAsJsonObject();
+        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            JsonElement replaced = replaceIngredient(entry.getValue());
+            if (replaced != null) {
+                entry.setValue(replaced);
+            } else {
+                replaceInputs(entry.getValue());
+            }
+        }
+    }
+
+    private JsonElement replaceIngredient(JsonElement element) {
+        if (!element.isJsonObject()) {
+            return null;
+        }
+        JsonObject object = element.getAsJsonObject();
+        if (object.size() != 1) {
+            return null;
+        }
+        if (object.has("tag")) {
+            return inputsAsItem ? replaceTagIngredient(object.get("tag")) : null;
+        }
+        if (!object.has("item")) {
+            return null;
+        }
+        Optional<Item> item = findItem(object.get("item"));
+        if (item.isEmpty() || map.getTarget(item.get()).isEmpty()) {
+            return null;
+        }
+
+        JsonObject ingredient = new JsonObject();
+        if (inputsAsItem) {
+            ingredient.addProperty("item", BuiltInRegistries.ITEM.getKey(map.getTarget(item.get()).get()).toString());
+        } else {
+            ingredient.addProperty("tag", map.getTag(item.get()).get().location().toString());
+        }
+        inputCount++;
+        return ingredient;
+    }
+
+    private JsonElement replaceTagIngredient(JsonElement element) {
+        if (!(element instanceof JsonPrimitive primitive) || !primitive.isString()) {
+            return null;
+        }
+        ResourceLocation tag = ResourceLocation.tryParse(primitive.getAsString());
+        if (tag == null) {
+            return null;
+        }
+        return map.getTargetForTag(tag).map(target -> {
+            JsonObject ingredient = new JsonObject();
+            ingredient.addProperty("item", BuiltInRegistries.ITEM.getKey(target).toString());
+            inputCount++;
+            return (JsonElement) ingredient;
+        }).orElse(null);
+    }
+
+    private static Optional<Item> findItem(JsonElement element) {
+        if (!(element instanceof JsonPrimitive primitive) || !primitive.isString()) {
+            return Optional.empty();
+        }
+        ResourceLocation id = ResourceLocation.tryParse(primitive.getAsString());
+        return id == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(id);
+    }
+}
