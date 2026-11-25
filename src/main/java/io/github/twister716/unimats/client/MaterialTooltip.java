@@ -2,15 +2,25 @@ package io.github.twister716.unimats.client;
 
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialFlags;
+import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.detection.MaterialDetector;
 import io.github.twister716.unimats.platform.ModSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public final class MaterialTooltip {
@@ -20,7 +30,44 @@ public final class MaterialTooltip {
     private static final ChatFormatting TEXT = ChatFormatting.GRAY;
     private static final TextColor MOD_NAME = TextColor.fromRgb(0x87CEEB);
 
+    @Nullable
+    private static Map<Item, Material> existingItems;
+
     private MaterialTooltip() {
+    }
+
+    public static Optional<Material> getExistingMaterial(Item item) {
+        if (existingItems == null) {
+            Map<Item, Material> map = new HashMap<>();
+            for (Material material : Material.all()) {
+                for (TagPrefix prefix : material.getPrefixes()) {
+                    material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional)
+                            .ifPresent(existing -> map.put(existing, material));
+                }
+            }
+            existingItems = map;
+        }
+        return Optional.ofNullable(existingItems.get(item));
+    }
+
+    /**
+     * Adds the material tooltip above the advanced tooltip lines (durability and item id).
+     */
+    public static void insertBeforeAdvanced(Material material, ItemStack stack, List<Component> lines) {
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        int index = lines.size();
+        for (int i = 1; i < lines.size(); i++) {
+            if (lines.get(i).getString().equals(id)) {
+                index = i;
+                if (lines.get(i - 1).getContents() instanceof TranslatableContents contents && contents.getKey().equals("item.durability")) {
+                    index--;
+                }
+                break;
+            }
+        }
+        List<Component> added = new ArrayList<>();
+        append(material, added);
+        lines.addAll(index, added);
     }
 
     public static void append(Material material, List<Component> lines) {

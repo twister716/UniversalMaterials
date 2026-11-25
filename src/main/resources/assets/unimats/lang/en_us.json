@@ -54,7 +54,7 @@
   "material.unimats.refined_obsidian": "Refined Obsidian",
   "material.unimats.refined_glowstone": "Refined Glowstone",
 
-  "material.unimats.tin.description": "A soft metal that resists corrosion.\nAlloyed with copper to make bronze.",
+  "material.unimats.iron.description": "A basic metal that exists in abundance.\nIt is used in a wide variety of items.",
 
   "tooltip.unimats.hold_shift": "Hold %s for info",
   "tooltip.unimats.hold_ctrl": "Hold %s for source",

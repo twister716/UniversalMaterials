@@ -71,7 +71,7 @@ public final class TagCopier {
                 }
             }
         }
-        UniMats.LOGGER.info("Copied {} {} tag entries to unified content", added, items ? "item" : "block");
+        UniMats.LOGGER.debug("Copied {} {} tag entries to unified content", added, items ? "item" : "block");
     }
 
     private static Set<ResourceLocation> resolve(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, ResourceLocation tag, Set<ResourceLocation> visited) {

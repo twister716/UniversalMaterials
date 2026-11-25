@@ -2,7 +2,6 @@ package io.github.twister716.unimats.compat.mekanism;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
-import io.github.twister716.unimats.api.tag.TagPrefix;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalBuilder;
 import net.minecraft.network.chat.Component;
@@ -18,12 +17,12 @@ public final class MekanismChemicals {
         int count = 0;
         for (Material material : MekanismCompat.getProcessedMaterials()) {
             registry.accept(MekanismCompat.dirtySlurry(material),
-                    new Slurry(ChemicalBuilder.dirtySlurry().tint(material.getColor()).ore(TagPrefix.ORE.itemTag(material)), material, "dirty"));
+                    new Slurry(ChemicalBuilder.dirtySlurry().tint(material.getColor()), material, "dirty"));
             registry.accept(MekanismCompat.cleanSlurry(material),
-                    new Slurry(ChemicalBuilder.cleanSlurry().tint(material.getColor()).ore(TagPrefix.ORE.itemTag(material)), material, "clean"));
+                    new Slurry(ChemicalBuilder.cleanSlurry().tint(material.getColor()), material, "clean"));
             count += 2;
         }
-        UniMats.LOGGER.info("Registered {} Mekanism slurries", count);
+        UniMats.LOGGER.debug("Registered {} Mekanism slurries", count);
     }
 
     private static final class Slurry extends Chemical {

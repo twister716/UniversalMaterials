@@ -116,18 +116,17 @@ public final class Materials {
 
     public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
             .group(MaterialGroups.MEKANISM)
-            .externalModel(TagPrefix.INGOT, "mekanism:item/ingot_refined_obsidian")
-            .externalModel(TagPrefix.NUGGET, "mekanism:item/nugget_refined_obsidian")
-            .externalModel(TagPrefix.DUST, "mekanism:item/dust_refined_obsidian")
-            .externalModel(TagPrefix.BLOCK, "mekanism:block/storage/refined_obsidian")
-            .flags(MaterialFlags.PORTAL_FRAME)
+            .existingItem(TagPrefix.INGOT, "mekanism:ingot_refined_obsidian")
+            .existingItem(TagPrefix.NUGGET, "mekanism:nugget_refined_obsidian")
+            .existingItem(TagPrefix.DUST, "mekanism:dust_refined_obsidian")
+            .existingItem(TagPrefix.BLOCK, "mekanism:block_refined_obsidian")
             .build();
     public static final Material REFINED_GLOWSTONE = metal("refined_glowstone", 0xFFDC50)
             .group(MaterialGroups.MEKANISM)
             .iconSet(IconSet.SHINY)
-            .externalModel(TagPrefix.INGOT, "mekanism:item/ingot_refined_glowstone")
-            .externalModel(TagPrefix.NUGGET, "mekanism:item/nugget_refined_glowstone")
-            .externalModel(TagPrefix.BLOCK, "mekanism:block/storage/refined_glowstone")
+            .existingItem(TagPrefix.INGOT, "mekanism:ingot_refined_glowstone")
+            .existingItem(TagPrefix.NUGGET, "mekanism:nugget_refined_glowstone")
+            .existingItem(TagPrefix.BLOCK, "mekanism:block_refined_glowstone")
             .build();
 
     private Materials() {

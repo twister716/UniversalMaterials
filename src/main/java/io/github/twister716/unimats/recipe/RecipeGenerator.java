@@ -87,7 +87,7 @@ public final class RecipeGenerator {
         }
 
         generator.generated.forEach(recipes::putIfAbsent);
-        UniMats.LOGGER.info("Generated {} recipes, skipped {} already provided, removed {} duplicates",
+        UniMats.LOGGER.debug("Generated {} recipes, skipped {} already provided, removed {} duplicates",
                 generator.generated.size(), generator.skipped, removed);
     }
 

@@ -47,7 +47,7 @@ public final class GeneratedWorldgen {
         worldgen.biomeModifier("overworld_ores", "#minecraft:is_overworld", worldgen.overworld);
         worldgen.biomeModifier("nether_ores", "#minecraft:is_nether", worldgen.nether);
         worldgen.biomeModifier("end_ores", "#minecraft:is_end", worldgen.end);
-        UniMats.LOGGER.info("Generated {} ore features", worldgen.overworld.size() + worldgen.nether.size() + worldgen.end.size());
+        UniMats.LOGGER.debug("Generated {} ore features", worldgen.overworld.size() + worldgen.nether.size() + worldgen.end.size());
     }
 
     private static boolean shouldGenerate(Material material) {

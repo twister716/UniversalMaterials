@@ -34,7 +34,7 @@ public final class OreFeatureRewriter {
 
     public static void logResults() {
         if (replaced > 0 || removed > 0) {
-            UniMats.LOGGER.info("Replaced {} and removed {} ore targets in other mods' features", replaced, removed);
+            UniMats.LOGGER.debug("Replaced {} and removed {} ore targets in other mods' features", replaced, removed);
         }
         replaced = 0;
         removed = 0;

@@ -54,7 +54,7 @@ public final class UniMatsJeiPlugin implements IModPlugin {
         List<ItemStack> hidden = map.getUnifiedItems().stream().map(ItemStack::new).toList();
         if (!hidden.isEmpty()) {
             runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
-            UniMats.LOGGER.info("Hid {} unified items from JEI", hidden.size());
+            UniMats.LOGGER.debug("Hid {} unified items from JEI", hidden.size());
         }
     }
 

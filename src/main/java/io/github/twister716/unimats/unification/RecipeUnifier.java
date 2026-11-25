@@ -45,7 +45,7 @@ public final class RecipeUnifier {
             Collection<Item> items = tags.get(id);
             return items == null ? List.of() : items;
         });
-        UniMats.LOGGER.info("Built unification map with {} items", map.size());
+        UniMats.LOGGER.debug("Built unification map with {} items", map.size());
 
         UniMatsConfig settings = UniMatsConfig.get();
         UniMatsConfig.Unification config = settings.getUnification();

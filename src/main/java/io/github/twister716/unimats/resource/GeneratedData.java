@@ -6,6 +6,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.resources.ResourceLocation;
 
@@ -20,6 +21,7 @@ public final class GeneratedData {
     private static final String LOOT_TABLE_DIR = "loot_table";
     //?} else
     /*private static final String LOOT_TABLE_DIR = "loot_tables";*/
+    private static final String CHEMICAL_TAG_DIR = "tags/mekanism/chemical";
 
     private final Map<ResourceLocation, Set<String>> tags = new LinkedHashMap<>();
     private final Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
@@ -30,9 +32,12 @@ public final class GeneratedData {
     public static Map<ResourceLocation, byte[]> generate() {
         GeneratedData data = new GeneratedData();
         UniMatsContent.forEachRegistered(data::add);
+        if (MekanismCompat.isLoaded()) {
+            data.mekanism();
+        }
         data.tags.forEach((path, values) -> data.files.put(path, tagJson(values)));
         GeneratedWorldgen.generate(data.files);
-        UniMats.LOGGER.info("Generated {} data files", data.files.size());
+        UniMats.LOGGER.debug("Generated {} data files", data.files.size());
         return data.files;
     }
 
@@ -119,6 +124,21 @@ public final class GeneratedData {
         table.add("pools", array(pool));
 
         files.put(UniMats.id(block.getNamespace(), LOOT_TABLE_DIR + "/blocks/" + block.getPath() + ".json"), bytes(table));
+    }
+
+    private void mekanism() {
+        JsonObject values = new JsonObject();
+        for (Material material : MekanismCompat.getProcessedMaterials()) {
+            String clean = MekanismCompat.cleanSlurry(material).toString();
+            tag(CHEMICAL_TAG_DIR, MekanismCompat.MOD_ID, "dirty", MekanismCompat.dirtySlurry(material).toString());
+            tag(CHEMICAL_TAG_DIR, MekanismCompat.MOD_ID, "clean", clean);
+            JsonObject representation = new JsonObject();
+            representation.addProperty("representation", TagPrefix.ORE.tagId(material).toString());
+            values.add(clean, representation);
+        }
+        JsonObject dataMap = new JsonObject();
+        dataMap.add("values", values);
+        files.put(UniMats.id(MekanismCompat.MOD_ID, "data_maps/mekanism/chemical/chemical_solid_tag.json"), bytes(dataMap));
     }
 
     private void tag(String dir, String namespace, String path, String value) {

@@ -69,7 +69,7 @@ public final class MekanismRecipes {
                 }
             }
         }
-        UniMats.LOGGER.info("Generated {} Mekanism processing recipes", count);
+        UniMats.LOGGER.debug("Generated {} Mekanism processing recipes", count);
     }
 
     private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {

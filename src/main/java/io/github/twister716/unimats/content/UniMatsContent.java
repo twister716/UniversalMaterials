@@ -57,7 +57,7 @@ public final class UniMatsContent {
         });
 
         int count = ITEMS.values().stream().mapToInt(Map::size).sum();
-        UniMats.LOGGER.info("Registered {} items for {} materials", count, ITEMS.size());
+        UniMats.LOGGER.debug("Registered {} items for {} materials", count, ITEMS.size());
     }
 
     public static void registerCreativeTabs(BiConsumer<ResourceLocation, CreativeModeTab> registrar) {

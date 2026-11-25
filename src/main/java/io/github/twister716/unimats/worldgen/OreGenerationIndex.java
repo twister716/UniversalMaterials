@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class OreGenerationIndex {
@@ -101,8 +102,10 @@ public final class OreGenerationIndex {
         for (ModSource source : sources) {
             forEachFeature(source.root(), index::collectGenerated);
         }
-        index.generatedByMods.forEach(material ->
-                UniMats.LOGGER.info("Ore generation of {} is provided by other mods", material.getName()));
+        if (!index.generatedByMods.isEmpty()) {
+            UniMats.LOGGER.info("Ore generation provided by other mods: {}",
+                    index.generatedByMods.stream().map(Material::getName).collect(Collectors.joining(", ")));
+        }
         return index;
     }
 

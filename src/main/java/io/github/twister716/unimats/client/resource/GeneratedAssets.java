@@ -28,7 +28,7 @@ public final class GeneratedAssets {
     public static Map<ResourceLocation, byte[]> generate() {
         GeneratedAssets assets = new GeneratedAssets();
         UniMatsContent.forEachRegistered(assets::add);
-        UniMats.LOGGER.info("Generated {} client resources", assets.files.size());
+        UniMats.LOGGER.debug("Generated {} client resources", assets.files.size());
         return assets.files;
     }
 

@@ -109,8 +109,8 @@ tasks {
 
     withType<Jar> {
         inputs.property("mod_id", modId)
-        from("../../LICENSE") { rename { "${it}_$modId" } }
-        from("../../COPYING") { rename { "${it}_$modId" } }
+        from("../../LICENSE") { rename("LICENSE", "LICENSE_$modId") }
+        from("../../COPYING") { rename("COPYING", "COPYING_$modId") }
     }
 
     register<Copy>("buildAndCollect") {

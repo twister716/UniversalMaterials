@@ -1,6 +1,5 @@
 package io.github.twister716.unimats;
 
-import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.material.MaterialGroups;
 import io.github.twister716.unimats.api.material.Materials;
@@ -20,19 +19,16 @@ public final class UniMats {
     }
 
     public static void init() {
-        LOGGER.info("Universal Materials {} is loading", VERSION);
-
         UniMatsConfig.load();
         MaterialFlags.init();
         MaterialGroups.init();
         Materials.init();
         UniMatsWorldgenConfig.load();
 
-        LOGGER.info("Prefix registration mode: {}", UniMatsConfig.get().getPrefixRegistration());
+        LOGGER.debug("Prefix registration mode: {}", UniMatsConfig.get().getPrefixRegistration());
         if (UniMatsConfig.get().isDebugRegisterAll()) {
             LOGGER.warn("Debug mode: registering every material and prefix regardless of installed mods");
         }
-        LOGGER.info("Defined {} materials", Material.all().size());
 
         MaterialDetector.detect();
     }

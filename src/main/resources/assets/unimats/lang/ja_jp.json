@@ -54,7 +54,7 @@
   "material.unimats.refined_obsidian": "精製黒曜石",
   "material.unimats.refined_glowstone": "精製グロウストーン",
 
-  "material.unimats.tin.description": "腐食に強い柔らかい金属。\n銅と合わせて青銅になる。",
+  "material.unimats.iron.description": "豊富に存在する基本的な金属。\n様々なモノに使われる。",
 
   "tooltip.unimats.hold_shift": "%sで情報を表示",
   "tooltip.unimats.hold_ctrl": "%sで追加元を表示",
