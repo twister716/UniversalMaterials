@@ -7,10 +7,12 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -70,6 +72,57 @@ public final class MekanismRecipes {
             }
         }
         UniMats.LOGGER.debug("Generated {} Mekanism processing recipes", count);
+    }
+
+    /**
+     * Adds a crusher recipe from ingot or gem to dust for every material, unless one already exists.
+     */
+    public static void generateCrushing(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets,
+                                        UnificationMap map) {
+        Set<String> existing = new HashSet<>();
+        recipes.values().forEach(recipe -> {
+            if (recipe instanceof JsonObject object && object.get("type") instanceof JsonPrimitive type
+                    && type.getAsString().equals("mekanism:crushing") && object.get("input") instanceof JsonObject input) {
+                if (input.get("tag") instanceof JsonPrimitive tag) {
+                    existing.add(tag.getAsString());
+                } else if (input.get("item") instanceof JsonPrimitive item) {
+                    ResourceLocation id = ResourceLocation.tryParse(item.getAsString());
+                    if (id != null) {
+                        BuiltInRegistries.ITEM.getOptional(id)
+                                .flatMap(found -> map.getTag(found).or(() -> map.getTagOfTarget(found)))
+                                .ifPresent(tag -> existing.add(tag.location().toString()));
+                    }
+                }
+            }
+        });
+
+        int count = 0;
+        for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
+            Material material = entry.getKey();
+            Map<TagPrefix, Item> items = entry.getValue();
+            Item dust = items.get(TagPrefix.DUST);
+            TagPrefix source = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            if (dust == null || source == null) {
+                continue;
+            }
+            String inputTag = source.tagId(material).toString();
+            if (existing.contains(inputTag)) {
+                continue;
+            }
+            JsonObject input = new JsonObject();
+            input.addProperty("count", 1);
+            input.addProperty("tag", inputTag);
+            JsonObject output = new JsonObject();
+            output.addProperty("count", 1);
+            output.addProperty("id", BuiltInRegistries.ITEM.getKey(dust).toString());
+            JsonObject recipe = new JsonObject();
+            recipe.addProperty("type", "mekanism:crushing");
+            recipe.add("input", input);
+            recipe.add("output", output);
+            recipes.put(UniMats.id("mekanism/" + material.getName() + "/dust/from_" + source.getId().getPath()), recipe);
+            count++;
+        }
+        UniMats.LOGGER.debug("Generated {} Mekanism crushing recipes", count);
     }
 
     private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {

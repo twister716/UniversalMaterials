@@ -70,6 +70,7 @@ public final class RecipeGenerator {
             targets.forEach(generator::addMaterial);
             if (MekanismCompat.isLoaded()) {
                 MekanismRecipes.generate(recipes, targets);
+                MekanismRecipes.generateCrushing(recipes, targets, generator.map);
             }
         }
 
