@@ -5,6 +5,18 @@ import io.github.twister716.unimats.UniMats;
 public final class MaterialFlags {
     public static final MaterialFlag HAS_DESCRIPTION = MaterialFlag.create(UniMats.id("has_description"));
     public static final MaterialFlag PORTAL_FRAME = MaterialFlag.create(UniMats.id("portal_frame"));
+    /**
+     * The storage block emits a redstone signal of 15.
+     */
+    public static final MaterialFlag REDSTONE_SOURCE = MaterialFlag.create(UniMats.id("redstone_source"));
+    /**
+     * The storage block emits light level 15.
+     */
+    public static final MaterialFlag LIGHT_SOURCE = MaterialFlag.create(UniMats.id("light_source"));
+    /**
+     * The storage block uses the netherite block sounds.
+     */
+    public static final MaterialFlag NETHERITE_SOUND = MaterialFlag.create(UniMats.id("netherite_sound"));
 
     private MaterialFlags() {
     }

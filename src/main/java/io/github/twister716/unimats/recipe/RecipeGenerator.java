@@ -101,6 +101,15 @@ public final class RecipeGenerator {
             shaped(material, "block_from_ingot", tag(material, TagPrefix.INGOT), List.of("###", "###", "###"), items.get(TagPrefix.BLOCK), 1);
             shapeless(material, "ingot_from_block", tag(material, TagPrefix.BLOCK), 1, ingot, 9);
         }
+        Item dust = items.get(TagPrefix.DUST);
+        if (dust != null && items.containsKey(TagPrefix.SMALL_DUST)) {
+            shapeless(material, "dust_from_small_dust", tag(material, TagPrefix.SMALL_DUST), 4, dust, 1);
+            shapeless(material, "small_dust_from_dust", tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.SMALL_DUST), 4);
+        }
+        if (dust != null && items.containsKey(TagPrefix.TINY_DUST)) {
+            shapeless(material, "dust_from_tiny_dust", tag(material, TagPrefix.TINY_DUST), 9, dust, 1);
+            shapeless(material, "tiny_dust_from_dust", tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.TINY_DUST), 9);
+        }
         if (items.containsKey(TagPrefix.RAW) && items.containsKey(TagPrefix.RAW_BLOCK)) {
             shaped(material, "raw_block_from_raw", tag(material, TagPrefix.RAW), List.of("###", "###", "###"), items.get(TagPrefix.RAW_BLOCK), 1);
             shapeless(material, "raw_from_raw_block", tag(material, TagPrefix.RAW_BLOCK), 1, items.get(TagPrefix.RAW), 9);

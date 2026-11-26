@@ -32,6 +32,7 @@ public final class Materials {
 
     public static final Material TIN = metal("tin", 0xC8D2DC)
             .ore()
+            .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(9, 8, -16, 96)
             .rawColor(0xD0E0DC)
             .byproducts("iron", "zinc")
@@ -43,6 +44,7 @@ public final class Materials {
             .build();
     public static final Material LEAD = metal("lead", 0x6E6E8C)
             .ore()
+            .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(8, 6, -48, 48)
             .byproducts("silver")
             .build();
@@ -55,6 +57,7 @@ public final class Materials {
             .build();
     public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
             .ore()
+            .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(9, 7, 0, 96)
             .rawColor(0xD0A890)
             .byproducts("titanium")
@@ -110,9 +113,18 @@ public final class Materials {
     public static final Material ELECTRUM = metal("electrum", 0xF0DC64).iconSet(IconSet.SHINY).build();
     public static final Material CONSTANTAN = metal("constantan", 0xC8966E).build();
     public static final Material BRASS = metal("brass", 0xDCB450).build();
-    public static final Material SIGNALUM = metal("signalum", 0xFF6E14).iconSet(IconSet.SHINY).build();
-    public static final Material LUMIUM = metal("lumium", 0xF0F096).iconSet(IconSet.SHINY).build();
-    public static final Material ENDERIUM = metal("enderium", 0x14646E).iconSet(IconSet.SHINY).build();
+    public static final Material SIGNALUM = metal("signalum", 0xFF6E14)
+            .iconSet(IconSet.SHINY)
+            .flags(MaterialFlags.REDSTONE_SOURCE, MaterialFlags.NETHERITE_SOUND)
+            .build();
+    public static final Material LUMIUM = metal("lumium", 0xF0F096)
+            .iconSet(IconSet.SHINY)
+            .flags(MaterialFlags.LIGHT_SOURCE, MaterialFlags.NETHERITE_SOUND)
+            .build();
+    public static final Material ENDERIUM = metal("enderium", 0x14646E)
+            .iconSet(IconSet.SHINY)
+            .flags(MaterialFlags.NETHERITE_SOUND)
+            .build();
 
     public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
             .group(MaterialGroups.MEKANISM)
@@ -139,7 +151,8 @@ public final class Materials {
         return Material.builder(name)
                 .color(color)
                 .iconSet(IconSet.METALLIC)
-                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.BLOCK)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
                 .flags(MaterialFlags.HAS_DESCRIPTION);
     }
 }

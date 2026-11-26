@@ -2,6 +2,7 @@ package io.github.twister716.unimats.content;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
@@ -15,6 +16,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,7 +40,14 @@ public final class UniMatsContent {
             if (!prefix.isBlock()) {
                 return;
             }
-            MaterialBlock block = new MaterialBlock(material, prefix, prefix.createBlockProperties());
+            BlockBehaviour.Properties properties = prefix.createBlockProperties();
+            if (prefix == TagPrefix.BLOCK && material.hasFlag(MaterialFlags.LIGHT_SOURCE)) {
+                properties.lightLevel(state -> 15);
+            }
+            if (prefix == TagPrefix.BLOCK && material.hasFlag(MaterialFlags.NETHERITE_SOUND)) {
+                properties.sound(SoundType.NETHERITE_BLOCK);
+            }
+            MaterialBlock block = new MaterialBlock(material, prefix, properties);
             registrar.accept(id(material, prefix), block);
             BLOCKS.computeIfAbsent(material, key -> new LinkedHashMap<>()).put(prefix, block);
         });

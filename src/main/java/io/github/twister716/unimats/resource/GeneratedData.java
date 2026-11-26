@@ -62,7 +62,7 @@ public final class GeneratedData {
                 tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, extra, item);
             }
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", "mineable/pickaxe", item);
-            tag(CommonTags.BLOCK_TAG_DIR, "minecraft", "needs_stone_tool", item);
+            tag(CommonTags.BLOCK_TAG_DIR, "minecraft", material.getHarvestLevel().getTag(), item);
 
             ResourceLocation block = UniMatsContent.id(material, prefix);
             if (prefix.getOreGround().isPresent() && material.hasPrefix(TagPrefix.RAW)) {

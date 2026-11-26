@@ -26,9 +26,12 @@ public final class TagPrefix {
     public static final TagPrefix INGOT = builder("ingot", "ingots/%s", "%s_ingot").build();
     public static final TagPrefix NUGGET = builder("nugget", "nuggets/%s", "%s_nugget").build();
     public static final TagPrefix DUST = builder("dust", "dusts/%s", "%s_dust").build();
+    public static final TagPrefix SMALL_DUST = builder("small_dust", "small_dusts/%s", "small_%s_dust").build();
+    public static final TagPrefix TINY_DUST = builder("tiny_dust", "tiny_dusts/%s", "tiny_%s_dust").build();
     public static final TagPrefix PLATE = builder("plate", "plates/%s", "%s_plate").build();
     public static final TagPrefix GEAR = builder("gear", "gears/%s", "%s_gear").build();
     public static final TagPrefix ROD = builder("rod", "rods/%s", "%s_rod").build();
+    public static final TagPrefix WIRE = builder("wire", "wires/%s", "%s_wire").build();
     public static final TagPrefix BLOCK = builder("block", "storage_blocks/%s", "%s_block")
             .block(() -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL))

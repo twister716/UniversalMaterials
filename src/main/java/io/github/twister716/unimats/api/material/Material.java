@@ -32,6 +32,7 @@ public final class Material {
     @Nullable
     private final Integer rawColor;
     private final OreGeneration oreGeneration;
+    private final HarvestLevel harvestLevel;
 
     private Material(Builder builder) {
         this.id = builder.id;
@@ -46,6 +47,7 @@ public final class Material {
         this.oreStyle = builder.oreStyle;
         this.rawColor = builder.rawColor;
         this.oreGeneration = builder.oreGeneration;
+        this.harvestLevel = builder.harvestLevel;
     }
 
     /**
@@ -122,6 +124,10 @@ public final class Material {
         return rawColor != null ? rawColor : color;
     }
 
+    public HarvestLevel getHarvestLevel() {
+        return harvestLevel;
+    }
+
     public OreGeneration getOreGeneration() {
         return oreGeneration;
     }
@@ -158,6 +164,7 @@ public final class Material {
         @Nullable
         private Integer rawColor;
         private OreGeneration oreGeneration = OreGeneration.DEFAULT;
+        private HarvestLevel harvestLevel = HarvestLevel.IRON;
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -245,6 +252,14 @@ public final class Material {
          */
         public Builder rawColor(int rawColor) {
             this.rawColor = rawColor;
+            return this;
+        }
+
+        /**
+         * Sets the tool tier needed to mine this material's blocks. Defaults to iron.
+         */
+        public Builder harvestLevel(HarvestLevel harvestLevel) {
+            this.harvestLevel = harvestLevel;
             return this;
         }
 
