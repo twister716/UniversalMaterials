@@ -6,6 +6,7 @@
   "group.unimats.vanilla": "バニラ",
 
   "tagprefix.unimats.ingot": "%sインゴット",
+  "tagprefix.unimats.gem": "%s",
   "tagprefix.unimats.nugget": "%s塊",
   "tagprefix.unimats.dust": "%sの粉",
   "tagprefix.unimats.small_dust": "小さな%sの粉",
@@ -26,12 +27,23 @@
   "tagprefix.unimats.crystal": "%sの結晶",
   "tagprefix.unimats.dirty_dust": "汚れた%sの粉",
 
+  "tagprefix.unimats.plate.echo": "残響のプレート",
+  "tagprefix.unimats.wire.echo": "残響のワイヤー",
+
   "slurry.unimats.dirty": "汚れた%sの懸濁液",
   "slurry.unimats.clean": "純粋な%sの懸濁液",
 
   "material.unimats.iron": "鉄",
   "material.unimats.gold": "金",
   "material.unimats.copper": "銅",
+  "material.unimats.redstone": "レッドストーン",
+  "material.unimats.glowstone": "グロウストーン",
+  "material.unimats.diamond": "ダイヤモンド",
+  "material.unimats.emerald": "エメラルド",
+  "material.unimats.lapis": "ラピスラズリ",
+  "material.unimats.quartz": "ネザークォーツ",
+  "material.unimats.amethyst": "アメジスト",
+  "material.unimats.echo": "残響",
   "material.unimats.netherite": "ネザライト",
   "material.unimats.tin": "錫",
   "material.unimats.nickel": "ニッケル",

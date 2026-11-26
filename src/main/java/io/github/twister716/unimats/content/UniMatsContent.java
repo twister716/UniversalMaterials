@@ -121,6 +121,9 @@ public final class UniMatsContent {
                     result.add(item);
                 }
             }
+            if (material.getGroup() == group) {
+                material.getDisplayItems().forEach(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(result::add));
+            }
         }
         return result;
     }

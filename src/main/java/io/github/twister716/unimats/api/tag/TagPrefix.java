@@ -24,6 +24,7 @@ public final class TagPrefix {
     private static final Map<ResourceLocation, TagPrefix> REGISTRY = new LinkedHashMap<>();
 
     public static final TagPrefix INGOT = builder("ingot", "ingots/%s", "%s_ingot").build();
+    public static final TagPrefix GEM = builder("gem", "gems/%s", "%s_gem").build();
     public static final TagPrefix NUGGET = builder("nugget", "nuggets/%s", "%s_nugget").build();
     public static final TagPrefix DUST = builder("dust", "dusts/%s", "%s_dust").build();
     public static final TagPrefix SMALL_DUST = builder("small_dust", "small_dusts/%s", "small_%s_dust").build();

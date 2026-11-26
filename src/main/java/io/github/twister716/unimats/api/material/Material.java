@@ -33,6 +33,7 @@ public final class Material {
     private final Integer rawColor;
     private final OreGeneration oreGeneration;
     private final HarvestLevel harvestLevel;
+    private final List<ResourceLocation> displayItems;
 
     private Material(Builder builder) {
         this.id = builder.id;
@@ -48,6 +49,7 @@ public final class Material {
         this.rawColor = builder.rawColor;
         this.oreGeneration = builder.oreGeneration;
         this.harvestLevel = builder.harvestLevel;
+        this.displayItems = List.copyOf(builder.displayItems);
     }
 
     /**
@@ -124,6 +126,10 @@ public final class Material {
         return rawColor != null ? rawColor : color;
     }
 
+    public List<ResourceLocation> getDisplayItems() {
+        return displayItems;
+    }
+
     public HarvestLevel getHarvestLevel() {
         return harvestLevel;
     }
@@ -165,6 +171,7 @@ public final class Material {
         private Integer rawColor;
         private OreGeneration oreGeneration = OreGeneration.DEFAULT;
         private HarvestLevel harvestLevel = HarvestLevel.IRON;
+        private final List<ResourceLocation> displayItems = new ArrayList<>();
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -258,6 +265,14 @@ public final class Material {
         /**
          * Sets the tool tier needed to mine this material's blocks. Defaults to iron.
          */
+        /**
+         * Shows another item next to this material in the creative tab, without tagging or unifying it.
+         */
+        public Builder displayItem(String item) {
+            this.displayItems.add(UniMats.parse(item));
+            return this;
+        }
+
         public Builder harvestLevel(HarvestLevel harvestLevel) {
             this.harvestLevel = harvestLevel;
             return this;

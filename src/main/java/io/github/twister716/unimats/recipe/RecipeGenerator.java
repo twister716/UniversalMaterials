@@ -99,7 +99,9 @@ public final class RecipeGenerator {
         }
         if (ingot != null && items.containsKey(TagPrefix.BLOCK)) {
             shaped(material, "block_from_ingot", tag(material, TagPrefix.INGOT), List.of("###", "###", "###"), items.get(TagPrefix.BLOCK), 1);
-            shapeless(material, "ingot_from_block", tag(material, TagPrefix.BLOCK), 1, ingot, 9);
+            if (material.getExistingItem(TagPrefix.BLOCK).isEmpty()) {
+                shapeless(material, "ingot_from_block", tag(material, TagPrefix.BLOCK), 1, ingot, 9);
+            }
         }
         Item dust = items.get(TagPrefix.DUST);
         if (dust != null && items.containsKey(TagPrefix.SMALL_DUST)) {
@@ -124,6 +126,8 @@ public final class RecipeGenerator {
             if (items.containsKey(TagPrefix.DUST)) {
                 cooking(material, "ingot_from_dust", tag(material, TagPrefix.DUST), ingot, 0.0F);
             }
+        }
+        if (ingot != null) {
             if (items.containsKey(TagPrefix.PLATE)) {
                 shaped(material, "plate", tag(material, TagPrefix.INGOT), List.of("##"), items.get(TagPrefix.PLATE), 1);
             }

@@ -8,6 +8,7 @@ import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,7 @@ public final class GeneratedData {
     public static Map<ResourceLocation, byte[]> generate() {
         GeneratedData data = new GeneratedData();
         UniMatsContent.forEachRegistered(data::add);
+        data.existingItemTags();
         if (MekanismCompat.isLoaded()) {
             data.mekanism();
         }
@@ -124,6 +126,18 @@ public final class GeneratedData {
         table.add("pools", array(pool));
 
         files.put(UniMats.id(block.getNamespace(), LOOT_TABLE_DIR + "/blocks/" + block.getPath() + ".json"), bytes(table));
+    }
+
+    private void existingItemTags() {
+        for (Material material : Material.all()) {
+            for (TagPrefix prefix : material.getPrefixes()) {
+                material.getExistingItem(prefix).filter(BuiltInRegistries.ITEM::containsKey).ifPresent(item -> {
+                    String child = prefix.tagId(material).getPath();
+                    tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, child, item.toString());
+                    tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, prefix.getTagFolder(), "#" + CommonTags.NAMESPACE + ":" + child);
+                });
+            }
+        }
     }
 
     private void mekanism() {

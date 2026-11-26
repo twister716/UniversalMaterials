@@ -24,6 +24,43 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "minecraft:copper_block")
             .byproducts("gold", "iron")
             .build();
+    public static final Material REDSTONE = metal("redstone", 0xC81E1E)
+            .group(MaterialGroups.VANILLA)
+            .existingItem(TagPrefix.DUST, "minecraft:redstone")
+            .existingItem(TagPrefix.BLOCK, "minecraft:redstone_block")
+            .build();
+    public static final Material GLOWSTONE = Material.builder("glowstone")
+            .color(0xFFD35A)
+            .iconSet(IconSet.METALLIC)
+            .group(MaterialGroups.VANILLA)
+            .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                    TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .existingItem(TagPrefix.DUST, "minecraft:glowstone_dust")
+            .displayItem("minecraft:glowstone")
+            .flags(MaterialFlags.HAS_DESCRIPTION)
+            .build();
+    public static final Material DIAMOND = gem("diamond", 0x5DECF5)
+            .existingItem(TagPrefix.GEM, "minecraft:diamond")
+            .existingItem(TagPrefix.BLOCK, "minecraft:diamond_block")
+            .build();
+    public static final Material EMERALD = gem("emerald", 0x17DD62)
+            .existingItem(TagPrefix.GEM, "minecraft:emerald")
+            .existingItem(TagPrefix.BLOCK, "minecraft:emerald_block")
+            .build();
+    public static final Material LAPIS = gem("lapis", 0x2F5FC9)
+            .existingItem(TagPrefix.GEM, "minecraft:lapis_lazuli")
+            .existingItem(TagPrefix.BLOCK, "minecraft:lapis_block")
+            .build();
+    public static final Material QUARTZ = gem("quartz", 0xE8E0D4)
+            .existingItem(TagPrefix.GEM, "minecraft:quartz")
+            .build();
+    public static final Material AMETHYST = gem("amethyst", 0xA77FD7)
+            .existingItem(TagPrefix.GEM, "minecraft:amethyst_shard")
+            .displayItem("minecraft:amethyst_block")
+            .build();
+    public static final Material ECHO = gem("echo", 0x0A5060)
+            .existingItem(TagPrefix.GEM, "minecraft:echo_shard")
+            .build();
     public static final Material NETHERITE = metal("netherite", 0x4A3F40)
             .group(MaterialGroups.VANILLA)
             .existingItem(TagPrefix.INGOT, "minecraft:netherite_ingot")
@@ -145,6 +182,16 @@ public final class Materials {
     }
 
     public static void init() {
+    }
+
+    private static Material.Builder gem(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .iconSet(IconSet.METALLIC)
+                .group(MaterialGroups.VANILLA)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+                .flags(MaterialFlags.HAS_DESCRIPTION);
     }
 
     private static Material.Builder metal(String name, int color) {
