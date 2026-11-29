@@ -72,6 +72,13 @@ public final class EnviroTechRecipes {
             item.remove("raw:item_tag");
             item.remove("selector");
             item.addProperty("raw:item", BuiltInRegistries.ITEM.getKey(target.get()).toString());
+            if (material != null && recipe.get("config") instanceof JsonArray configs) {
+                material.getLensColor().ifPresent(color -> configs.forEach(config -> {
+                    if (config instanceof JsonObject object && object.has("focus")) {
+                        object.addProperty("focus", MOD_ID + ":" + color.getSerializedName());
+                    }
+                }));
+            }
             replaced++;
         }
 
@@ -100,7 +107,8 @@ public final class EnviroTechRecipes {
         item.addProperty("count", 1);
         JsonArray config = new JsonArray();
         config.add(config(weight, null));
-        config.add(config(weight * FOCUS_MULTIPLIER, "envirotech:" + nearestDye(material.getRawColor()).getSerializedName()));
+        DyeColor lens = material.getLensColor().orElseGet(() -> nearestDye(material.getRawColor()));
+        config.add(config(weight * FOCUS_MULTIPLIER, MOD_ID + ":" + lens.getSerializedName()));
 
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", VOID_MINER_DROPS);

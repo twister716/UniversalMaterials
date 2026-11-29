@@ -1,6 +1,7 @@
 package io.github.twister716.unimats.api.material;
 
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import net.minecraft.world.item.DyeColor;
 
 public final class Materials {
     public static final Material IRON = metal("iron", 0xD8D8D8)
@@ -29,6 +30,7 @@ public final class Materials {
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_copper_wire")
             .byproducts("gold", "iron")
             .grindingBall(1.25F, 1.05F, 30000, 0.7F)
+            .lensColor(DyeColor.ORANGE)
             .build();
     public static final Material REDSTONE = metal("redstone", 0xC81E1E)
             .group(MaterialGroups.VANILLA)
@@ -85,12 +87,14 @@ public final class Materials {
             .rawColor(0xD0E0DC)
             .byproducts("iron", "zinc")
             .grindingBall(1.1F, 1.0F, 20000, 0.5F)
+            .lensColor(DyeColor.CYAN)
             .build();
     public static final Material NICKEL = metal("nickel", 0xC8C8A0)
             .ore("ore_1")
             .oreGeneration(8, 5, -48, 48)
             .byproducts("iron", "platinum")
             .grindingBall(1.15F, 1.35F, 60000, 0.85F)
+            .lensColor(DyeColor.LIME)
             .build();
     public static final Material LEAD = metal("lead", 0x6E6E8C)
             .ore("ore_5")
@@ -98,6 +102,7 @@ public final class Materials {
             .oreGeneration(8, 6, -48, 48)
             .byproducts("silver")
             .grindingBall(1.1F, 1.1F, 35000, 0.55F)
+            .lensColor(DyeColor.PURPLE)
             .build();
     public static final Material SILVER = metal("silver", 0xDCE6F0)
             .ore("ore_4")
@@ -106,6 +111,7 @@ public final class Materials {
             .iconSet(IconSet.SHINY)
             .byproducts("lead")
             .grindingBall(1.4F, 1.1F, 25000, 0.8F)
+            .lensColor(DyeColor.LIGHT_GRAY)
             .build();
     public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
             .ore("ore_5")
@@ -114,6 +120,7 @@ public final class Materials {
             .rawColor(0xD0A890)
             .byproducts("titanium")
             .grindingBall(1.15F, 1.0F, 30000, 0.55F)
+            .lensColor(DyeColor.BROWN)
             .build();
     public static final Material ZINC = metal("zinc", 0xB4B4A0)
             .ore("ore_1")
@@ -121,6 +128,7 @@ public final class Materials {
             .rawColor(0xC8B890)
             .byproducts("tin")
             .grindingBall(1.1F, 1.05F, 25000, 0.6F)
+            .lensColor(DyeColor.YELLOW)
             .build();
     public static final Material PLATINUM = metal("platinum", 0xE6F0FF)
             .ore("ore_6")
@@ -129,12 +137,14 @@ public final class Materials {
             .iconSet(IconSet.SHINY)
             .byproducts("nickel")
             .grindingBall(1.7F, 1.45F, 80000, 1.3F)
+            .lensColor(DyeColor.LIGHT_BLUE)
             .build();
     public static final Material URANIUM = metal("uranium", 0x5A8C3C)
             .ore("ore_3")
             .oreGeneration(6, 3, -64, 16)
             .iconSet(IconSet.DULL)
             .byproducts("lead")
+            .lensColor(DyeColor.GREEN)
             .build();
     public static final Material OSMIUM = metal("osmium", 0x8CA0C8)
             .ore("ore_4")
@@ -142,6 +152,7 @@ public final class Materials {
             .rawColor(0x98A8C8)
             .byproducts("iron")
             .grindingBall(1.4F, 1.85F, 110000, 1.2F)
+            .lensColor(DyeColor.BLUE)
             .build();
     public static final Material TUNGSTEN = metal("tungsten", 0x50505A)
             .ore("ore_6")
@@ -150,12 +161,14 @@ public final class Materials {
             .iconSet(IconSet.DULL)
             .byproducts("iron")
             .grindingBall(1.3F, 2.1F, 150000, 1.35F)
+            .lensColor(DyeColor.GRAY)
             .build();
     public static final Material TITANIUM = metal("titanium", 0xC8B4DC)
             .ore("ore_2")
             .oreGeneration(6, 3, -64, 16)
             .byproducts("iron", "aluminum")
             .grindingBall(1.45F, 1.8F, 130000, 1.25F)
+            .lensColor(DyeColor.PINK)
             .build();
     public static final Material LITHIUM = metal("lithium", 0xE6E6D2)
             .ore("ore_1")
@@ -164,6 +177,7 @@ public final class Materials {
             .iconSet(IconSet.DULL)
             .byproducts("aluminum")
             .alias(TagPrefix.INGOT, "industrial_core:lithium")
+            .lensColor(DyeColor.MAGENTA)
             .build();
     public static final Material IRIDIUM = metal("iridium", 0xFFFFFF)
             .ore("ore_5")
@@ -172,6 +186,7 @@ public final class Materials {
             .iconSet(IconSet.SHINY)
             .byproducts("platinum")
             .grindingBall(2.05F, 2.05F, 160000, 1.95F)
+            .lensColor(DyeColor.WHITE)
             .build();
     public static final Material THORIUM = metal("thorium", 0x5A4434)
             .ore("ore_2")
@@ -179,6 +194,7 @@ public final class Materials {
             .rawColor(0x5E4838)
             .iconSet(IconSet.DULL)
             .byproducts("uranium")
+            .lensColor(DyeColor.BLACK)
             .build();
 
     public static final Material BRONZE = metal("bronze", 0xCD7F32).grindingBall(1.3F, 1.25F, 55000, 0.85F)

@@ -4,6 +4,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,6 +42,8 @@ public final class Material {
     private final ResourceLocation paletteTexture;
     private final boolean paletteGlow;
     @Nullable
+    private final DyeColor lensColor;
+    @Nullable
     private final GrindingBall grindingBall;
 
     private Material(Builder builder) {
@@ -66,6 +69,7 @@ public final class Material {
         this.displayItems = List.copyOf(builder.displayItems);
         this.paletteTexture = builder.paletteTexture;
         this.paletteGlow = builder.paletteGlow;
+        this.lensColor = builder.lensColor;
         this.grindingBall = builder.grindingBall;
     }
 
@@ -173,6 +177,10 @@ public final class Material {
         return paletteGlow;
     }
 
+    public Optional<DyeColor> getLensColor() {
+        return Optional.ofNullable(lensColor);
+    }
+
     public Optional<GrindingBall> getGrindingBall() {
         return Optional.ofNullable(grindingBall);
     }
@@ -224,6 +232,8 @@ public final class Material {
         @Nullable
         private ResourceLocation paletteTexture;
         private boolean paletteGlow;
+        @Nullable
+        private DyeColor lensColor;
         @Nullable
         private GrindingBall grindingBall;
 
@@ -357,6 +367,14 @@ public final class Material {
          */
         public Builder paletteGlow() {
             this.paletteGlow = true;
+            return this;
+        }
+
+        /**
+         * Sets the lens color that focuses ore-producing machines on this material, e.g. the Environmental Tech void miner.
+         */
+        public Builder lensColor(DyeColor color) {
+            this.lensColor = color;
             return this;
         }
 
