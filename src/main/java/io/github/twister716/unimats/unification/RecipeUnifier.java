@@ -93,6 +93,13 @@ public final class RecipeUnifier {
             return;
         }
         JsonObject object = element.getAsJsonObject();
+        if (STACK_ID_KEYS.stream().noneMatch(object::has) && object.get("tag") instanceof JsonPrimitive tag) {
+            Optional.ofNullable(ResourceLocation.tryParse(tag.getAsString())).flatMap(map::getTargetForTag).ifPresent(target -> {
+                object.remove("tag");
+                object.addProperty("id", BuiltInRegistries.ITEM.getKey(target).toString());
+                outputCount++;
+            });
+        }
         for (String key : STACK_ID_KEYS) {
             findItem(object.get(key)).flatMap(map::getTarget).ifPresent(target -> {
                 object.addProperty(key, BuiltInRegistries.ITEM.getKey(target).toString());

@@ -92,8 +92,9 @@ public final class TextureColorizer {
     /**
      * Maps the brightness of {@code base} onto the colors of {@code palette}, from darkest to brightest.
      * A palette with several square frames gives a result with the same frames.
+     * With {@code glow}, the bright outline of the palette is left out of the body and drawn around the shape instead.
      */
-    public static BufferedImage colorizePalette(BufferedImage base, BufferedImage palette) {
+    public static BufferedImage colorizePalette(BufferedImage base, BufferedImage palette, boolean glow) {
         int width = base.getWidth();
         int height = base.getHeight();
         int size = palette.getWidth();
@@ -113,24 +114,38 @@ public final class TextureColorizer {
 
         BufferedImage result = new BufferedImage(width, height * frames, BufferedImage.TYPE_INT_ARGB);
         for (int frame = 0; frame < frames; frame++) {
-            List<Integer> colors = new ArrayList<>();
-            for (int y = frame * size; y < (frame + 1) * size; y++) {
+            List<Integer> body = new ArrayList<>();
+            List<Integer> outline = new ArrayList<>();
+            List<Integer> all = new ArrayList<>();
+            for (int y = 0; y < size; y++) {
                 for (int x = 0; x < size; x++) {
-                    int argb = palette.getRGB(x, y);
-                    if ((argb >>> 24) == 0xFF) {
-                        colors.add(argb);
+                    int argb = palette.getRGB(x, frame * size + y);
+                    if ((argb >>> 24) != 0xFF) {
+                        continue;
                     }
+                    all.add(argb);
+                    (glow && isEdge(palette, x, y, frame * size, size) ? outline : body).add(argb);
                 }
             }
-            if (colors.isEmpty()) {
+            if (all.isEmpty()) {
                 continue;
             }
-            colors.sort(Comparator.comparingDouble(TextureColorizer::luminance));
+            Comparator<Integer> byLuminance = Comparator.comparingDouble(TextureColorizer::luminance);
+            all.sort(byLuminance);
+            float median = luminance(all.get(all.size() / 2));
+            List<Integer> glowColors = outline.stream().filter(color -> luminance(color) > median).sorted(byLuminance).toList();
+            List<Integer> colors = glow && !body.isEmpty() && !glowColors.isEmpty() ? body : all;
+            colors.sort(byLuminance);
+
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int argb = base.getRGB(x, y);
                     int alpha = argb >>> 24;
                     if (alpha == 0) {
+                        if (colors == body && hasSolidNeighbor(base, x, y)) {
+                            boolean lit = isSolid(base, x, y + 1) || isSolid(base, x + 1, y);
+                            result.setRGB(x, frame * height + y, glowColors.get(lit ? glowColors.size() - 1 : glowColors.size() / 2));
+                        }
                         continue;
                     }
                     if (alpha != 0xFF) {
@@ -143,6 +158,23 @@ public final class TextureColorizer {
             }
         }
         return result;
+    }
+
+    private static boolean isEdge(BufferedImage image, int x, int y, int top, int size) {
+        return !isOpaque(image, x - 1, y, top, size) || !isOpaque(image, x + 1, y, top, size)
+                || !isOpaque(image, x, y - 1, top, size) || !isOpaque(image, x, y + 1, top, size);
+    }
+
+    private static boolean isOpaque(BufferedImage image, int x, int y, int top, int size) {
+        return x >= 0 && y >= 0 && x < size && y < size && (image.getRGB(x, top + y) >>> 24) != 0;
+    }
+
+    private static boolean hasSolidNeighbor(BufferedImage image, int x, int y) {
+        return isSolid(image, x - 1, y) || isSolid(image, x + 1, y) || isSolid(image, x, y - 1) || isSolid(image, x, y + 1);
+    }
+
+    private static boolean isSolid(BufferedImage image, int x, int y) {
+        return x >= 0 && y >= 0 && x < image.getWidth() && y < image.getHeight() && (image.getRGB(x, y) >>> 24) == 0xFF;
     }
 
     public static BufferedImage colorizeOre(BufferedImage base, int color) {

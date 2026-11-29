@@ -6,6 +6,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,9 @@ public final class GeneratedData {
         data.existingItemTags();
         if (MekanismCompat.isLoaded()) {
             data.mekanism();
+        }
+        if (EnderIOCompat.isLoaded()) {
+            data.grindingBalls();
         }
         data.tags.forEach((path, values) -> data.files.put(path, tagJson(values)));
         GeneratedWorldgen.generate(data.files);
@@ -142,6 +146,20 @@ public final class GeneratedData {
                 });
             }
         }
+    }
+
+    private void grindingBalls() {
+        JsonObject values = new JsonObject();
+        UniMatsContent.forEachRegistered((material, prefix) -> {
+            if (prefix == TagPrefix.GRINDING_BALL) {
+                material.getGrindingBall().ifPresent(ball ->
+                        values.add(UniMatsContent.id(material, prefix).toString(), EnderIOCompat.grindingBallValues(ball)));
+            }
+        });
+        JsonObject dataMap = new JsonObject();
+        dataMap.addProperty("replace", false);
+        dataMap.add("values", values);
+        files.put(UniMats.id(EnderIOCompat.MOD_ID, "data_maps/item/grinding_ball.json"), bytes(dataMap));
     }
 
     private void mekanism() {

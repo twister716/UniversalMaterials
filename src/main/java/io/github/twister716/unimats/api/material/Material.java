@@ -39,6 +39,9 @@ public final class Material {
     private final List<ResourceLocation> displayItems;
     @Nullable
     private final ResourceLocation paletteTexture;
+    private final boolean paletteGlow;
+    @Nullable
+    private final GrindingBall grindingBall;
 
     private Material(Builder builder) {
         this.id = builder.id;
@@ -62,6 +65,8 @@ public final class Material {
         this.harvestLevel = builder.harvestLevel;
         this.displayItems = List.copyOf(builder.displayItems);
         this.paletteTexture = builder.paletteTexture;
+        this.paletteGlow = builder.paletteGlow;
+        this.grindingBall = builder.grindingBall;
     }
 
     /**
@@ -164,6 +169,14 @@ public final class Material {
         return Optional.ofNullable(paletteTexture);
     }
 
+    public boolean hasPaletteGlow() {
+        return paletteGlow;
+    }
+
+    public Optional<GrindingBall> getGrindingBall() {
+        return Optional.ofNullable(grindingBall);
+    }
+
     public HarvestLevel getHarvestLevel() {
         return harvestLevel;
     }
@@ -210,6 +223,9 @@ public final class Material {
         private final List<ResourceLocation> displayItems = new ArrayList<>();
         @Nullable
         private ResourceLocation paletteTexture;
+        private boolean paletteGlow;
+        @Nullable
+        private GrindingBall grindingBall;
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -333,6 +349,23 @@ public final class Material {
          */
         public Builder paletteTexture(String texture) {
             this.paletteTexture = UniMats.parse(texture);
+            return this;
+        }
+
+        /**
+         * Keeps the bright outline of the palette texture as a glow around generated shapes.
+         */
+        public Builder paletteGlow() {
+            this.paletteGlow = true;
+            return this;
+        }
+
+        /**
+         * Adds an Ender IO grinding ball with the given values.
+         */
+        public Builder grindingBall(float outputMultiplier, float bonusMultiplier, int durability, float powerUse) {
+            this.prefixes.add(TagPrefix.GRINDING_BALL);
+            this.grindingBall = new GrindingBall(outputMultiplier, bonusMultiplier, durability, powerUse);
             return this;
         }
 

@@ -39,6 +39,11 @@ public final class TagPrefix {
             .creativeGroup(UniMats.id("industrial_core"))
             .externalTexture(new ExternalTexture("industrial_core", "item/bare_%s_wire", "copper", false))
             .build();
+    public static final TagPrefix GRINDING_BALL = builder("grinding_ball", "grinding_balls/%s", "%s_grinding_ball")
+            .requiresMod("enderio")
+            .creativeGroup(UniMats.id("enderio"))
+            .parentTag(UniMats.id("enderio", "grinding_balls"))
+            .build();
     public static final TagPrefix BLOCK = builder("block", "storage_blocks/%s", "%s_block")
             .block(() -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL))

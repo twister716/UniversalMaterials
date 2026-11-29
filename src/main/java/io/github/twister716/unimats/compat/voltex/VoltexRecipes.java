@@ -91,7 +91,8 @@ public final class VoltexRecipes {
 
     private void machine(Material material, String machine, TagPrefix input, Item output, int amount, int time, int energy) {
         String tag = input.tagId(material).toString();
-        if (isForeign(output) || !existing.get(machine).add(tag)) {
+        boolean solidToDust = machine.equals(CRUSHING) && (input == TagPrefix.INGOT || input == TagPrefix.GEM);
+        if ((isForeign(output) && !solidToDust) || !existing.get(machine).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();

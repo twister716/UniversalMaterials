@@ -10,6 +10,7 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "minecraft:iron_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_ferro_wire")
             .byproducts("nickel", "tin")
+            .grindingBall(1.2F, 1.2F, 50000, 0.85F)
             .build();
     public static final Material GOLD = metal("gold", 0xFFE650)
             .group(MaterialGroups.VANILLA)
@@ -19,6 +20,7 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "minecraft:gold_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_gold_wire")
             .byproducts("copper", "silver")
+            .grindingBall(1.5F, 1.0F, 20000, 0.8F)
             .build();
     public static final Material COPPER = metal("copper", 0xE0784A)
             .group(MaterialGroups.VANILLA)
@@ -26,6 +28,7 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "minecraft:copper_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_copper_wire")
             .byproducts("gold", "iron")
+            .grindingBall(1.25F, 1.05F, 30000, 0.7F)
             .build();
     public static final Material REDSTONE = metal("redstone", 0xC81E1E)
             .group(MaterialGroups.VANILLA)
@@ -72,6 +75,7 @@ public final class Materials {
             .existingItem(TagPrefix.INGOT, "minecraft:netherite_ingot")
             .existingItem(TagPrefix.BLOCK, "minecraft:netherite_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_netherite_wire")
+            .grindingBall(2.1F, 2.15F, 170000, 2.0F)
             .build();
 
     public static final Material TIN = metal("tin", 0xC8D2DC)
@@ -80,17 +84,20 @@ public final class Materials {
             .oreGeneration(9, 8, -16, 96)
             .rawColor(0xD0E0DC)
             .byproducts("iron", "zinc")
+            .grindingBall(1.1F, 1.0F, 20000, 0.5F)
             .build();
     public static final Material NICKEL = metal("nickel", 0xC8C8A0)
             .ore("ore_1")
             .oreGeneration(8, 5, -48, 48)
             .byproducts("iron", "platinum")
+            .grindingBall(1.15F, 1.35F, 60000, 0.85F)
             .build();
     public static final Material LEAD = metal("lead", 0x6E6E8C)
             .ore("ore_5")
             .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(8, 6, -48, 48)
             .byproducts("silver")
+            .grindingBall(1.1F, 1.1F, 35000, 0.55F)
             .build();
     public static final Material SILVER = metal("silver", 0xDCE6F0)
             .ore("ore_4")
@@ -98,6 +105,7 @@ public final class Materials {
             .rawColor(0xE4E6EC)
             .iconSet(IconSet.SHINY)
             .byproducts("lead")
+            .grindingBall(1.4F, 1.1F, 25000, 0.8F)
             .build();
     public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
             .ore("ore_5")
@@ -105,12 +113,14 @@ public final class Materials {
             .oreGeneration(9, 7, 0, 96)
             .rawColor(0xD0A890)
             .byproducts("titanium")
+            .grindingBall(1.15F, 1.0F, 30000, 0.55F)
             .build();
     public static final Material ZINC = metal("zinc", 0xB4B4A0)
             .ore("ore_1")
             .oreGeneration(8, 6, -16, 80)
             .rawColor(0xC8B890)
             .byproducts("tin")
+            .grindingBall(1.1F, 1.05F, 25000, 0.6F)
             .build();
     public static final Material PLATINUM = metal("platinum", 0xE6F0FF)
             .ore("ore_6")
@@ -118,6 +128,7 @@ public final class Materials {
             .rawColor(0xA0D0E0)
             .iconSet(IconSet.SHINY)
             .byproducts("nickel")
+            .grindingBall(1.7F, 1.45F, 80000, 1.3F)
             .build();
     public static final Material URANIUM = metal("uranium", 0x5A8C3C)
             .ore("ore_3")
@@ -130,6 +141,7 @@ public final class Materials {
             .oreGeneration(8, 6, -32, 64)
             .rawColor(0x98A8C8)
             .byproducts("iron")
+            .grindingBall(1.4F, 1.85F, 110000, 1.2F)
             .build();
     public static final Material TUNGSTEN = metal("tungsten", 0x50505A)
             .ore("ore_6")
@@ -137,11 +149,13 @@ public final class Materials {
             .rawColor(0x707888)
             .iconSet(IconSet.DULL)
             .byproducts("iron")
+            .grindingBall(1.3F, 2.1F, 150000, 1.35F)
             .build();
     public static final Material TITANIUM = metal("titanium", 0xC8B4DC)
             .ore("ore_2")
             .oreGeneration(6, 3, -64, 16)
             .byproducts("iron", "aluminum")
+            .grindingBall(1.45F, 1.8F, 130000, 1.25F)
             .build();
     public static final Material LITHIUM = metal("lithium", 0xE6E6D2)
             .ore("ore_1")
@@ -157,6 +171,7 @@ public final class Materials {
             .rawColor(0xF2F2F2)
             .iconSet(IconSet.SHINY)
             .byproducts("platinum")
+            .grindingBall(2.05F, 2.05F, 160000, 1.95F)
             .build();
     public static final Material THORIUM = metal("thorium", 0x5A4434)
             .ore("ore_2")
@@ -166,23 +181,32 @@ public final class Materials {
             .byproducts("uranium")
             .build();
 
-    public static final Material BRONZE = metal("bronze", 0xCD7F32).build();
-    public static final Material STEEL = metal("steel", 0x787882).build();
-    public static final Material INVAR = metal("invar", 0xA0A88C).build();
-    public static final Material ELECTRUM = metal("electrum", 0xF0DC64).iconSet(IconSet.SHINY).build();
-    public static final Material CONSTANTAN = metal("constantan", 0xC8966E).build();
-    public static final Material BRASS = metal("brass", 0xDCB450).build();
+    public static final Material BRONZE = metal("bronze", 0xCD7F32).grindingBall(1.3F, 1.25F, 55000, 0.85F)
+            .build();
+    public static final Material STEEL = metal("steel", 0x787882).grindingBall(1.3F, 1.6F, 100000, 0.9F)
+            .build();
+    public static final Material INVAR = metal("invar", 0xA0A88C).grindingBall(1.25F, 1.6F, 90000, 0.85F)
+            .build();
+    public static final Material ELECTRUM = metal("electrum", 0xF0DC64).iconSet(IconSet.SHINY).grindingBall(1.6F, 1.15F, 35000, 1.0F)
+            .build();
+    public static final Material CONSTANTAN = metal("constantan", 0xC8966E).grindingBall(1.3F, 1.3F, 60000, 0.9F)
+            .build();
+    public static final Material BRASS = metal("brass", 0xDCB450).grindingBall(1.3F, 1.15F, 45000, 0.8F)
+            .build();
     public static final Material SIGNALUM = metal("signalum", 0xFF6E14)
             .iconSet(IconSet.SHINY)
             .flags(MaterialFlags.REDSTONE_SOURCE, MaterialFlags.NETHERITE_SOUND)
+            .grindingBall(1.75F, 1.4F, 80000, 1.35F)
             .build();
     public static final Material LUMIUM = metal("lumium", 0xF0F096)
             .iconSet(IconSet.SHINY)
             .flags(MaterialFlags.LIGHT_SOURCE, MaterialFlags.NETHERITE_SOUND)
+            .grindingBall(1.5F, 1.75F, 80000, 1.35F)
             .build();
     public static final Material ENDERIUM = metal("enderium", 0x14646E)
             .iconSet(IconSet.SHINY)
             .flags(MaterialFlags.NETHERITE_SOUND)
+            .grindingBall(2.0F, 1.95F, 140000, 1.9F)
             .build();
 
     public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
@@ -191,6 +215,7 @@ public final class Materials {
             .existingItem(TagPrefix.NUGGET, "mekanism:nugget_refined_obsidian")
             .existingItem(TagPrefix.DUST, "mekanism:dust_refined_obsidian")
             .existingItem(TagPrefix.BLOCK, "mekanism:block_refined_obsidian")
+            .grindingBall(1.4F, 2.2F, 180000, 1.5F)
             .build();
     public static final Material REFINED_GLOWSTONE = metal("refined_glowstone", 0xFFDC50)
             .group(MaterialGroups.MEKANISM)
@@ -198,6 +223,7 @@ public final class Materials {
             .existingItem(TagPrefix.INGOT, "mekanism:ingot_refined_glowstone")
             .existingItem(TagPrefix.NUGGET, "mekanism:nugget_refined_glowstone")
             .existingItem(TagPrefix.BLOCK, "mekanism:block_refined_glowstone")
+            .grindingBall(1.85F, 1.55F, 70000, 1.5F)
             .build();
 
     public static final Material LITHERITE = envirocore("litherite", 0x00723D).build();
@@ -211,14 +237,55 @@ public final class Materials {
 
     public static final Material VOLTEX = voltex("voltex", 0x237872)
             .existingItem(TagPrefix.PLATE, "industrial_core:voltex_plate")
+            .grindingBall(2.4F, 2.4F, 190000, 2.4F)
             .build();
     public static final Material HARDENED_STEEL = voltex("hardened_steel", 0xC2D6C6)
             .existingItem(TagPrefix.ROD, "industrial_core:hardened_steel_rod")
+            .grindingBall(1.35F, 2.0F, 140000, 1.3F)
             .build();
     public static final Material CRYSTAL = voltex("crystal", 0x8D64A4)
             .existingItem(TagPrefix.PLATE, "industrial_core:crystal_plate")
             .build();
     public static final Material CARBON_COMPOSITE = voltex("carbon_composite", 0x31302E).build();
+
+    public static final Material CONDUCTIVE_ALLOY = enderIO("conductive_alloy", 0xE8A993)
+            .build();
+    public static final Material DARK_STEEL = enderIO("dark_steel", 0x575359)
+            .existingItem(TagPrefix.GEAR, "enderio:dark_bimetal_gear")
+            .build();
+    public static final Material END_STEEL = enderIO("end_steel", 0xC4C78B)
+            .build();
+    public static final Material ENERGETIC_ALLOY = enderIO("energetic_alloy", 0xF2A853)
+            .existingItem(TagPrefix.GEAR, "enderio:energized_gear")
+            .build();
+    public static final Material PULSATING_ALLOY = enderIO("pulsating_alloy", 0x63D39B)
+            .build();
+    public static final Material REDSTONE_ALLOY = enderIO("redstone_alloy", 0xDE4C40)
+            .build();
+    public static final Material SOULARIUM = enderIO("soularium", 0x6D5C45)
+            .build();
+    public static final Material VIBRANT_ALLOY = enderIO("vibrant_alloy", 0xEBFB9B)
+            .existingItem(TagPrefix.GEAR, "enderio:vibrant_gear")
+            .paletteGlow()
+            .build();
+    public static final Material CONSTRUCTION_ALLOY = enderIOEvolution("construction_alloy", 0x505050, "alloy_ball_construction_alloy")
+            .build();
+    public static final Material CRUDE_STEEL = enderIOEvolution("crude_steel", 0xA79E9A, "crude_steel_ball")
+            .build();
+    public static final Material CRYSTALLINE_ALLOY = enderIOEvolution("crystalline_alloy", 0x92DFDF, "alloy_ball_crystalline_alloy")
+            .build();
+    public static final Material CRYSTALLINE_PINK_SLIME = enderIOEvolution("crystalline_pink_slime", 0xC88EB9, "alloy_ball_crystalline_pink_slime")
+            .build();
+    public static final Material ENERGETIC_SILVER = enderIOEvolution("energetic_silver", 0xA8C3D7, "alloy_ball_energetic_silver")
+            .build();
+    public static final Material MELODIC_ALLOY = enderIOEvolution("melodic_alloy", 0xA07AA0, "alloy_ball_melodic_alloy")
+            .paletteGlow()
+            .build();
+    public static final Material STELLAR_ALLOY = enderIOEvolution("stellar_alloy", 0xCED8C0, "alloy_ball_stellar_alloy")
+            .paletteGlow()
+            .build();
+    public static final Material VIVID_ALLOY = enderIOEvolution("vivid_alloy", 0x75C4D4, "alloy_ball_vivid_alloy")
+            .build();
 
     private Materials() {
     }
@@ -245,6 +312,29 @@ public final class Materials {
                 .existingItem(TagPrefix.DUST, "envirocore:" + name + "_powder")
                 .existingItem(TagPrefix.BLOCK, "envirocore:" + name)
                 .paletteTexture("envirocore:item/powder/" + name);
+    }
+
+    private static Material.Builder enderIO(String name, int color) {
+        return alloyFromMod(name, color, MaterialGroups.ENDER_IO, "enderio", "item/" + name + "_ingot")
+                .existingItem(TagPrefix.BLOCK, "enderio:" + name + "_block")
+                .existingItem(TagPrefix.GRINDING_BALL, "enderio:" + name + "_grinding_ball");
+    }
+
+    private static Material.Builder enderIOEvolution(String name, int color, String grindingBall) {
+        return alloyFromMod(name, color, MaterialGroups.ENDER_IO_EVOLUTION, "enderio_evolution", "item/ingot/" + name + "_ingot")
+                .existingItem(TagPrefix.BLOCK, "enderio_evolution:" + name + "_block")
+                .existingItem(TagPrefix.GRINDING_BALL, "enderio_evolution:" + grindingBall);
+    }
+
+    private static Material.Builder alloyFromMod(String name, int color, MaterialGroup group, String modId, String ingotTexture) {
+        return Material.builder(name)
+                .color(color)
+                .group(group)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
+                .existingItem(TagPrefix.INGOT, modId + ":" + name + "_ingot")
+                .existingItem(TagPrefix.NUGGET, modId + ":" + name + "_nugget")
+                .paletteTexture(modId + ":" + ingotTexture);
     }
 
     private static Material.Builder voltex(String name, int color) {

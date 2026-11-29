@@ -19,6 +19,14 @@ public final class MaterialGroups {
             .withIcon("industrial_core:heart_of_voltex")
             .withTextColor(0x1EB4A0, 0x0A3A34)
             .withGradient(0xFFFFFF, 0x237872);
+    public static final MaterialGroup ENDER_IO = MaterialGroup.ofMod("enderio")
+            .withIcon("enderio:vibrant_alloy_ingot")
+            .withTextColor(0x149C8C, 0x063832)
+            .withGradient(0xFFFFFF, 0x2BB5A5);
+    public static final MaterialGroup ENDER_IO_EVOLUTION = MaterialGroup.ofMod("enderio_evolution")
+            .withIcon("enderio_evolution:stellar_alloy_ingot")
+            .withTextColor(0xE0E277, 0x6A5208)
+            .withGradient(0xFFFFFF, 0xE6B422);
     public static final MaterialGroup ENVIRONMENTAL = MaterialGroup.ofMod("envirocore")
             .withIcon("envirocore:xerothium_interconnect")
             .withTextColor(0x24802C, 0x0A2E10)

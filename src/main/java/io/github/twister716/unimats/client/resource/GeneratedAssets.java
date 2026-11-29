@@ -130,7 +130,7 @@ public final class GeneratedAssets {
             Optional<BufferedImage> base = BaseTextures.get(material.getIconSet(), prefix);
             Optional<BufferedImage> colors = BaseTextures.readModTextureFrames(palette.get());
             if (base.isPresent() && colors.isPresent()) {
-                png(path, TextureColorizer.colorizePalette(base.get(), colors.get()));
+                png(path, TextureColorizer.colorizePalette(base.get(), colors.get(), material.hasPaletteGlow()));
                 BaseTextures.readModTextureMeta(palette.get()).ifPresent(meta -> files.put(UniMats.id(path + ".png.mcmeta"), meta));
                 return;
             }
