@@ -1,4 +1,5 @@
 license = "${license}"
+issueTrackerURL = "${issues}"
 
 modLoader = "javafml"
 loaderVersion = "[1,)"
@@ -8,13 +9,65 @@ modId = "${id}"
 displayName = "${name}"
 version = "${version}"
 authors = "${authors}"
+credits = "Grinding ball base texture derived from Ender IO (CC0). Code written with the help of AI (Claude)."
 description = "${description}"
+displayURL = "${homepage}"
+logoFile = "${id}.png"
 
 [[dependencies.${id}]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraft}"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${loader}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "mekanism"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "enderio"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "enderio_evolution"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "industrial_core"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "envirocore"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "envirotech"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
 side = "BOTH"
 
 [[mixins]]

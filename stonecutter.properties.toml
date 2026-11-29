@@ -5,12 +5,16 @@ mod.version = "0.1.0"
 mod.authors = "Twister716"
 mod.description = "Unifies and complements materials across tech and magic mods."
 mod.license = "LGPL-3.0-only"
+mod.homepage = "https://www.curseforge.com/minecraft/mc-mods/universal-materials"
+mod.sources = "https://github.com/twister716/UniversalMaterials"
+mod.issues = "https://github.com/twister716/UniversalMaterials/issues"
 
 ["1.21.1"]
 mod.mc_releases = ["1.21", "1.21.1"]
 
 [neoforge."1.21.1"]
 mod.mc_compat = "[1.21, 1.21.1]"
+mod.loader_compat = "[21.1.0,)"
 deps.neo_loader = "21.1.266"
 deps.mekanism_api = "mekanism:Mekanism:1.21.1-10.7.19.85:api"
 dev.jei = "curse.maven:jei-238222:7420587"
