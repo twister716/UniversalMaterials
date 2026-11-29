@@ -6,11 +6,11 @@ import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.ModSource;
 import io.github.twister716.unimats.platform.Platform;
-import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,9 +34,11 @@ public final class MaterialDetector {
         for (Material material : Material.all()) {
             for (TagPrefix prefix : material.getPrefixes()) {
                 String path = tagFilePath(material, prefix);
-                String existingMod = material.getExistingItem(prefix).map(ResourceLocation::getNamespace).orElse(null);
+                Set<String> itemMods = new HashSet<>();
+                material.getExistingItem(prefix).ifPresent(item -> itemMods.add(item.getNamespace()));
+                material.getAliases(prefix).forEach(item -> itemMods.add(item.getNamespace()));
                 for (ModSource source : sources) {
-                    if (source.modId().equals(existingMod) || Files.exists(source.root().resolve(path))) {
+                    if (itemMods.contains(source.modId()) || Files.exists(source.root().resolve(path))) {
                         DETECTED.computeIfAbsent(material, key -> new LinkedHashMap<>())
                                 .computeIfAbsent(prefix, key -> new LinkedHashSet<>())
                                 .add(source);

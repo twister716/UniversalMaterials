@@ -8,6 +8,7 @@ public final class Materials {
             .existingItem(TagPrefix.INGOT, "minecraft:iron_ingot")
             .existingItem(TagPrefix.NUGGET, "minecraft:iron_nugget")
             .existingItem(TagPrefix.BLOCK, "minecraft:iron_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_ferro_wire")
             .byproducts("nickel", "tin")
             .build();
     public static final Material GOLD = metal("gold", 0xFFE650)
@@ -16,18 +17,21 @@ public final class Materials {
             .existingItem(TagPrefix.INGOT, "minecraft:gold_ingot")
             .existingItem(TagPrefix.NUGGET, "minecraft:gold_nugget")
             .existingItem(TagPrefix.BLOCK, "minecraft:gold_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_gold_wire")
             .byproducts("copper", "silver")
             .build();
     public static final Material COPPER = metal("copper", 0xE0784A)
             .group(MaterialGroups.VANILLA)
             .existingItem(TagPrefix.INGOT, "minecraft:copper_ingot")
             .existingItem(TagPrefix.BLOCK, "minecraft:copper_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_copper_wire")
             .byproducts("gold", "iron")
             .build();
     public static final Material REDSTONE = metal("redstone", 0xC81E1E)
             .group(MaterialGroups.VANILLA)
             .existingItem(TagPrefix.DUST, "minecraft:redstone")
             .existingItem(TagPrefix.BLOCK, "minecraft:redstone_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_heavy_wire")
             .build();
     public static final Material GLOWSTONE = Material.builder("glowstone")
             .color(0xFFD35A)
@@ -42,10 +46,12 @@ public final class Materials {
     public static final Material DIAMOND = gem("diamond", 0x5DECF5)
             .existingItem(TagPrefix.GEM, "minecraft:diamond")
             .existingItem(TagPrefix.BLOCK, "minecraft:diamond_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_crystalline_wire")
             .build();
     public static final Material EMERALD = gem("emerald", 0x17DD62)
             .existingItem(TagPrefix.GEM, "minecraft:emerald")
             .existingItem(TagPrefix.BLOCK, "minecraft:emerald_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_emerald_wire")
             .build();
     public static final Material LAPIS = gem("lapis", 0x2F5FC9)
             .existingItem(TagPrefix.GEM, "minecraft:lapis_lazuli")
@@ -65,6 +71,7 @@ public final class Materials {
             .group(MaterialGroups.VANILLA)
             .existingItem(TagPrefix.INGOT, "minecraft:netherite_ingot")
             .existingItem(TagPrefix.BLOCK, "minecraft:netherite_block")
+            .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_netherite_wire")
             .build();
 
     public static final Material TIN = metal("tin", 0xC8D2DC)
@@ -142,6 +149,7 @@ public final class Materials {
             .rawColor(0xD8B0D0)
             .iconSet(IconSet.DULL)
             .byproducts("aluminum")
+            .alias(TagPrefix.INGOT, "industrial_core:lithium")
             .build();
     public static final Material IRIDIUM = metal("iridium", 0xFFFFFF)
             .ore("ore_5")
@@ -201,6 +209,17 @@ public final class Materials {
     public static final Material NANORITE = envirocore("nanorite", 0x3D1C4E).flags(MaterialFlags.GLINT).build();
     public static final Material XEROTHIUM = envirocore("xerothium", 0xB5E8FE).flags(MaterialFlags.GLINT).build();
 
+    public static final Material VOLTEX = voltex("voltex", 0x237872)
+            .existingItem(TagPrefix.PLATE, "industrial_core:voltex_plate")
+            .build();
+    public static final Material HARDENED_STEEL = voltex("hardened_steel", 0xC2D6C6)
+            .existingItem(TagPrefix.ROD, "industrial_core:hardened_steel_rod")
+            .build();
+    public static final Material CRYSTAL = voltex("crystal", 0x8D64A4)
+            .existingItem(TagPrefix.PLATE, "industrial_core:crystal_plate")
+            .build();
+    public static final Material CARBON_COMPOSITE = voltex("carbon_composite", 0x31302E).build();
+
     private Materials() {
     }
 
@@ -226,6 +245,16 @@ public final class Materials {
                 .existingItem(TagPrefix.DUST, "envirocore:" + name + "_powder")
                 .existingItem(TagPrefix.BLOCK, "envirocore:" + name)
                 .paletteTexture("envirocore:item/powder/" + name);
+    }
+
+    private static Material.Builder voltex(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .group(MaterialGroups.VOLTEX)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
+                .existingItem(TagPrefix.INGOT, "industrial_core:" + name + "_ingot")
+                .paletteTexture("industrial_core:item/" + name + "_ingot");
     }
 
     private static Material.Builder metal(String name, int color) {

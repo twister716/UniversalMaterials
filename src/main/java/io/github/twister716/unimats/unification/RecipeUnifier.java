@@ -21,7 +21,8 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class RecipeUnifier {
-    private static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs");
+    private static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
+            "byproduct", "byproducts", "secondary_output", "secondaryOutput");
     private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
 
     private final UnificationMap map;
@@ -73,7 +74,12 @@ public final class RecipeUnifier {
                     replaceOutputs(entry.getValue());
                 }
             } else if (inputs) {
-                replaceInputs(entry.getValue());
+                JsonElement replaced = replaceIngredient(entry.getValue());
+                if (replaced != null) {
+                    entry.setValue(replaced);
+                } else {
+                    replaceInputs(entry.getValue());
+                }
             }
         }
     }

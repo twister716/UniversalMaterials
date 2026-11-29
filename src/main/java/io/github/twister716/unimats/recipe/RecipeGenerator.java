@@ -10,6 +10,7 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
+import io.github.twister716.unimats.compat.voltex.VoltexRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,6 +70,9 @@ public final class RecipeGenerator {
         generator.removeDuplicates = removeDuplicates;
         if (generate) {
             targets.forEach(generator::addMaterial);
+            if (VoltexRecipes.isLoaded()) {
+                VoltexRecipes.generate(recipes, targets, generator.map);
+            }
             if (EnviroTechRecipes.isLoaded()) {
                 EnviroTechRecipes.process(recipes, targets, generator.map);
             }
@@ -138,17 +142,21 @@ public final class RecipeGenerator {
             cooking(material, "gem_from_dust", tag(material, TagPrefix.DUST), gem, 0.0F);
         }
         if (ingot != null) {
-            if (items.containsKey(TagPrefix.PLATE)) {
+            if (items.containsKey(TagPrefix.PLATE) && !isModOwned(material, TagPrefix.PLATE)) {
                 shaped(material, "plate", tag(material, TagPrefix.INGOT), List.of("##"), items.get(TagPrefix.PLATE), 1);
             }
-            if (items.containsKey(TagPrefix.ROD)) {
+            if (items.containsKey(TagPrefix.ROD) && !isModOwned(material, TagPrefix.ROD)) {
                 shaped(material, "rod", tag(material, TagPrefix.INGOT), List.of("#", "#"), items.get(TagPrefix.ROD), 2);
             }
-            if (items.containsKey(TagPrefix.GEAR)) {
+            if (items.containsKey(TagPrefix.GEAR) && !isModOwned(material, TagPrefix.GEAR)) {
                 shaped(material, "gear", Map.of('#', tag(material, TagPrefix.INGOT), 'n', IRON_NUGGET),
                         List.of("n#n", "# #", "n#n"), items.get(TagPrefix.GEAR), 1);
             }
         }
+    }
+
+    private static boolean isModOwned(Material material, TagPrefix prefix) {
+        return material.getExistingItem(prefix).filter(item -> !item.getNamespace().equals("minecraft")).isPresent();
     }
 
     private void shaped(Material material, String name, String input, List<String> pattern, Item output, int count) {

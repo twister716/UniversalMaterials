@@ -33,6 +33,12 @@ public final class TagPrefix {
     public static final TagPrefix GEAR = builder("gear", "gears/%s", "%s_gear").build();
     public static final TagPrefix ROD = builder("rod", "rods/%s", "%s_rod").build();
     public static final TagPrefix WIRE = builder("wire", "wires/%s", "%s_wire").build();
+    public static final TagPrefix BARE_WIRE = builder("bare_wire", "bare_wires/%s", "bare_%s_wire")
+            .addedWith(PLATE)
+            .requiresMod("industrial_core")
+            .creativeGroup(UniMats.id("industrial_core"))
+            .externalTexture(new ExternalTexture("industrial_core", "item/bare_%s_wire", "copper", false))
+            .build();
     public static final TagPrefix BLOCK = builder("block", "storage_blocks/%s", "%s_block")
             .block(() -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL))
@@ -78,6 +84,8 @@ public final class TagPrefix {
     @Nullable
     private final ResourceLocation creativeGroup;
     private final List<ResourceLocation> parentTags;
+    @Nullable
+    private final TagPrefix addedWith;
 
     private TagPrefix(Builder builder) {
         this.id = builder.id;
@@ -92,6 +100,7 @@ public final class TagPrefix {
         this.externalTexture = builder.externalTexture;
         this.creativeGroup = builder.creativeGroup;
         this.parentTags = List.copyOf(builder.parentTags);
+        this.addedWith = builder.addedWith;
     }
 
     /**
@@ -203,6 +212,10 @@ public final class TagPrefix {
         return parentTags;
     }
 
+    public Optional<TagPrefix> getAddedWith() {
+        return Optional.ofNullable(addedWith);
+    }
+
     public ResourceLocation tagId(Material material) {
         return tagId(material.getName());
     }
@@ -239,6 +252,8 @@ public final class TagPrefix {
         @Nullable
         private ResourceLocation creativeGroup;
         private final List<ResourceLocation> parentTags = new ArrayList<>();
+        @Nullable
+        private TagPrefix addedWith;
 
         private Builder(ResourceLocation id, String tagPattern, String idPattern) {
             this.id = id;
@@ -308,6 +323,14 @@ public final class TagPrefix {
          */
         public Builder parentTag(ResourceLocation tag) {
             this.parentTags.add(tag);
+            return this;
+        }
+
+        /**
+         * Adds this prefix to every material that has the given prefix.
+         */
+        public Builder addedWith(TagPrefix prefix) {
+            this.addedWith = prefix;
             return this;
         }
 

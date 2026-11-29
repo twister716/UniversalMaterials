@@ -28,6 +28,7 @@ public final class Material {
     private final Set<MaterialFlag> flags;
     private final Map<TagPrefix, ResourceLocation> externalModels;
     private final Map<TagPrefix, ResourceLocation> existingItems;
+    private final Map<TagPrefix, List<ResourceLocation>> aliases;
     private final List<ResourceLocation> byproducts;
     @Nullable
     private final String oreStyle;
@@ -45,10 +46,15 @@ public final class Material {
         this.iconSet = builder.iconSet;
         this.group = builder.group;
         this.mods = List.copyOf(builder.mods);
-        this.prefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.prefixes));
+        Set<TagPrefix> prefixes = new LinkedHashSet<>(builder.prefixes);
+        for (TagPrefix prefix : TagPrefix.all()) {
+            prefix.getAddedWith().filter(prefixes::contains).ifPresent(base -> prefixes.add(prefix));
+        }
+        this.prefixes = Collections.unmodifiableSet(prefixes);
         this.flags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.flags));
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
         this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
+        this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
         this.rawColor = builder.rawColor;
@@ -135,6 +141,10 @@ public final class Material {
         return Optional.ofNullable(existingItems.get(prefix));
     }
 
+    public List<ResourceLocation> getAliases(TagPrefix prefix) {
+        return aliases.getOrDefault(prefix, List.of());
+    }
+
     public boolean hasOre() {
         return oreStyle != null;
     }
@@ -189,6 +199,7 @@ public final class Material {
         private final Set<MaterialFlag> flags = new LinkedHashSet<>();
         private final Map<TagPrefix, ResourceLocation> externalModels = new LinkedHashMap<>();
         private final Map<TagPrefix, ResourceLocation> existingItems = new LinkedHashMap<>();
+        private final Map<TagPrefix, List<ResourceLocation>> aliases = new LinkedHashMap<>();
         private final List<ResourceLocation> byproducts = new ArrayList<>();
         @Nullable
         private String oreStyle;
@@ -249,6 +260,16 @@ public final class Material {
 
         public Builder externalModel(TagPrefix prefix, String model) {
             return externalModel(prefix, UniMats.parse(model));
+        }
+
+        /**
+         * Treats another mod's item as this form of the material, e.g. an untagged ingot.
+         * It gets the form's tag and is unified into this material's item.
+         */
+        public Builder alias(TagPrefix prefix, String item) {
+            this.prefixes.add(prefix);
+            this.aliases.computeIfAbsent(prefix, key -> new ArrayList<>()).add(UniMats.parse(item));
+            return this;
         }
 
         /**

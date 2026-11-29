@@ -12,8 +12,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -131,7 +133,9 @@ public final class GeneratedData {
     private void existingItemTags() {
         for (Material material : Material.all()) {
             for (TagPrefix prefix : material.getPrefixes()) {
-                material.getExistingItem(prefix).filter(BuiltInRegistries.ITEM::containsKey).ifPresent(item -> {
+                List<ResourceLocation> items = new ArrayList<>(material.getAliases(prefix));
+                material.getExistingItem(prefix).ifPresent(items::add);
+                items.stream().filter(BuiltInRegistries.ITEM::containsKey).forEach(item -> {
                     String child = prefix.tagId(material).getPath();
                     tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, child, item.toString());
                     tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, prefix.getTagFolder(), "#" + CommonTags.NAMESPACE + ":" + child);

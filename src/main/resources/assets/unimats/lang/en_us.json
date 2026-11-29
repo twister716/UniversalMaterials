@@ -10,6 +10,7 @@
   "group.unimats.integration.desc": "Materials used by several of the installed mods",
   "group.unimats.mekanism.desc": "Materials and processing items for Mekanism",
   "group.unimats.envirocore.desc": "Tier materials of Environmental Core",
+  "group.unimats.industrial_core.desc": "Voltex materials and bare wires",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -21,6 +22,7 @@
   "tagprefix.unimats.gear": "%s Gear",
   "tagprefix.unimats.rod": "%s Rod",
   "tagprefix.unimats.wire": "%s Wire",
+  "tagprefix.unimats.bare_wire": "Bare %s Wire",
   "tagprefix.unimats.block": "Block of %s",
   "tagprefix.unimats.raw": "Raw %s",
   "tagprefix.unimats.raw_block": "Block of Raw %s",
@@ -81,6 +83,10 @@
   "material.unimats.aethium": "Aethium",
   "material.unimats.nanorite": "Nanorite",
   "material.unimats.xerothium": "Xerothium",
+  "material.unimats.voltex": "Voltex",
+  "material.unimats.hardened_steel": "Hardened Steel",
+  "material.unimats.crystal": "Crystal",
+  "material.unimats.carbon_composite": "Carbon Composite",
 
   "material.unimats.iron.description": "A basic metal that exists in abundance.\nIt is used in a wide variety of items.",
 

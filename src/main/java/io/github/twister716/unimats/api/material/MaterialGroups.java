@@ -15,6 +15,10 @@ public final class MaterialGroups {
             .withIcon("mekanism:basic_control_circuit")
             .withTextColor(0x3CB43C, 0x145018)
             .withGradient(0xFFFFFF, 0x4CC24C);
+    public static final MaterialGroup VOLTEX = MaterialGroup.ofMod("industrial_core")
+            .withIcon("industrial_core:heart_of_voltex")
+            .withTextColor(0x1EB4A0, 0x0A3A34)
+            .withGradient(0xFFFFFF, 0x237872);
     public static final MaterialGroup ENVIRONMENTAL = MaterialGroup.ofMod("envirocore")
             .withIcon("envirocore:xerothium_interconnect")
             .withTextColor(0x24802C, 0x0A2E10)
