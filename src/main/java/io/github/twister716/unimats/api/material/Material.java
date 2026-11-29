@@ -2,6 +2,7 @@ package io.github.twister716.unimats.api.material;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +23,7 @@ public final class Material {
     private final int color;
     private final IconSet iconSet;
     private final MaterialGroup group;
+    private final List<String> mods;
     private final Set<TagPrefix> prefixes;
     private final Set<MaterialFlag> flags;
     private final Map<TagPrefix, ResourceLocation> externalModels;
@@ -34,12 +36,15 @@ public final class Material {
     private final OreGeneration oreGeneration;
     private final HarvestLevel harvestLevel;
     private final List<ResourceLocation> displayItems;
+    @Nullable
+    private final ResourceLocation paletteTexture;
 
     private Material(Builder builder) {
         this.id = builder.id;
         this.color = builder.color;
         this.iconSet = builder.iconSet;
         this.group = builder.group;
+        this.mods = List.copyOf(builder.mods);
         this.prefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.prefixes));
         this.flags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.flags));
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
@@ -50,6 +55,7 @@ public final class Material {
         this.oreGeneration = builder.oreGeneration;
         this.harvestLevel = builder.harvestLevel;
         this.displayItems = List.copyOf(builder.displayItems);
+        this.paletteTexture = builder.paletteTexture;
     }
 
     /**
@@ -87,8 +93,22 @@ public final class Material {
         return iconSet;
     }
 
+    /**
+     * Shared materials go to the group of their only loaded mod, or to Integration when several are loaded.
+     */
     public MaterialGroup getGroup() {
-        return group;
+        if (mods.isEmpty()) {
+            return group;
+        }
+        List<String> loaded = mods.stream().filter(Platform.INSTANCE::isModLoaded).toList();
+        if (loaded.size() == 1) {
+            return MaterialGroup.ofMod(loaded.get(0));
+        }
+        return loaded.isEmpty() ? group : MaterialGroups.INTEGRATION;
+    }
+
+    public List<String> getMods() {
+        return mods;
     }
 
     public Set<TagPrefix> getPrefixes() {
@@ -130,6 +150,10 @@ public final class Material {
         return displayItems;
     }
 
+    public Optional<ResourceLocation> getPaletteTexture() {
+        return Optional.ofNullable(paletteTexture);
+    }
+
     public HarvestLevel getHarvestLevel() {
         return harvestLevel;
     }
@@ -160,6 +184,7 @@ public final class Material {
         private int color = 0xFFFFFF;
         private IconSet iconSet = IconSet.DULL;
         private MaterialGroup group = MaterialGroups.GENERAL;
+        private final List<String> mods = new ArrayList<>();
         private final Set<TagPrefix> prefixes = new LinkedHashSet<>();
         private final Set<MaterialFlag> flags = new LinkedHashSet<>();
         private final Map<TagPrefix, ResourceLocation> externalModels = new LinkedHashMap<>();
@@ -172,6 +197,8 @@ public final class Material {
         private OreGeneration oreGeneration = OreGeneration.DEFAULT;
         private HarvestLevel harvestLevel = HarvestLevel.IRON;
         private final List<ResourceLocation> displayItems = new ArrayList<>();
+        @Nullable
+        private ResourceLocation paletteTexture;
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -184,6 +211,15 @@ public final class Material {
 
         public Builder iconSet(IconSet iconSet) {
             this.iconSet = iconSet;
+            return this;
+        }
+
+        /**
+         * Marks this material as used by several mods. It is shown in the group of the only loaded one,
+         * or in the Integration group when more than one is loaded.
+         */
+        public Builder mods(String... modIds) {
+            this.mods.addAll(List.of(modIds));
             return this;
         }
 
@@ -239,7 +275,7 @@ public final class Material {
          * Gives this material ores, raw materials and raw blocks, using the default ore overlay.
          */
         public Builder ore() {
-            return ore("ore_1");
+            return ore("ore_2");
         }
 
         /**
@@ -263,9 +299,6 @@ public final class Material {
         }
 
         /**
-         * Sets the tool tier needed to mine this material's blocks. Defaults to iron.
-         */
-        /**
          * Shows another item next to this material in the creative tab, without tagging or unifying it.
          */
         public Builder displayItem(String item) {
@@ -273,6 +306,18 @@ public final class Material {
             return this;
         }
 
+        /**
+         * Colors generated textures with the colors of another mod's texture, e.g. "envirocore:item/powder/litherite".
+         * Animated textures stay animated. The texture is only read at runtime and never bundled.
+         */
+        public Builder paletteTexture(String texture) {
+            this.paletteTexture = UniMats.parse(texture);
+            return this;
+        }
+
+        /**
+         * Sets the tool tier needed to mine this material's blocks. Defaults to iron.
+         */
         public Builder harvestLevel(HarvestLevel harvestLevel) {
             this.harvestLevel = harvestLevel;
             return this;

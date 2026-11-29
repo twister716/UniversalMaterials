@@ -17,6 +17,10 @@ public final class MaterialFlags {
      * The storage block uses the netherite block sounds.
      */
     public static final MaterialFlag NETHERITE_SOUND = MaterialFlag.create(UniMats.id("netherite_sound"));
+    /**
+     * Items made by Universal Materials have the enchantment glint.
+     */
+    public static final MaterialFlag GLINT = MaterialFlag.create(UniMats.id("glint"));
 
     private MaterialFlags() {
     }

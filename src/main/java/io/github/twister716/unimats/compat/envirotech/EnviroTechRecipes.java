@@ -1,0 +1,143 @@
+package io.github.twister716.unimats.compat.envirotech;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.OreGeneration;
+import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.unification.UnificationMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+public final class EnviroTechRecipes {
+    public static final String MOD_ID = "envirotech";
+    private static final String VOID_MINER_DROPS = "envirotech:void_miner_drops";
+    private static final int FOCUS_MULTIPLIER = 8;
+    private static final int WEIGHT_PER_BLOCK = 8;
+
+    private EnviroTechRecipes() {
+    }
+
+    public static boolean isLoaded() {
+        return Platform.INSTANCE.isModLoaded(MOD_ID);
+    }
+
+    public static void process(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
+        Map<String, Material> oreTags = new HashMap<>();
+        Map<Item, Material> materialsByItem = new HashMap<>();
+        targets.forEach((material, items) -> {
+            Item ore = items.get(TagPrefix.ORE);
+            if (ore != null) {
+                oreTags.put(TagPrefix.ORE.tagId(material).toString(), material);
+            }
+            items.values().forEach(item -> materialsByItem.put(item, material));
+        });
+
+        Set<Material> covered = new HashSet<>();
+        int replaced = 0;
+        for (JsonElement element : recipes.values()) {
+            if (!(element instanceof JsonObject recipe) || !(recipe.get("type") instanceof JsonPrimitive type)
+                    || !type.getAsString().equals(VOID_MINER_DROPS) || !(recipe.get("item") instanceof JsonObject item)) {
+                continue;
+            }
+            Optional<Item> target = Optional.empty();
+            if (item.get("raw:item_tag") instanceof JsonPrimitive tag) {
+                Material material = oreTags.get(tag.getAsString());
+                if (material != null) {
+                    target = Optional.of(targets.get(material).get(TagPrefix.ORE));
+                }
+            } else if (item.get("raw:item") instanceof JsonPrimitive id) {
+                ResourceLocation location = ResourceLocation.tryParse(id.getAsString());
+                target = location == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(location).flatMap(map::getTarget);
+            }
+            if (target.isEmpty()) {
+                continue;
+            }
+            Material material = materialsByItem.get(target.get());
+            if (material != null) {
+                covered.add(material);
+            }
+            item.remove("raw:item_tag");
+            item.remove("selector");
+            item.addProperty("raw:item", BuiltInRegistries.ITEM.getKey(target.get()).toString());
+            replaced++;
+        }
+
+        int generated = 0;
+        for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
+            Material material = entry.getKey();
+            Item ore = entry.getValue().get(TagPrefix.ORE);
+            if (ore == null || covered.contains(material)) {
+                continue;
+            }
+            recipes.put(UniMats.id("envirotech/void_miner_drops/" + material.getName()), drops(material, ore));
+            generated++;
+        }
+        UniMats.LOGGER.debug("Environmental Tech: replaced {} void miner drops, generated {}", replaced, generated);
+    }
+
+    private static JsonObject drops(Material material, Item ore) {
+        OreGeneration generation = material.getOreGeneration();
+        int weight = Math.max(1, generation.veinSize() * generation.veinsPerChunk() * WEIGHT_PER_BLOCK);
+
+        JsonArray programs = new JsonArray();
+        programs.add("envirotech:ore");
+        programs.add("envirotech:metallic_ore");
+        JsonObject item = new JsonObject();
+        item.addProperty("raw:item", BuiltInRegistries.ITEM.getKey(ore).toString());
+        item.addProperty("count", 1);
+        JsonArray config = new JsonArray();
+        config.add(config(weight, null));
+        config.add(config(weight * FOCUS_MULTIPLIER, "envirotech:" + nearestDye(material.getRawColor()).getSerializedName()));
+
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", VOID_MINER_DROPS);
+        recipe.add("programs", programs);
+        recipe.add("item", item);
+        recipe.add("config", config);
+        return recipe;
+    }
+
+    private static JsonObject config(int weight, String focus) {
+        JsonObject config = new JsonObject();
+        if (focus != null) {
+            config.addProperty("focus", focus);
+        }
+        config.addProperty("weight", weight);
+        config.addProperty("blacklist_dimensions", true);
+        JsonArray dimensions = new JsonArray();
+        dimensions.add("minecraft:the_nether");
+        dimensions.add("minecraft:the_end");
+        config.add("dimensions", dimensions);
+        return config;
+    }
+
+    private static DyeColor nearestDye(int color) {
+        DyeColor nearest = DyeColor.WHITE;
+        int best = Integer.MAX_VALUE;
+        for (DyeColor dye : DyeColor.values()) {
+            int other = dye.getTextureDiffuseColor();
+            int dr = ((color >> 16) & 0xFF) - ((other >> 16) & 0xFF);
+            int dg = ((color >> 8) & 0xFF) - ((other >> 8) & 0xFF);
+            int db = (color & 0xFF) - (other & 0xFF);
+            int distance = dr * dr + dg * dg + db * db;
+            if (distance < best) {
+                best = distance;
+                nearest = dye;
+            }
+        }
+        return nearest;
+    }
+}

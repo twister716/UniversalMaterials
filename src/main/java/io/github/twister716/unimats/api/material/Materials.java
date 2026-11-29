@@ -68,80 +68,94 @@ public final class Materials {
             .build();
 
     public static final Material TIN = metal("tin", 0xC8D2DC)
-            .ore()
+            .ore("ore_2")
             .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(9, 8, -16, 96)
             .rawColor(0xD0E0DC)
             .byproducts("iron", "zinc")
             .build();
     public static final Material NICKEL = metal("nickel", 0xC8C8A0)
-            .ore()
+            .ore("ore_1")
             .oreGeneration(8, 5, -48, 48)
             .byproducts("iron", "platinum")
             .build();
     public static final Material LEAD = metal("lead", 0x6E6E8C)
-            .ore()
+            .ore("ore_5")
             .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(8, 6, -48, 48)
             .byproducts("silver")
             .build();
     public static final Material SILVER = metal("silver", 0xDCE6F0)
-            .ore()
+            .ore("ore_4")
             .oreGeneration(8, 4, -64, 32)
             .rawColor(0xE4E6EC)
             .iconSet(IconSet.SHINY)
             .byproducts("lead")
             .build();
     public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
-            .ore()
+            .ore("ore_5")
             .harvestLevel(HarvestLevel.STONE)
             .oreGeneration(9, 7, 0, 96)
             .rawColor(0xD0A890)
             .byproducts("titanium")
             .build();
     public static final Material ZINC = metal("zinc", 0xB4B4A0)
-            .ore()
+            .ore("ore_1")
             .oreGeneration(8, 6, -16, 80)
             .rawColor(0xC8B890)
             .byproducts("tin")
             .build();
     public static final Material PLATINUM = metal("platinum", 0xE6F0FF)
-            .ore()
+            .ore("ore_6")
             .oreGeneration(6, 2, -64, 0)
             .rawColor(0xA0D0E0)
             .iconSet(IconSet.SHINY)
             .byproducts("nickel")
             .build();
     public static final Material URANIUM = metal("uranium", 0x5A8C3C)
-            .ore()
+            .ore("ore_3")
             .oreGeneration(6, 3, -64, 16)
             .iconSet(IconSet.DULL)
             .byproducts("lead")
             .build();
     public static final Material OSMIUM = metal("osmium", 0x8CA0C8)
-            .ore()
+            .ore("ore_4")
             .oreGeneration(8, 6, -32, 64)
             .rawColor(0x98A8C8)
             .byproducts("iron")
             .build();
     public static final Material TUNGSTEN = metal("tungsten", 0x50505A)
-            .ore()
+            .ore("ore_6")
             .oreGeneration(6, 2, -64, -16)
             .rawColor(0x707888)
             .iconSet(IconSet.DULL)
             .byproducts("iron")
             .build();
     public static final Material TITANIUM = metal("titanium", 0xC8B4DC)
-            .ore()
+            .ore("ore_2")
             .oreGeneration(6, 3, -64, 16)
             .byproducts("iron", "aluminum")
             .build();
     public static final Material LITHIUM = metal("lithium", 0xE6E6D2)
-            .ore()
+            .ore("ore_1")
             .oreGeneration(7, 4, -32, 48)
             .rawColor(0xD8B0D0)
             .iconSet(IconSet.DULL)
             .byproducts("aluminum")
+            .build();
+    public static final Material IRIDIUM = metal("iridium", 0xFFFFFF)
+            .ore("ore_5")
+            .oreGeneration(6, 2, -64, 0)
+            .rawColor(0xF2F2F2)
+            .iconSet(IconSet.SHINY)
+            .byproducts("platinum")
+            .build();
+    public static final Material THORIUM = metal("thorium", 0x5A4434)
+            .ore("ore_2")
+            .oreGeneration(6, 2, -64, 0)
+            .rawColor(0x5E4838)
+            .iconSet(IconSet.DULL)
+            .byproducts("uranium")
             .build();
 
     public static final Material BRONZE = metal("bronze", 0xCD7F32).build();
@@ -178,6 +192,15 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "mekanism:block_refined_glowstone")
             .build();
 
+    public static final Material LITHERITE = envirocore("litherite", 0x00723D).build();
+    public static final Material ERODIUM = envirocore("erodium", 0x53497D).build();
+    public static final Material KYRONITE = envirocore("kyronite", 0x45163F).build();
+    public static final Material PLADIUM = envirocore("pladium", 0x131C33).build();
+    public static final Material IONITE = envirocore("ionite", 0x6FD1FB).build();
+    public static final Material AETHIUM = envirocore("aethium", 0x272727).build();
+    public static final Material NANORITE = envirocore("nanorite", 0x3D1C4E).flags(MaterialFlags.GLINT).build();
+    public static final Material XEROTHIUM = envirocore("xerothium", 0xB5E8FE).flags(MaterialFlags.GLINT).build();
+
     private Materials() {
     }
 
@@ -192,6 +215,17 @@ public final class Materials {
                 .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
                         TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
                 .flags(MaterialFlags.HAS_DESCRIPTION);
+    }
+
+    private static Material.Builder envirocore(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .group(MaterialGroups.ENVIRONMENTAL)
+                .prefixes(TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+                .existingItem(TagPrefix.GEM, "envirocore:" + name + "_crystal")
+                .existingItem(TagPrefix.DUST, "envirocore:" + name + "_powder")
+                .existingItem(TagPrefix.BLOCK, "envirocore:" + name)
+                .paletteTexture("envirocore:item/powder/" + name);
     }
 
     private static Material.Builder metal(String name, int color) {

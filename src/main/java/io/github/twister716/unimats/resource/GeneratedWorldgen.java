@@ -72,13 +72,13 @@ public final class GeneratedWorldgen {
         JsonArray netherTargets = new JsonArray();
         addTarget(netherTargets, material, TagPrefix.NETHERRACK_ORE, UniMatsWorldgenConfig.NETHERRACK, blockMatch("minecraft:netherrack"));
         if (!netherTargets.isEmpty()) {
-            nether.add(feature("netherrack_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.NETHERRACK, netherTargets));
+            nether.add(feature("nether_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.NETHERRACK, netherTargets));
         }
 
         JsonArray endTargets = new JsonArray();
         addTarget(endTargets, material, TagPrefix.END_STONE_ORE, UniMatsWorldgenConfig.END_STONE, blockMatch("minecraft:end_stone"));
         if (!endTargets.isEmpty()) {
-            end.add(feature("end_stone_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.END_STONE, endTargets));
+            end.add(feature("end_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.END_STONE, endTargets));
         }
     }
 

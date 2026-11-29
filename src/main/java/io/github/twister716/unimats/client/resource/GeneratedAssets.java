@@ -125,6 +125,16 @@ public final class GeneratedAssets {
     }
 
     private void texture(String path, Material material, TagPrefix prefix) {
+        Optional<ResourceLocation> palette = material.getPaletteTexture();
+        if (palette.isPresent() && prefix.getOreGround().isEmpty()) {
+            Optional<BufferedImage> base = BaseTextures.get(material.getIconSet(), prefix);
+            Optional<BufferedImage> colors = BaseTextures.readModTextureFrames(palette.get());
+            if (base.isPresent() && colors.isPresent()) {
+                png(path, TextureColorizer.colorizePalette(base.get(), colors.get()));
+                BaseTextures.readModTextureMeta(palette.get()).ifPresent(meta -> files.put(UniMats.id(path + ".png.mcmeta"), meta));
+                return;
+            }
+        }
         Optional<BufferedImage> image = prefix.getOreGround().isPresent()
                 ? oreTexture(material, prefix.getOreGround().get())
                 : BaseTextures.get(material.getIconSet(), prefix).map(base -> colorize(base, material, prefix));

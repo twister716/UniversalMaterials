@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
@@ -68,9 +69,13 @@ public final class RecipeGenerator {
         generator.removeDuplicates = removeDuplicates;
         if (generate) {
             targets.forEach(generator::addMaterial);
+            if (EnviroTechRecipes.isLoaded()) {
+                EnviroTechRecipes.process(recipes, targets, generator.map);
+            }
             if (MekanismCompat.isLoaded()) {
                 MekanismRecipes.generate(recipes, targets);
                 MekanismRecipes.generateCrushing(recipes, targets, generator.map);
+                MekanismRecipes.generateEnriching(recipes, targets, generator.map);
             }
         }
 
@@ -127,6 +132,10 @@ public final class RecipeGenerator {
             if (items.containsKey(TagPrefix.DUST)) {
                 cooking(material, "ingot_from_dust", tag(material, TagPrefix.DUST), ingot, 0.0F);
             }
+        }
+        Item gem = items.get(TagPrefix.GEM);
+        if (gem != null && dust != null && !MekanismCompat.isLoaded()) {
+            cooking(material, "gem_from_dust", tag(material, TagPrefix.DUST), gem, 0.0F);
         }
         if (ingot != null) {
             if (items.containsKey(TagPrefix.PLATE)) {

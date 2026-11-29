@@ -28,6 +28,7 @@ public final class BaseTextures {
     private static final String BASE_DIR = "assets/" + UniMats.MOD_ID + "/textures/base/";
     private static final String CUSTOM_DIR = "assets/" + UniMats.MOD_ID + "/textures/item/custom/";
     private static final int VANILLA_FALLBACK_LEVELS = 8;
+    private static final int RECESS_SHADOW = 0x4D000000;
     private static final Map<String, ResourceLocation> VANILLA_FALLBACKS = Map.of(
             "raw_block", UniMats.id("minecraft", "textures/block/raw_iron_block.png")
     );
@@ -79,7 +80,39 @@ public final class BaseTextures {
             return Optional.empty();
         }
         Path path = modRoot.resolve(BASE_DIR + "ore/" + style + ".png");
-        return Files.exists(path) ? read(path) : Optional.empty();
+        return Files.exists(path) ? read(path).map(BaseTextures::addRecessShadow) : Optional.empty();
+    }
+
+    /**
+     * Adds a translucent shadow below and right of the ore pieces, unless the overlay already has one.
+     */
+    private static BufferedImage addRecessShadow(BufferedImage overlay) {
+        int width = overlay.getWidth();
+        int height = overlay.getHeight();
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int alpha = overlay.getRGB(x, y) >>> 24;
+                if (alpha != 0 && alpha != 0xFF) {
+                    return overlay;
+                }
+            }
+        }
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = overlay.getRGB(x, y);
+                if ((argb >>> 24) != 0) {
+                    result.setRGB(x, y, argb);
+                } else if (isSolid(overlay, x, y - 1) || isSolid(overlay, x - 1, y)) {
+                    result.setRGB(x, y, RECESS_SHADOW);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean isSolid(BufferedImage image, int x, int y) {
+        return x >= 0 && y >= 0 && x < image.getWidth() && y < image.getHeight() && (image.getRGB(x, y) >>> 24) == 0xFF;
     }
 
     public static boolean modTextureExists(String modId, String path) {
@@ -92,6 +125,25 @@ public final class BaseTextures {
             frame.getGraphics().drawImage(image, 0, 0, null);
             return frame;
         });
+    }
+
+    /**
+     * Reads a texture of another mod with all its animation frames, e.g. "envirocore:item/powder/litherite".
+     */
+    public static Optional<BufferedImage> readModTextureFrames(ResourceLocation texture) {
+        return modTexturePath(texture.getNamespace(), texture.getPath()).filter(Files::exists).flatMap(BaseTextures::read);
+    }
+
+    public static Optional<byte[]> readModTextureMeta(ResourceLocation texture) {
+        Optional<Path> path = modTexturePath(texture.getNamespace(), texture.getPath())
+                .map(png -> png.resolveSibling(png.getFileName() + ".mcmeta"))
+                .filter(Files::exists);
+        try {
+            return path.isPresent() ? Optional.of(Files.readAllBytes(path.get())) : Optional.empty();
+        } catch (IOException e) {
+            UniMats.LOGGER.error("Failed to read texture metadata {}", path.get(), e);
+            return Optional.empty();
+        }
     }
 
     private static Optional<Path> modTexturePath(String modId, String path) {

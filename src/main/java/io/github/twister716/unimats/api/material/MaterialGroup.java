@@ -72,6 +72,13 @@ public final class MaterialGroup {
     }
 
     /**
+     * Translation key of the optional one-line description shown when hovering the header.
+     */
+    public String getDescriptionKey() {
+        return "group." + id.getNamespace() + "." + id.getPath() + ".desc";
+    }
+
+    /**
      * Draws the creative tab header with this texture (162x18) instead of the default bar.
      */
     public MaterialGroup withBanner(ResourceLocation texture) {
@@ -109,6 +116,10 @@ public final class MaterialGroup {
         this.textColor = color;
         this.textShadowColor = shadowColor;
         return this;
+    }
+
+    public boolean isModGroup() {
+        return modId != null;
     }
 
     public Optional<ResourceLocation> getIcon() {

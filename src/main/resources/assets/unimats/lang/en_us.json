@@ -4,6 +4,12 @@
 
   "group.unimats.general": "General",
   "group.unimats.vanilla": "Vanilla",
+  "group.unimats.integration": "Integration",
+  "group.unimats.vanilla.desc": "Materials from vanilla Minecraft",
+  "group.unimats.general.desc": "Common materials shared by many mods",
+  "group.unimats.integration.desc": "Materials used by several of the installed mods",
+  "group.unimats.mekanism.desc": "Materials and processing items for Mekanism",
+  "group.unimats.envirocore.desc": "Tier materials of Environmental Core",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -54,6 +60,8 @@
   "material.unimats.tungsten": "Tungsten",
   "material.unimats.titanium": "Titanium",
   "material.unimats.lithium": "Lithium",
+  "material.unimats.iridium": "Iridium",
+  "material.unimats.thorium": "Thorium",
   "material.unimats.bronze": "Bronze",
   "material.unimats.steel": "Steel",
   "material.unimats.invar": "Invar",
@@ -65,6 +73,14 @@
   "material.unimats.enderium": "Enderium",
   "material.unimats.refined_obsidian": "Refined Obsidian",
   "material.unimats.refined_glowstone": "Refined Glowstone",
+  "material.unimats.litherite": "Litherite",
+  "material.unimats.erodium": "Erodium",
+  "material.unimats.kyronite": "Kyronite",
+  "material.unimats.pladium": "Pladium",
+  "material.unimats.ionite": "Ionite",
+  "material.unimats.aethium": "Aethium",
+  "material.unimats.nanorite": "Nanorite",
+  "material.unimats.xerothium": "Xerothium",
 
   "material.unimats.iron.description": "A basic metal that exists in abundance.\nIt is used in a wide variety of items.",
 

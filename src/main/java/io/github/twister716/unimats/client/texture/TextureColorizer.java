@@ -2,6 +2,9 @@ package io.github.twister716.unimats.client.texture;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public final class TextureColorizer {
     private static final float SHADOW = 0.35F;
@@ -83,6 +86,62 @@ public final class TextureColorizer {
         }
         BufferedImage result = colorize(gray, color);
         result.getGraphics().drawImage(kept, 0, 0, null);
+        return result;
+    }
+
+    /**
+     * Maps the brightness of {@code base} onto the colors of {@code palette}, from darkest to brightest.
+     * A palette with several square frames gives a result with the same frames.
+     */
+    public static BufferedImage colorizePalette(BufferedImage base, BufferedImage palette) {
+        int width = base.getWidth();
+        int height = base.getHeight();
+        int size = palette.getWidth();
+        int frames = Math.max(1, palette.getHeight() / size);
+
+        float min = 1.0F;
+        float max = 0.0F;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = base.getRGB(x, y);
+                if ((argb >>> 24) == 0xFF) {
+                    min = Math.min(min, luminance(argb));
+                    max = Math.max(max, luminance(argb));
+                }
+            }
+        }
+
+        BufferedImage result = new BufferedImage(width, height * frames, BufferedImage.TYPE_INT_ARGB);
+        for (int frame = 0; frame < frames; frame++) {
+            List<Integer> colors = new ArrayList<>();
+            for (int y = frame * size; y < (frame + 1) * size; y++) {
+                for (int x = 0; x < size; x++) {
+                    int argb = palette.getRGB(x, y);
+                    if ((argb >>> 24) == 0xFF) {
+                        colors.add(argb);
+                    }
+                }
+            }
+            if (colors.isEmpty()) {
+                continue;
+            }
+            colors.sort(Comparator.comparingDouble(TextureColorizer::luminance));
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    int argb = base.getRGB(x, y);
+                    int alpha = argb >>> 24;
+                    if (alpha == 0) {
+                        continue;
+                    }
+                    if (alpha != 0xFF) {
+                        result.setRGB(x, frame * height + y, argb);
+                        continue;
+                    }
+                    float t = max > min ? (luminance(argb) - min) / (max - min) : 0.5F;
+                    result.setRGB(x, frame * height + y, colors.get(Math.min(colors.size() - 1, (int) (t * colors.size()))));
+                }
+            }
+        }
         return result;
     }
 

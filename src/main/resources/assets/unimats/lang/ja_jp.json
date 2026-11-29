@@ -4,6 +4,12 @@
 
   "group.unimats.general": "一般",
   "group.unimats.vanilla": "バニラ",
+  "group.unimats.integration": "統合",
+  "group.unimats.vanilla.desc": "バニラの素材",
+  "group.unimats.general.desc": "多くのModで共通して使われる素材",
+  "group.unimats.integration.desc": "導入されている複数のModで使われる素材",
+  "group.unimats.mekanism.desc": "Mekanismの素材と鉱石処理の中間物",
+  "group.unimats.envirocore.desc": "Environmental Coreのティア素材",
 
   "tagprefix.unimats.ingot": "%sインゴット",
   "tagprefix.unimats.gem": "%s",
@@ -57,6 +63,8 @@
   "material.unimats.tungsten": "タングステン",
   "material.unimats.titanium": "チタン",
   "material.unimats.lithium": "リチウム",
+  "material.unimats.iridium": "イリジウム",
+  "material.unimats.thorium": "トリウム",
   "material.unimats.bronze": "青銅",
   "material.unimats.steel": "鋼鉄",
   "material.unimats.invar": "インバー",
@@ -68,6 +76,14 @@
   "material.unimats.enderium": "エンダリウム",
   "material.unimats.refined_obsidian": "精製黒曜石",
   "material.unimats.refined_glowstone": "精製グロウストーン",
+  "material.unimats.litherite": "リザライト",
+  "material.unimats.erodium": "エロディウム",
+  "material.unimats.kyronite": "カイロナイト",
+  "material.unimats.pladium": "プラディウム",
+  "material.unimats.ionite": "アイオナイト",
+  "material.unimats.aethium": "エーシウム",
+  "material.unimats.nanorite": "ナノライト",
+  "material.unimats.xerothium": "ゼロシウム",
 
   "material.unimats.iron.description": "豊富に存在する基本的な金属。\n様々なモノに使われる。",
 

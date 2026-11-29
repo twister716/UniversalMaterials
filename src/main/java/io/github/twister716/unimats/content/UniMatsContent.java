@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +82,7 @@ public final class UniMatsContent {
 
     private static void fillCreativeTab(CreativeModeTab.Output output) {
         int index = 0;
-        for (MaterialGroup group : MaterialGroup.all()) {
+        for (MaterialGroup group : getSortedGroups()) {
             List<Item> items = getOrderedItems(group);
             if (items.isEmpty()) {
                 continue;
@@ -101,6 +102,19 @@ public final class UniMatsContent {
                 }
             }
         }
+    }
+
+    /**
+     * Built-in groups keep their order. Mod groups follow them, sorted by display name.
+     */
+    private static List<MaterialGroup> getSortedGroups() {
+        Material.all().forEach(Material::getGroup);
+        List<MaterialGroup> groups = new ArrayList<>(MaterialGroup.all().stream().filter(group -> !group.isModGroup()).toList());
+        MaterialGroup.all().stream()
+                .filter(MaterialGroup::isModGroup)
+                .sorted(Comparator.comparing(group -> group.getDisplayName().getString(), String.CASE_INSENSITIVE_ORDER))
+                .forEach(groups::add);
+        return groups;
     }
 
     private static MaterialGroup getCreativeGroup(Material material, TagPrefix prefix) {

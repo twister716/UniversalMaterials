@@ -3,12 +3,22 @@ package io.github.twister716.unimats.api.material;
 import io.github.twister716.unimats.UniMats;
 
 public final class MaterialGroups {
-    public static final MaterialGroup VANILLA = MaterialGroup.create(UniMats.id("vanilla")).withGradient(0xFFFFFF, 0x87CEEB);
-    public static final MaterialGroup GENERAL = MaterialGroup.create(UniMats.id("general")).withGradient(0xFFFFFF, 0xFFD84A);
+    public static final MaterialGroup VANILLA = MaterialGroup.create(UniMats.id("vanilla"))
+            .withIcon("minecraft:iron_ingot")
+            .withGradient(0xFFFFFF, 0x87CEEB);
+    public static final MaterialGroup GENERAL = MaterialGroup.create(UniMats.id("general"))
+            .withIcon("unimats:tin_ingot")
+            .withGradient(0xFFFFFF, 0xFFD84A);
+    public static final MaterialGroup INTEGRATION = MaterialGroup.create(UniMats.id("integration"))
+            .withGradient(0xFFFFFF, 0xE85050);
     public static final MaterialGroup MEKANISM = MaterialGroup.ofMod("mekanism")
             .withIcon("mekanism:basic_control_circuit")
             .withTextColor(0x3CB43C, 0x145018)
             .withGradient(0xFFFFFF, 0x4CC24C);
+    public static final MaterialGroup ENVIRONMENTAL = MaterialGroup.ofMod("envirocore")
+            .withIcon("envirocore:xerothium_interconnect")
+            .withTextColor(0x24802C, 0x0A2E10)
+            .withGradient(0xFFFFFF, 0x5AD2F0);
 
     private MaterialGroups() {
     }

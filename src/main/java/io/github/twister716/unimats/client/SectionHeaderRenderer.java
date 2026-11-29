@@ -2,15 +2,20 @@ package io.github.twister716.unimats.client;
 
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.content.SectionMarkers;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class SectionHeaderRenderer {
@@ -31,6 +36,29 @@ public final class SectionHeaderRenderer {
             SectionMarkers.getGroup(stack).ifPresent(group -> renderHeader(graphics, group, slot.x - 1, slot.y - 1));
         }
         return true;
+    }
+
+    public static void renderTooltip(GuiGraphics graphics, List<Slot> slots, int left, int top, int mouseX, int mouseY) {
+        for (Slot slot : slots) {
+            ItemStack stack = slot.getItem();
+            if (SectionMarkers.getType(stack) != SectionMarkers.Type.HEADER) {
+                continue;
+            }
+            int x = left + slot.x - 1;
+            int y = top + slot.y - 1;
+            if (mouseX < x || mouseX >= x + WIDTH || mouseY < y || mouseY >= y + HEIGHT) {
+                continue;
+            }
+            SectionMarkers.getGroup(stack).ifPresent(group -> {
+                List<Component> lines = new ArrayList<>();
+                lines.add(group.getDisplayName());
+                if (Language.getInstance().has(group.getDescriptionKey())) {
+                    lines.add(Component.translatable(group.getDescriptionKey()).withStyle(ChatFormatting.GRAY));
+                }
+                graphics.renderComponentTooltip(Minecraft.getInstance().font, lines, mouseX, mouseY);
+            });
+            return;
+        }
     }
 
     private static int lerp(int from, int to, float t) {

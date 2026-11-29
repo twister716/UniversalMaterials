@@ -53,10 +53,10 @@ public final class TagPrefix {
     public static final TagPrefix DEEPSLATE_ORE = ore("deepslate_ore", "deepslate_%s_ore", "deepslate", "ores_in_ground/deepslate",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
-    public static final TagPrefix NETHERRACK_ORE = ore("netherrack_ore", "netherrack_%s_ore", "netherrack", "ores_in_ground/netherrack",
+    public static final TagPrefix NETHERRACK_ORE = ore("netherrack_ore", "nether_%s_ore", "netherrack", "ores_in_ground/netherrack",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).strength(3.0F, 3.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.NETHER_ORE));
-    public static final TagPrefix END_STONE_ORE = ore("end_stone_ore", "end_stone_%s_ore", "end_stone", null,
+    public static final TagPrefix END_STONE_ORE = ore("end_stone_ore", "end_%s_ore", "end_stone", null,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(3.0F, 9.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
 
