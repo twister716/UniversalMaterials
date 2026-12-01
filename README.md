@@ -1,5 +1,7 @@
 # Universal Materials
 
+**Unify, generate and integrate materials.**
+
 Unifies and complements materials across tech and magic mods.
 
 [日本語は下にあります](#日本語)
@@ -58,7 +60,9 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 
 ## 日本語
 
-テクノロジー系・魔法系Modの素材を統一し、足りないものを補うModです。
+**素材の統合、生成、連携。**
+
+工業系・魔法系Modの素材を統一し、足りないものを補うModです。
 
 ### 主な機能
 
