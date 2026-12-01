@@ -12,9 +12,13 @@ import net.neoforged.neoforgespi.language.IModInfo;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class NeoForgePlatform implements Platform {
+    private final Map<String, Boolean> loadedMods = new ConcurrentHashMap<>();
+
     @Override
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
@@ -22,7 +26,7 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isModLoaded(String modId) {
-        return FMLLoader.getLoadingModList().getModFileById(modId) != null;
+        return loadedMods.computeIfAbsent(modId, id -> FMLLoader.getLoadingModList().getModFileById(id) != null);
     }
 
     @Override

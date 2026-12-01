@@ -7,12 +7,12 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -79,7 +79,7 @@ public final class MekanismRecipes {
      */
     public static void generateCrushing(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets,
                                         UnificationMap map) {
-        Set<String> existing = existingInputs(recipes, "mekanism:crushing", map);
+        Set<String> existing = RecipeJson.inputTags(recipes, "mekanism:crushing", "input", map);
 
         int count = 0;
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
@@ -94,16 +94,10 @@ public final class MekanismRecipes {
             if (existing.contains(inputTag)) {
                 continue;
             }
-            JsonObject input = new JsonObject();
-            input.addProperty("count", 1);
-            input.addProperty("tag", inputTag);
-            JsonObject output = new JsonObject();
-            output.addProperty("count", 1);
-            output.addProperty("id", BuiltInRegistries.ITEM.getKey(dust).toString());
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "mekanism:crushing");
-            recipe.add("input", input);
-            recipe.add("output", output);
+            recipe.add("input", RecipeJson.tag(inputTag, 1));
+            recipe.add("output", RecipeJson.stack(dust, 1));
             recipes.put(UniMats.id("mekanism/" + material.getName() + "/dust/from_" + source.getId().getPath()), recipe);
             count++;
         }
@@ -115,7 +109,7 @@ public final class MekanismRecipes {
      */
     public static void generateEnriching(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets,
                                          UnificationMap map) {
-        Set<String> existing = existingInputs(recipes, "mekanism:enriching", map);
+        Set<String> existing = RecipeJson.inputTags(recipes, "mekanism:enriching", "input", map);
         int count = 0;
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
             Material material = entry.getKey();
@@ -124,40 +118,14 @@ public final class MekanismRecipes {
             if (gem == null || !entry.getValue().containsKey(TagPrefix.DUST) || existing.contains(inputTag)) {
                 continue;
             }
-            JsonObject input = new JsonObject();
-            input.addProperty("count", 1);
-            input.addProperty("tag", inputTag);
-            JsonObject output = new JsonObject();
-            output.addProperty("count", 1);
-            output.addProperty("id", BuiltInRegistries.ITEM.getKey(gem).toString());
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "mekanism:enriching");
-            recipe.add("input", input);
-            recipe.add("output", output);
+            recipe.add("input", RecipeJson.tag(inputTag, 1));
+            recipe.add("output", RecipeJson.stack(gem, 1));
             recipes.put(UniMats.id("mekanism/" + material.getName() + "/gem/from_dust"), recipe);
             count++;
         }
         UniMats.LOGGER.debug("Generated {} Mekanism enriching recipes", count);
-    }
-
-    private static Set<String> existingInputs(Map<ResourceLocation, JsonElement> recipes, String recipeType, UnificationMap map) {
-        Set<String> existing = new HashSet<>();
-        recipes.values().forEach(recipe -> {
-            if (recipe instanceof JsonObject object && object.get("type") instanceof JsonPrimitive type
-                    && type.getAsString().equals(recipeType) && object.get("input") instanceof JsonObject input) {
-                if (input.get("tag") instanceof JsonPrimitive tag) {
-                    existing.add(tag.getAsString());
-                } else if (input.get("item") instanceof JsonPrimitive item) {
-                    ResourceLocation id = ResourceLocation.tryParse(item.getAsString());
-                    if (id != null) {
-                        BuiltInRegistries.ITEM.getOptional(id)
-                                .flatMap(found -> map.getTag(found).or(() -> map.getTagOfTarget(found)))
-                                .ifPresent(tag -> existing.add(tag.location().toString()));
-                    }
-                }
-            }
-        });
-        return existing;
     }
 
     private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {

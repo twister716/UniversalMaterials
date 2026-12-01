@@ -22,9 +22,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
 public final class UniMatsContent {
@@ -108,9 +110,10 @@ public final class UniMatsContent {
      * Built-in groups keep their order. Mod groups follow them, sorted by display name.
      */
     private static List<MaterialGroup> getSortedGroups() {
-        Material.all().forEach(Material::getGroup);
-        List<MaterialGroup> groups = new ArrayList<>(MaterialGroup.all().stream().filter(group -> !group.isModGroup()).toList());
-        MaterialGroup.all().stream()
+        Set<MaterialGroup> all = new LinkedHashSet<>(MaterialGroup.all());
+        Material.all().forEach(material -> all.add(material.getGroup()));
+        List<MaterialGroup> groups = new ArrayList<>(all.stream().filter(group -> !group.isModGroup()).toList());
+        all.stream()
                 .filter(MaterialGroup::isModGroup)
                 .sorted(Comparator.comparing(group -> group.getDisplayName().getString(), String.CASE_INSENSITIVE_ORDER))
                 .forEach(groups::add);
@@ -202,7 +205,7 @@ public final class UniMatsContent {
     }
 
     private static boolean isRequiredByProcessing(Material material, TagPrefix prefix) {
-        return prefix == TagPrefix.DUST && material.hasOre() && Platform.INSTANCE.isModLoaded("mekanism");
+        return prefix == TagPrefix.DUST && material.hasOre() && MekanismCompat.isLoaded();
     }
 
     public static ResourceLocation id(Material material, TagPrefix prefix) {

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 public final class RecipeUnifier {
     private static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
@@ -40,12 +41,7 @@ public final class RecipeUnifier {
     }
 
     public static void unify(Map<ResourceLocation, JsonElement> recipes, ResourceManager resourceManager) {
-        TagLoader<Item> loader = new TagLoader<>(BuiltInRegistries.ITEM::getOptional, CommonTags.ITEM_TAG_DIR);
-        var tags = loader.loadAndBuild(resourceManager);
-        UnificationMap map = UnificationMap.build(id -> {
-            Collection<Item> items = tags.get(id);
-            return items == null ? List.of() : items;
-        });
+        UnificationMap map = UnificationMap.build(LoadedItemTags.take().orElseGet(() -> loadTags(resourceManager)));
         UniMats.LOGGER.debug("Built unification map with {} items", map.size());
 
         UniMatsConfig settings = UniMatsConfig.get();
@@ -62,6 +58,15 @@ public final class RecipeUnifier {
         RecipeUnifier unifier = new RecipeUnifier(map, config);
         recipes.values().forEach(unifier::unifyRecipe);
         UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
+    }
+
+    private static Function<ResourceLocation, Collection<Item>> loadTags(ResourceManager resourceManager) {
+        TagLoader<Item> loader = new TagLoader<>(BuiltInRegistries.ITEM::getOptional, CommonTags.ITEM_TAG_DIR);
+        var tags = loader.loadAndBuild(resourceManager);
+        return id -> {
+            Collection<Item> items = tags.get(id);
+            return items == null ? List.of() : items;
+        };
     }
 
     private void unifyRecipe(JsonElement recipe) {

@@ -9,6 +9,7 @@ import io.github.twister716.unimats.api.material.GrindingBall;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -78,17 +79,13 @@ public final class EnderIOCompat {
                     || !BuiltInRegistries.ITEM.getKey(ball).getNamespace().equals(UniMats.MOD_ID)) {
                 continue;
             }
-            JsonObject ingot = new JsonObject();
-            ingot.addProperty("tag", TagPrefix.INGOT.tagId(material).toString());
             JsonObject key = new JsonObject();
-            key.add("I", ingot);
+            key.add("I", RecipeJson.tag(TagPrefix.INGOT.tagId(material).toString()));
             JsonArray pattern = new JsonArray();
             pattern.add(" I ");
             pattern.add("III");
             pattern.add(" I ");
-            JsonObject result = new JsonObject();
-            result.addProperty("id", BuiltInRegistries.ITEM.getKey(ball).toString());
-            result.addProperty("count", BALLS_PER_CRAFT);
+            JsonObject result = RecipeJson.stack(ball, BALLS_PER_CRAFT);
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "minecraft:crafting_shaped");
             recipe.addProperty("category", "misc");
@@ -102,13 +99,7 @@ public final class EnderIOCompat {
     }
 
     private static void sagMilling(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
-        Set<String> existing = new HashSet<>();
-        recipes.values().forEach(element -> {
-            if (element instanceof JsonObject recipe && recipe.get("type") instanceof JsonPrimitive type
-                    && type.getAsString().equals(SAG_MILLING)) {
-                inputTag(recipe.get("input"), map).ifPresent(existing::add);
-            }
-        });
+        Set<String> existing = RecipeJson.inputTags(recipes, SAG_MILLING, "input", map);
         int count = 0;
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
             Material material = entry.getKey();
@@ -125,7 +116,7 @@ public final class EnderIOCompat {
                 count++;
             }
             Item raw = items.get(TagPrefix.RAW);
-            if (!material.hasOre() || raw == null || isForeign(raw) || isForeign(dust)) {
+            if (!material.hasOre() || raw == null || RecipeJson.isForeign(raw) || RecipeJson.isForeign(dust)) {
                 continue;
             }
             if (existing.add(TagPrefix.ORE.tagId(material).toString())) {
@@ -160,20 +151,13 @@ public final class EnderIOCompat {
         for (Alloy alloy : ALLOYS) {
             Optional<Material> material = Material.get(UniMats.id(alloy.output()));
             Item ingot = material.map(found -> targets.getOrDefault(found, Map.of()).get(TagPrefix.INGOT)).orElse(null);
-            if (ingot == null || isForeign(ingot) || existing.contains(ingot)) {
+            if (ingot == null || RecipeJson.isForeign(ingot) || existing.contains(ingot)) {
                 continue;
             }
             for (int variant = 0; variant < alloy.variants().size(); variant++) {
                 JsonArray inputs = new JsonArray();
-                alloy.variants().get(variant).forEach((tag, amount) -> {
-                    JsonObject input = new JsonObject();
-                    input.addProperty("count", amount);
-                    input.addProperty("tag", tag);
-                    inputs.add(input);
-                });
-                JsonObject output = new JsonObject();
-                output.addProperty("count", alloy.count());
-                output.addProperty("id", BuiltInRegistries.ITEM.getKey(ingot).toString());
+                alloy.variants().get(variant).forEach((tag, amount) -> inputs.add(RecipeJson.tag(tag, amount)));
+                JsonObject output = RecipeJson.stack(ingot, alloy.count());
                 JsonObject recipe = new JsonObject();
                 recipe.addProperty("type", ALLOY_SMELTING);
                 recipe.addProperty("energy", ALLOY_ENERGY);
@@ -188,8 +172,7 @@ public final class EnderIOCompat {
     }
 
     private static JsonObject sag(String input, JsonObject... outputs) {
-        JsonObject ingredient = new JsonObject();
-        ingredient.addProperty("tag", input);
+        JsonObject ingredient = RecipeJson.tag(input);
         JsonArray array = new JsonArray();
         for (JsonObject output : outputs) {
             array.add(output);
@@ -203,35 +186,13 @@ public final class EnderIOCompat {
     }
 
     private static JsonObject output(Item item, float chance) {
-        JsonObject stack = new JsonObject();
-        stack.addProperty("count", 1);
-        stack.addProperty("id", BuiltInRegistries.ITEM.getKey(item).toString());
+        JsonObject stack = RecipeJson.stack(item, 1);
         JsonObject output = new JsonObject();
         if (chance < 1.0F) {
             output.addProperty("chance", chance);
         }
         output.add("item", stack);
         return output;
-    }
-
-    private static Optional<String> inputTag(JsonElement element, UnificationMap map) {
-        if (!(element instanceof JsonObject ingredient)) {
-            return Optional.empty();
-        }
-        if (ingredient.get("tag") instanceof JsonPrimitive tag) {
-            return Optional.of(tag.getAsString());
-        }
-        if (ingredient.get("item") instanceof JsonPrimitive item) {
-            return Optional.ofNullable(ResourceLocation.tryParse(item.getAsString())).flatMap(BuiltInRegistries.ITEM::getOptional)
-                    .flatMap(found -> map.getTag(found).or(() -> map.getTagOfTarget(found)))
-                    .map(tag -> tag.location().toString());
-        }
-        return Optional.empty();
-    }
-
-    private static boolean isForeign(Item item) {
-        String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
-        return !namespace.equals(UniMats.MOD_ID) && !namespace.equals("minecraft");
     }
 
     private record Alloy(String output, int count, List<Map<String, Integer>> variants) {

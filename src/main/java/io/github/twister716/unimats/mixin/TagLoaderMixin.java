@@ -1,5 +1,7 @@
 package io.github.twister716.unimats.mixin;
 
+import io.github.twister716.unimats.api.tag.CommonTags;
+import io.github.twister716.unimats.unification.LoadedItemTags;
 import io.github.twister716.unimats.unification.TagCopier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -23,5 +25,8 @@ public abstract class TagLoaderMixin {
     @Inject(method = "load", at = @At("RETURN"))
     private void unimats$copyTags(ResourceManager resourceManager, CallbackInfoReturnable<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> cir) {
         TagCopier.copy(directory, cir.getReturnValue());
+        if (directory.equals(CommonTags.ITEM_TAG_DIR)) {
+            LoadedItemTags.capture(cir.getReturnValue());
+        }
     }
 }

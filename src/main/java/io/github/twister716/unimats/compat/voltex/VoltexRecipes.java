@@ -8,15 +8,14 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public final class VoltexRecipes {
@@ -92,15 +91,15 @@ public final class VoltexRecipes {
     private void machine(Material material, String machine, TagPrefix input, Item output, int amount, int time, int energy) {
         String tag = input.tagId(material).toString();
         boolean solidToDust = machine.equals(CRUSHING) && (input == TagPrefix.INGOT || input == TagPrefix.GEM);
-        if ((isForeign(output) && !solidToDust) || !existing.get(machine).add(tag)) {
+        if ((RecipeJson.isForeign(output) && !solidToDust) || !existing.get(machine).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", MACHINE_RECIPE);
         recipe.addProperty("machine_type", machine);
-        recipe.add("ingredient", ingredient(tag));
+        recipe.add("ingredient", RecipeJson.tag(tag));
         recipe.addProperty("inputCount", 1);
-        recipe.add("result", result(output, amount));
+        recipe.add("result", RecipeJson.stack(output, amount));
         recipe.addProperty("processingTime", time);
         recipe.addProperty("energyCost", energy);
         put(machine.substring(machine.indexOf(':') + 1) + "/" + material.getName() + "_from_" + input.getId().getPath(), recipe);
@@ -108,17 +107,17 @@ public final class VoltexRecipes {
 
     private void washing(Material material, TagPrefix input, Item output, int amount, @Nullable Item byproduct, boolean late) {
         String tag = input.tagId(material).toString();
-        if (isForeign(output) || !existing.get(late ? LATE_WASHING : WASHING).add(tag)) {
+        if (RecipeJson.isForeign(output) || !existing.get(late ? LATE_WASHING : WASHING).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", WASHING_RECIPE);
-        recipe.add("ingredient", ingredient(tag));
+        recipe.add("ingredient", RecipeJson.tag(tag));
         recipe.addProperty("inputCount", 1);
         recipe.addProperty("waterAmount", 1000);
-        recipe.add("result", result(output, amount));
+        recipe.add("result", RecipeJson.stack(output, amount));
         if (byproduct != null) {
-            recipe.add("byproduct", result(byproduct, 1));
+            recipe.add("byproduct", RecipeJson.stack(byproduct, 1));
             recipe.addProperty("byproductChance", BYPRODUCT_CHANCE);
         }
         recipe.addProperty("processingTime", 200);
@@ -131,18 +130,18 @@ public final class VoltexRecipes {
 
     private void tool(Material material, String tool, TagPrefix input, Item output) {
         String tag = input.tagId(material).toString();
-        if (isForeign(output) || !existing.get(tool).add(tag)) {
+        if (RecipeJson.isForeign(output) || !existing.get(tool).add(tag)) {
             return;
         }
         JsonObject toolItem = new JsonObject();
         toolItem.addProperty("item", tool);
         JsonArray ingredients = new JsonArray();
-        ingredients.add(ingredient(tag));
+        ingredients.add(RecipeJson.tag(tag));
         ingredients.add(toolItem);
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shapeless");
         recipe.add("ingredients", ingredients);
-        recipe.add("result", result(output, 1));
+        recipe.add("result", RecipeJson.stack(output, 1));
         put(tool.substring(tool.indexOf(':') + 1) + "/" + material.getName() + "_from_" + input.getId().getPath(), recipe);
     }
 
@@ -153,12 +152,12 @@ public final class VoltexRecipes {
         switch (type.getAsString()) {
             case MACHINE_RECIPE -> {
                 if (recipe.get("machine_type") instanceof JsonPrimitive machine && existing.containsKey(machine.getAsString())) {
-                    inputTag(recipe.get("ingredient")).ifPresent(existing.get(machine.getAsString())::add);
+                    RecipeJson.inputTag(recipe.get("ingredient"), map).ifPresent(existing.get(machine.getAsString())::add);
                 }
             }
             case WASHING_RECIPE -> {
                 boolean late = recipe.get("lateOnly") instanceof JsonPrimitive flag && flag.getAsBoolean();
-                inputTag(recipe.get("ingredient")).ifPresent(existing.get(late ? LATE_WASHING : WASHING)::add);
+                RecipeJson.inputTag(recipe.get("ingredient"), map).ifPresent(existing.get(late ? LATE_WASHING : WASHING)::add);
             }
             case "minecraft:crafting_shapeless" -> {
                 if (!(recipe.get("ingredients") instanceof JsonArray ingredients) || ingredients.size() != 2) {
@@ -168,7 +167,7 @@ public final class VoltexRecipes {
                     for (int i = 0; i < 2; i++) {
                         if (ingredients.get(i) instanceof JsonObject first && first.get("item") instanceof JsonPrimitive item
                                 && item.getAsString().equals(tool)) {
-                            inputTag(ingredients.get(1 - i)).ifPresent(existing.get(tool)::add);
+                            RecipeJson.inputTag(ingredients.get(1 - i), map).ifPresent(existing.get(tool)::add);
                         }
                     }
                 }
@@ -178,42 +177,8 @@ public final class VoltexRecipes {
         }
     }
 
-    private Optional<String> inputTag(@Nullable JsonElement element) {
-        if (!(element instanceof JsonObject ingredient)) {
-            return Optional.empty();
-        }
-        if (ingredient.get("tag") instanceof JsonPrimitive tag) {
-            return Optional.of(tag.getAsString());
-        }
-        if (ingredient.get("item") instanceof JsonPrimitive item) {
-            ResourceLocation id = ResourceLocation.tryParse(item.getAsString());
-            return Optional.ofNullable(id).flatMap(BuiltInRegistries.ITEM::getOptional)
-                    .flatMap(found -> map.getTag(found).or(() -> map.getTagOfTarget(found)))
-                    .map(tag -> tag.location().toString());
-        }
-        return Optional.empty();
-    }
-
     private void put(String path, JsonObject recipe) {
         recipes.put(UniMats.id("voltex/" + path), recipe);
         count++;
-    }
-
-    private static boolean isForeign(Item item) {
-        String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
-        return !namespace.equals(UniMats.MOD_ID) && !namespace.equals("minecraft");
-    }
-
-    private static JsonObject ingredient(String tag) {
-        JsonObject ingredient = new JsonObject();
-        ingredient.addProperty("tag", tag);
-        return ingredient;
-    }
-
-    private static JsonObject result(Item item, int amount) {
-        JsonObject result = new JsonObject();
-        result.addProperty("id", BuiltInRegistries.ITEM.getKey(item).toString());
-        result.addProperty("count", amount);
-        return result;
     }
 }

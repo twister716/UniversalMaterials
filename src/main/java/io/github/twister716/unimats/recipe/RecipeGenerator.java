@@ -169,7 +169,7 @@ public final class RecipeGenerator {
 
     private void shaped(Material material, String name, Map<Character, String> inputs, List<String> pattern, Item output, int count) {
         JsonObject key = new JsonObject();
-        inputs.forEach((symbol, input) -> key.add(String.valueOf(symbol), ingredient(input)));
+        inputs.forEach((symbol, input) -> key.add(String.valueOf(symbol), RecipeJson.tag(input)));
         JsonArray rows = new JsonArray();
         pattern.forEach(rows::add);
         JsonObject recipe = new JsonObject();
@@ -177,20 +177,20 @@ public final class RecipeGenerator {
         recipe.addProperty("category", "misc");
         recipe.add("key", key);
         recipe.add("pattern", rows);
-        recipe.add("result", result(output, count));
+        recipe.add("result", RecipeJson.stack(output, count));
         add(material, name, recipe);
     }
 
     private void shapeless(Material material, String name, String input, int inputCount, Item output, int count) {
         JsonArray ingredients = new JsonArray();
         for (int i = 0; i < inputCount; i++) {
-            ingredients.add(ingredient(input));
+            ingredients.add(RecipeJson.tag(input));
         }
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shapeless");
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", ingredients);
-        recipe.add("result", result(output, count));
+        recipe.add("result", RecipeJson.stack(output, count));
         add(material, name, recipe);
     }
 
@@ -199,10 +199,10 @@ public final class RecipeGenerator {
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "minecraft:" + type);
             recipe.addProperty("category", "misc");
-            recipe.add("ingredient", ingredient(input));
+            recipe.add("ingredient", RecipeJson.tag(input));
             recipe.addProperty("experience", experience);
             recipe.addProperty("cookingtime", type.equals("smelting") ? 200 : 100);
-            recipe.add("result", result(output, 1));
+            recipe.add("result", RecipeJson.stack(output, 1));
             add(material, name + "_" + type, recipe);
         }
     }
@@ -222,25 +222,6 @@ public final class RecipeGenerator {
 
     private static String tag(Material material, TagPrefix prefix) {
         return prefix.tagId(material).toString();
-    }
-
-    private static JsonObject ingredient(String tag) {
-        JsonObject ingredient = new JsonObject();
-        ingredient.addProperty("tag", tag);
-        return ingredient;
-    }
-
-    private static JsonObject result(Item item, int count) {
-        JsonObject result = new JsonObject();
-        //? if >=1.21 {
-        result.addProperty("id", BuiltInRegistries.ITEM.getKey(item).toString());
-        //?} else {
-        /*result.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
-        *///?}
-        if (count > 1) {
-            result.addProperty("count", count);
-        }
-        return result;
     }
 
     private Optional<String> signature(JsonElement element) {

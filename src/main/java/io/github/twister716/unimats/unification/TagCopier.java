@@ -74,7 +74,7 @@ public final class TagCopier {
         UniMats.LOGGER.debug("Copied {} {} tag entries to unified content", added, items ? "item" : "block");
     }
 
-    private static Set<ResourceLocation> resolve(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, ResourceLocation tag, Set<ResourceLocation> visited) {
+    static Set<ResourceLocation> resolve(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, ResourceLocation tag, Set<ResourceLocation> visited) {
         Set<ResourceLocation> result = new HashSet<>();
         if (!visited.add(tag)) {
             return result;
