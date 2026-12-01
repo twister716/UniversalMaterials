@@ -131,6 +131,9 @@ public final class BaseTextures {
      * Reads a texture of another mod with all its animation frames, e.g. "envirocore:item/powder/litherite".
      */
     public static Optional<BufferedImage> readModTextureFrames(ResourceLocation texture) {
+        if (texture.getNamespace().equals("minecraft")) {
+            return readVanilla(UniMats.id("minecraft", "textures/" + texture.getPath() + ".png"));
+        }
         return modTexturePath(texture.getNamespace(), texture.getPath()).filter(Files::exists).flatMap(BaseTextures::read);
     }
 

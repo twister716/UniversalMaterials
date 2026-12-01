@@ -49,6 +49,17 @@ public final class MekanismCompat {
                 .toList();
     }
 
+    public static List<Material> getInfusedMaterials() {
+        return Material.all().stream()
+                .filter(material -> material.getInfusion().isPresent())
+                .filter(material -> UniMatsContent.shouldRegister(material, TagPrefix.ENRICHED))
+                .toList();
+    }
+
+    public static ResourceLocation infuseType(Material material) {
+        return UniMats.id(material.getName());
+    }
+
     public static ResourceLocation dirtySlurry(Material material) {
         return UniMats.id("dirty_" + material.getName());
     }

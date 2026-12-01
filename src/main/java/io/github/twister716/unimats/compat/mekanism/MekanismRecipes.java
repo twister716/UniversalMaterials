@@ -13,8 +13,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public final class MekanismRecipes {
@@ -34,6 +37,17 @@ public final class MekanismRecipes {
             "dirty_dust", TagPrefix.DIRTY_DUST,
             "dust", TagPrefix.DUST
     );
+
+    private static final List<Alloy> ALLOYS = List.of(
+            new Alloy("brass", "zinc", "copper", 3, 4),
+            new Alloy("invar", "nickel", "iron", 2, 3),
+            new Alloy("constantan", "nickel", "copper", 1, 2),
+            new Alloy("electrum", "mekanism:gold", "silver", 1, 2),
+            new Alloy("pulsating_alloy", "ender_pearl", "iron", 1, 2),
+            new Alloy("vivid_alloy", "ender_pearl", "energetic_silver", 1, 1)
+    );
+    private static final int CHEMICAL_PER_INFUSION = 10;
+    private static final int CHEMICAL_FROM_ENRICHED = 80;
 
     private MekanismRecipes() {
     }
@@ -126,6 +140,97 @@ public final class MekanismRecipes {
             count++;
         }
         UniMats.LOGGER.debug("Generated {} Mekanism enriching recipes", count);
+    }
+
+    /**
+     * Adds enriched items, infuse type conversions and metallurgic infusing alloys.
+     */
+    public static void generateInfusing(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets,
+                                        UnificationMap map) {
+        List<Material> infused = MekanismCompat.getInfusedMaterials();
+        Set<String> enriching = RecipeJson.inputTags(recipes, "mekanism:enriching", "input", map);
+        int count = 0;
+        for (Material material : infused) {
+            Map<TagPrefix, Item> items = targets.getOrDefault(material, Map.of());
+            Item enriched = items.get(TagPrefix.ENRICHED);
+            if (enriched == null || !items.containsKey(TagPrefix.DUST)) {
+                continue;
+            }
+            String chemical = MekanismCompat.infuseType(material).toString();
+            String path = "mekanism/" + material.getName() + "/";
+            TagPrefix source = items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : TagPrefix.DUST;
+            String sourceTag = source.tagId(material).toString();
+            if (!enriching.contains(sourceTag)) {
+                JsonObject recipe = new JsonObject();
+                recipe.addProperty("type", "mekanism:enriching");
+                recipe.add("input", RecipeJson.tag(sourceTag, 1));
+                recipe.add("output", RecipeJson.stack(enriched, 1));
+                recipes.put(UniMats.id(path + "enriched/from_" + source.getId().getPath()), recipe);
+                count++;
+            }
+            recipes.put(UniMats.id(path + "infuse_type/from_enriched"),
+                    conversion(TagPrefix.ENRICHED.tagId(material).toString(), chemical, CHEMICAL_FROM_ENRICHED));
+            recipes.put(UniMats.id(path + "infuse_type/from_dust"),
+                    conversion(TagPrefix.DUST.tagId(material).toString(), chemical, CHEMICAL_PER_INFUSION));
+            count += 2;
+        }
+
+        Set<Item> existing = new HashSet<>();
+        recipes.values().forEach(recipe -> {
+            if (RecipeJson.isType(recipe, "mekanism:metallurgic_infusing") && recipe.getAsJsonObject().get("output") instanceof JsonObject output
+                    && output.get("id") instanceof JsonPrimitive id) {
+                BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(id.getAsString()))
+                        .ifPresent(item -> existing.add(map.getTarget(item).orElse(item)));
+            }
+        });
+        for (Alloy alloy : ALLOYS) {
+            Optional<String> chemical = alloy.chemical().contains(":")
+                    ? Optional.of(alloy.chemical())
+                    : material(alloy.chemical()).filter(infused::contains).map(material -> MekanismCompat.infuseType(material).toString());
+            if (chemical.isEmpty()) {
+                continue;
+            }
+            Optional<Item> output = material(alloy.output()).map(material -> targets.getOrDefault(material, Map.of()).get(TagPrefix.INGOT));
+            if (output.isEmpty() || existing.contains(output.get())) {
+                continue;
+            }
+            for (TagPrefix form : List.of(TagPrefix.INGOT, TagPrefix.DUST)) {
+                Optional<Material> input = material(alloy.input()).filter(material -> targets.getOrDefault(material, Map.of()).containsKey(form));
+                if (input.isEmpty()) {
+                    continue;
+                }
+                JsonObject chemicalInput = new JsonObject();
+                chemicalInput.addProperty("amount", CHEMICAL_PER_INFUSION);
+                chemicalInput.addProperty("chemical", chemical.get());
+                JsonObject recipe = new JsonObject();
+                recipe.addProperty("type", "mekanism:metallurgic_infusing");
+                recipe.add("chemical_input", chemicalInput);
+                recipe.add("item_input", RecipeJson.tag(form.tagId(input.get()).toString(), alloy.inputCount()));
+                recipe.add("output", RecipeJson.stack(output.get(), alloy.outputCount()));
+                recipe.addProperty("per_tick_usage", false);
+                recipes.put(UniMats.id("mekanism/" + alloy.output() + "/ingot/from_infusing_" + form.getId().getPath()), recipe);
+                count++;
+            }
+        }
+        UniMats.LOGGER.debug("Generated {} Mekanism infusing recipes", count);
+    }
+
+    private static Optional<Material> material(String name) {
+        return Material.get(UniMats.id(name));
+    }
+
+    private static JsonObject conversion(String inputTag, String chemical, int amount) {
+        JsonObject output = new JsonObject();
+        output.addProperty("amount", amount);
+        output.addProperty("id", chemical);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "mekanism:chemical_conversion");
+        recipe.add("input", RecipeJson.tag(inputTag, 1));
+        recipe.add("output", output);
+        return recipe;
+    }
+
+    private record Alloy(String output, String chemical, String input, int inputCount, int outputCount) {
     }
 
     private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {

@@ -31,6 +31,10 @@ public final class MaterialGroups {
             .withIcon("envirocore:xerothium_interconnect")
             .withTextColor(0x24802C, 0x0A2E10)
             .withGradient(0xFFFFFF, 0x5AD2F0);
+    public static final MaterialGroup LTX_INDUSTRIES = MaterialGroup.ofMod("ltxi")
+            .withIcon("ltxi:grenade_launcher")
+            .withTextColor(0x8CD63A, 0x2A4410)
+            .withGradient(0xFFFFFF, 0x9DF143);
 
     private MaterialGroups() {
     }

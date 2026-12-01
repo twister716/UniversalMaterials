@@ -22,9 +22,10 @@ import java.util.Set;
 import java.util.function.Function;
 
 public final class RecipeUnifier {
-    private static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
-            "byproduct", "byproducts", "secondary_output", "secondaryOutput");
+    static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
+            "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output");
     private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
+    private static final Set<String> INGREDIENT_EXTRA_KEYS = Set.of("count", "consume_chance");
 
     private final UnificationMap map;
     private final boolean outputs;
@@ -58,6 +59,7 @@ public final class RecipeUnifier {
         RecipeUnifier unifier = new RecipeUnifier(map, config);
         recipes.values().forEach(unifier::unifyRecipe);
         UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
+        CoalDusts.apply(recipes, map);
     }
 
     private static Function<ResourceLocation, Collection<Item>> loadTags(ResourceManager resourceManager) {
@@ -147,7 +149,7 @@ public final class RecipeUnifier {
         }
         JsonObject object = element.getAsJsonObject();
         if (object.size() != 1) {
-            return null;
+            return replaceCountedIngredient(object);
         }
         if (object.has("tag")) {
             return inputsAsItem ? replaceTagIngredient(object.get("tag")) : null;
@@ -168,6 +170,25 @@ public final class RecipeUnifier {
         }
         inputCount++;
         return ingredient;
+    }
+
+    private JsonElement replaceCountedIngredient(JsonObject object) {
+        if (object.keySet().stream().anyMatch(key -> !key.equals("item") && !key.equals("tag") && !INGREDIENT_EXTRA_KEYS.contains(key))) {
+            return null;
+        }
+        if (object.has("item") && !object.has("tag")) {
+            return findItem(object.get("item")).flatMap(map::getTarget).map(target -> {
+                object.addProperty("item", BuiltInRegistries.ITEM.getKey(target).toString());
+                inputCount++;
+                return (JsonElement) object;
+            }).orElse(null);
+        }
+        if (object.has("tag") && !object.has("item") && inputsAsItem && replaceTagIngredient(object.get("tag")) instanceof JsonObject replaced) {
+            object.remove("tag");
+            object.add("item", replaced.get("item"));
+            return object;
+        }
+        return null;
     }
 
     private JsonElement replaceTagIngredient(JsonElement element) {

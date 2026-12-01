@@ -47,6 +47,8 @@ public final class Material {
     private final ResourceLocation nameStyleItem;
     @Nullable
     private final GrindingBall grindingBall;
+    @Nullable
+    private final Infusion infusion;
 
     private Material(Builder builder) {
         this.id = builder.id;
@@ -74,6 +76,7 @@ public final class Material {
         this.lensColor = builder.lensColor;
         this.nameStyleItem = builder.nameStyleItem;
         this.grindingBall = builder.grindingBall;
+        this.infusion = builder.infusion;
     }
 
     /**
@@ -192,6 +195,10 @@ public final class Material {
         return Optional.ofNullable(grindingBall);
     }
 
+    public Optional<Infusion> getInfusion() {
+        return Optional.ofNullable(infusion);
+    }
+
     public HarvestLevel getHarvestLevel() {
         return harvestLevel;
     }
@@ -245,6 +252,8 @@ public final class Material {
         private ResourceLocation nameStyleItem;
         @Nullable
         private GrindingBall grindingBall;
+        @Nullable
+        private Infusion infusion;
 
         private Builder(ResourceLocation id) {
             this.id = id;
@@ -342,7 +351,7 @@ public final class Material {
             this.oreStyle = style;
             Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,
                     TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE,
-                    TagPrefix.CLUMP, TagPrefix.SHARD, TagPrefix.CRYSTAL, TagPrefix.DIRTY_DUST);
+                    TagPrefix.CLUMP, TagPrefix.SHARD, TagPrefix.CRYSTAL, TagPrefix.DIRTY_DUST, TagPrefix.ORE_PEBBLES);
             return this;
         }
 
@@ -401,6 +410,15 @@ public final class Material {
         public Builder grindingBall(float outputMultiplier, float bonusMultiplier, int durability, float powerUse) {
             this.prefixes.add(TagPrefix.GRINDING_BALL);
             this.grindingBall = new GrindingBall(outputMultiplier, bonusMultiplier, durability, powerUse);
+            return this;
+        }
+
+        /**
+         * Adds a Mekanism infuse type and enriched item made from this material.
+         */
+        public Builder infusion(String enrichedTemplate, int color) {
+            this.prefixes.add(TagPrefix.ENRICHED);
+            this.infusion = new Infusion(enrichedTemplate, color);
             return this;
         }
 

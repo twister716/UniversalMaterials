@@ -35,8 +35,10 @@ public final class MaterialDetector {
             for (TagPrefix prefix : material.getPrefixes()) {
                 String path = tagFilePath(material, prefix);
                 Set<String> itemMods = new HashSet<>();
-                material.getExistingItem(prefix).ifPresent(item -> itemMods.add(item.getNamespace()));
-                material.getAliases(prefix).forEach(item -> itemMods.add(item.getNamespace()));
+                if (prefix.getRequiredMod().isEmpty()) {
+                    material.getExistingItem(prefix).ifPresent(item -> itemMods.add(item.getNamespace()));
+                    material.getAliases(prefix).forEach(item -> itemMods.add(item.getNamespace()));
+                }
                 for (ModSource source : sources) {
                     if (itemMods.contains(source.modId()) || Files.exists(source.root().resolve(path))) {
                         DETECTED.computeIfAbsent(material, key -> new LinkedHashMap<>())

@@ -1,6 +1,7 @@
 package io.github.twister716.unimats.client.resource;
 
 import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.api.material.Infusion;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.ExternalTexture;
 import io.github.twister716.unimats.api.tag.TagPrefix;
@@ -68,7 +69,7 @@ public final class GeneratedAssets {
                 json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + source.modId() + ":" + own + "\"}}");
             } else {
                 json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + UniMats.MOD_ID + ":item/material/" + name + "\"}}");
-                externalTexture(source, material).ifPresentOrElse(
+                externalTexture(source, material, prefix).ifPresentOrElse(
                         image -> png("textures/item/material/" + name, image),
                         () -> UniMats.LOGGER.warn("No base texture for {} {}", material, prefix));
             }
@@ -92,10 +93,14 @@ public final class GeneratedAssets {
         return TextureColorizer.colorize(base, material.getColor());
     }
 
-    private static Optional<BufferedImage> externalTexture(ExternalTexture source, Material material) {
-        String template = String.format(source.materialPattern(), source.templateMaterial());
-        return BaseTextures.readModTexture(source.modId(), template)
-                .map(image -> TextureColorizer.recolor(image, material.getColor(), source.keepGrayPixels()));
+    private static Optional<BufferedImage> externalTexture(ExternalTexture source, Material material, TagPrefix prefix) {
+        Optional<Infusion> infusion = prefix == TagPrefix.ENRICHED ? material.getInfusion() : Optional.empty();
+        String template = String.format(source.materialPattern(), infusion.map(Infusion::enrichedTemplate).orElse(source.templateMaterial()));
+        int color = infusion.map(Infusion::color).orElse(material.getColor());
+        Optional<BufferedImage> palette = infusion.flatMap(present -> material.getPaletteTexture()).flatMap(BaseTextures::readModTextureFrames);
+        return BaseTextures.readModTexture(source.modId(), template).map(image -> palette.isPresent()
+                ? TextureColorizer.colorizePalette(image, palette.get(), material.hasPaletteGlow())
+                : TextureColorizer.recolor(image, color, source.keepGrayPixels()));
     }
 
     private static Optional<BufferedImage> oreTexture(Material material, ResourceLocation ground) {

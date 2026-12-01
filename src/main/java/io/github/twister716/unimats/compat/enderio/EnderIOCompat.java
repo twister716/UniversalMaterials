@@ -9,6 +9,7 @@ import io.github.twister716.unimats.api.material.GrindingBall;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.Alloys;
 import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,7 +18,6 @@ import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,27 +31,10 @@ public final class EnderIOCompat {
     private static final int SAG_ENERGY = 2400;
     private static final int ALLOY_ENERGY = 3200;
     private static final ResourceLocation COBBLESTONE = UniMats.id("minecraft", "cobblestone");
-    private static final List<Alloy> ALLOYS = List.of(
-            Alloy.of("bronze", 4, ordered("c:ingots/copper", 3, "c:ingots/tin", 1)),
-            Alloy.of("brass", 4, ordered("c:ingots/copper", 3, "c:ingots/zinc", 1)),
-            Alloy.of("invar", 3, ordered("c:ingots/iron", 2, "c:ingots/nickel", 1)),
-            Alloy.of("electrum", 2, ordered("c:ingots/gold", 1, "c:ingots/silver", 1)),
-            Alloy.of("constantan", 2, ordered("c:ingots/copper", 1, "c:ingots/nickel", 1)),
-            new Alloy("steel", 1, List.of(ordered("c:ingots/iron", 1, "minecraft:coals", 2), ordered("c:ingots/iron", 1, "c:dusts/coal", 2))),
-            Alloy.of("signalum", 4, ordered("c:ingots/copper", 3, "c:ingots/silver", 1, "c:dusts/redstone", 4)),
-            Alloy.of("lumium", 4, ordered("c:ingots/tin", 3, "c:ingots/silver", 1, "c:dusts/glowstone", 2)),
-            Alloy.of("enderium", 2, ordered("c:ingots/lead", 3, "c:gems/diamond", 1, "c:ender_pearls", 2))
-    );
+    private static final ResourceLocation PEARL_MILLING = UniMats.id(MOD_ID, "sag_milling/ender_pearl");
+    private static final ResourceLocation PEARL_SMELTING = UniMats.id(MOD_ID, "alloy_smelting/ender_pearl");
 
     private EnderIOCompat() {
-    }
-
-    private static Map<String, Integer> ordered(Object... entries) {
-        Map<String, Integer> inputs = new LinkedHashMap<>();
-        for (int i = 0; i < entries.length; i += 2) {
-            inputs.put((String) entries[i], (Integer) entries[i + 1]);
-        }
-        return inputs;
     }
 
     public static boolean isLoaded() {
@@ -67,8 +50,26 @@ public final class EnderIOCompat {
         return values;
     }
 
+    private static void pearlDust(Map<ResourceLocation, JsonElement> recipes) {
+        if (recipes.get(PEARL_MILLING) instanceof JsonObject milling && milling.get("outputs") instanceof JsonArray outputs) {
+            outputs.forEach(output -> {
+                if (output instanceof JsonObject object && object.get("item") instanceof JsonObject item) {
+                    item.addProperty("count", 1);
+                }
+            });
+        }
+        if (recipes.get(PEARL_SMELTING) instanceof JsonObject smelting && smelting.get("inputs") instanceof JsonArray inputs) {
+            inputs.forEach(input -> {
+                if (input instanceof JsonObject object) {
+                    object.addProperty("count", 1);
+                }
+            });
+        }
+    }
+
     public static void generateRecipes(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets,
                                        UnificationMap map) {
+        pearlDust(recipes);
         sagMilling(recipes, targets, map);
         alloySmelting(recipes, targets, map);
         int count = 0;
@@ -148,7 +149,7 @@ public final class EnderIOCompat {
             }
         });
         int count = 0;
-        for (Alloy alloy : ALLOYS) {
+        for (Alloys.Alloy alloy : Alloys.ALL) {
             Optional<Material> material = Material.get(UniMats.id(alloy.output()));
             Item ingot = material.map(found -> targets.getOrDefault(found, Map.of()).get(TagPrefix.INGOT)).orElse(null);
             if (ingot == null || RecipeJson.isForeign(ingot) || existing.contains(ingot)) {
@@ -193,11 +194,5 @@ public final class EnderIOCompat {
         }
         output.add("item", stack);
         return output;
-    }
-
-    private record Alloy(String output, int count, List<Map<String, Integer>> variants) {
-        private static Alloy of(String output, int count, Map<String, Integer> inputs) {
-            return new Alloy(output, count, List.of(inputs));
-        }
     }
 }

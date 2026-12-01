@@ -26,6 +26,12 @@ public final class EnviroTechRecipes {
     private static final String VOID_MINER_DROPS = "envirotech:void_miner_drops";
     private static final int FOCUS_MULTIPLIER = 8;
     private static final int WEIGHT_PER_BLOCK = 8;
+    private static final int BOTANIC_WEIGHT = 40;
+    private static final Map<String, String> BOTANIC_DROPS = Map.of(
+            "ltxi:spark_fruit", "crops",
+            "ltxi:vitriol_berries", "crops",
+            "ltxi:gloom_shroom", "mushrooms"
+    );
 
     private EnviroTechRecipes() {
     }
@@ -92,7 +98,48 @@ public final class EnviroTechRecipes {
             recipes.put(UniMats.id("envirotech/void_miner_drops/" + material.getName()), drops(material, ore));
             generated++;
         }
+        generated += botanicDrops(recipes);
         UniMats.LOGGER.debug("Environmental Tech: replaced {} void miner drops, generated {}", replaced, generated);
+    }
+
+    private static int botanicDrops(Map<ResourceLocation, JsonElement> recipes) {
+        Set<String> existing = new HashSet<>();
+        recipes.values().forEach(element -> {
+            if (element instanceof JsonObject recipe && recipe.get("type") instanceof JsonPrimitive type
+                    && type.getAsString().equals(VOID_MINER_DROPS) && recipe.get("item") instanceof JsonObject item
+                    && item.get("raw:item") instanceof JsonPrimitive id) {
+                existing.add(id.getAsString());
+            }
+        });
+        int count = 0;
+        for (Map.Entry<String, String> drop : BOTANIC_DROPS.entrySet()) {
+            ResourceLocation id = ResourceLocation.tryParse(drop.getKey());
+            if (id == null || !BuiltInRegistries.ITEM.containsKey(id) || existing.contains(drop.getKey())) {
+                continue;
+            }
+            JsonArray programs = new JsonArray();
+            programs.add(MOD_ID + ":botanic");
+            programs.add(MOD_ID + ":garden_botanic");
+            JsonObject item = new JsonObject();
+            item.addProperty("raw:item", drop.getKey());
+            item.addProperty("count", 1);
+            JsonObject base = new JsonObject();
+            base.addProperty("weight", BOTANIC_WEIGHT);
+            JsonObject focused = new JsonObject();
+            focused.addProperty("focus", MOD_ID + ":" + drop.getValue());
+            focused.addProperty("weight", BOTANIC_WEIGHT * FOCUS_MULTIPLIER);
+            JsonArray config = new JsonArray();
+            config.add(base);
+            config.add(focused);
+            JsonObject recipe = new JsonObject();
+            recipe.addProperty("type", VOID_MINER_DROPS);
+            recipe.add("programs", programs);
+            recipe.add("item", item);
+            recipe.add("config", config);
+            recipes.put(UniMats.id("envirotech/void_miner_drops/botanic/" + id.getNamespace() + "/" + id.getPath()), recipe);
+            count++;
+        }
+        return count;
     }
 
     private static JsonObject drops(Material material, Item ore) {

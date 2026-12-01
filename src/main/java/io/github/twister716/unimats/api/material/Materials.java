@@ -72,6 +72,30 @@ public final class Materials {
     public static final Material ECHO = gem("echo", 0x0A5060)
             .existingItem(TagPrefix.GEM, "minecraft:echo_shard")
             .build();
+    public static final Material ENDER_PEARL = gem("ender_pearl", 0x258474)
+            .existingItem(TagPrefix.GEM, "minecraft:ender_pearl")
+            .alias(TagPrefix.DUST, "enderio:powdered_ender_pearl")
+            .paletteTexture("minecraft:item/ender_pearl")
+            .infusion("diamond", 0x147A68)
+            .build();
+    public static final Material COAL = Material.builder("coal")
+            .color(0x2E2E2E)
+            .iconSet(IconSet.METALLIC)
+            .group(MaterialGroups.VANILLA)
+            .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST)
+            .existingItem(TagPrefix.GEM, "minecraft:coal")
+            .paletteTexture("minecraft:item/coal")
+            .flags(MaterialFlags.HAS_DESCRIPTION)
+            .build();
+    public static final Material CHARCOAL = Material.builder("charcoal")
+            .color(0x3A3226)
+            .iconSet(IconSet.METALLIC)
+            .group(MaterialGroups.VANILLA)
+            .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST)
+            .existingItem(TagPrefix.GEM, "minecraft:charcoal")
+            .paletteTexture("minecraft:item/charcoal")
+            .flags(MaterialFlags.HAS_DESCRIPTION)
+            .build();
     public static final Material NETHERITE = metal("netherite", 0x4A3F40)
             .group(MaterialGroups.VANILLA)
             .existingItem(TagPrefix.INGOT, "minecraft:netherite_ingot")
@@ -88,6 +112,7 @@ public final class Materials {
             .byproducts("iron", "zinc")
             .grindingBall(1.1F, 1.0F, 20000, 0.5F)
             .lensColor(DyeColor.CYAN)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:tin_ore_pebbles")
             .build();
     public static final Material NICKEL = metal("nickel", 0xC8C8A0)
             .ore("ore_1")
@@ -95,6 +120,8 @@ public final class Materials {
             .byproducts("iron", "platinum")
             .grindingBall(1.15F, 1.35F, 60000, 0.85F)
             .lensColor(DyeColor.LIME)
+            .infusion("gold", 0xC4D088)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:nickel_ore_pebbles")
             .build();
     public static final Material LEAD = metal("lead", 0x6E6E8C)
             .ore("ore_5")
@@ -103,6 +130,7 @@ public final class Materials {
             .byproducts("silver")
             .grindingBall(1.1F, 1.1F, 35000, 0.55F)
             .lensColor(DyeColor.PURPLE)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:lead_ore_pebbles")
             .build();
     public static final Material SILVER = metal("silver", 0xDCE6F0)
             .ore("ore_4")
@@ -112,6 +140,7 @@ public final class Materials {
             .byproducts("lead")
             .grindingBall(1.4F, 1.1F, 25000, 0.8F)
             .lensColor(DyeColor.LIGHT_GRAY)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:silver_ore_pebbles")
             .build();
     public static final Material ALUMINUM = metal("aluminum", 0xB4C8DC)
             .ore("ore_5")
@@ -129,6 +158,7 @@ public final class Materials {
             .byproducts("tin")
             .grindingBall(1.1F, 1.05F, 25000, 0.6F)
             .lensColor(DyeColor.YELLOW)
+            .infusion("tin", 0x9AA8B8)
             .build();
     public static final Material PLATINUM = metal("platinum", 0xE6F0FF)
             .ore("ore_6")
@@ -145,6 +175,8 @@ public final class Materials {
             .iconSet(IconSet.DULL)
             .byproducts("lead")
             .lensColor(DyeColor.GREEN)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:uranium_ore_pebbles")
+            .grindingBall(1.3F, 1.9F, 120000, 1.4F)
             .build();
     public static final Material OSMIUM = metal("osmium", 0x8CA0C8)
             .ore("ore_4")
@@ -153,6 +185,7 @@ public final class Materials {
             .byproducts("iron")
             .grindingBall(1.4F, 1.85F, 110000, 1.2F)
             .lensColor(DyeColor.BLUE)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:osmium_ore_pebbles")
             .build();
     public static final Material TUNGSTEN = metal("tungsten", 0x50505A)
             .ore("ore_6")
@@ -169,6 +202,17 @@ public final class Materials {
             .byproducts("iron", "aluminum")
             .grindingBall(1.45F, 1.8F, 130000, 1.25F)
             .lensColor(DyeColor.PINK)
+            .alias(TagPrefix.GEAR, "ltxi:titanium_gear")
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:titanium_ore_pebbles")
+            .build();
+    public static final Material NIOBIUM = metal("niobium", 0x8C86E0)
+            .ore("ore_4")
+            .oreGeneration(7, 3, -48, 32)
+            .rawColor(0x8A84C8)
+            .byproducts("titanium")
+            .grindingBall(1.35F, 1.55F, 95000, 1.05F)
+            .lensColor(DyeColor.PURPLE)
+            .existingItem(TagPrefix.ORE_PEBBLES, "ltxi:niobium_ore_pebbles")
             .build();
     public static final Material LITHIUM = metal("lithium", 0xE6E6D2)
             .ore("ore_1")
@@ -178,6 +222,7 @@ public final class Materials {
             .byproducts("aluminum")
             .alias(TagPrefix.INGOT, "industrial_core:lithium")
             .lensColor(DyeColor.MAGENTA)
+            .grindingBall(1.1F, 1.0F, 15000, 0.45F)
             .build();
     public static final Material IRIDIUM = metal("iridium", 0xFFFFFF)
             .ore("ore_5")
@@ -195,6 +240,7 @@ public final class Materials {
             .iconSet(IconSet.DULL)
             .byproducts("uranium")
             .lensColor(DyeColor.BLACK)
+            .grindingBall(1.25F, 1.85F, 115000, 1.3F)
             .build();
 
     public static final Material BRONZE = metal("bronze", 0xCD7F32).grindingBall(1.3F, 1.25F, 55000, 0.85F)
@@ -261,8 +307,11 @@ public final class Materials {
             .build();
     public static final Material CRYSTAL = voltex("crystal", 0x8D64A4)
             .existingItem(TagPrefix.PLATE, "industrial_core:crystal_plate")
+            .grindingBall(1.8F, 1.3F, 40000, 1.2F)
             .build();
-    public static final Material CARBON_COMPOSITE = voltex("carbon_composite", 0x31302E).build();
+    public static final Material CARBON_COMPOSITE = voltex("carbon_composite", 0x31302E)
+            .grindingBall(1.4F, 1.6F, 85000, 1.0F)
+            .build();
 
     public static final Material CONDUCTIVE_ALLOY = enderIO("conductive_alloy", 0xE8A993)
             .build();
@@ -301,6 +350,12 @@ public final class Materials {
             .paletteGlow()
             .build();
     public static final Material VIVID_ALLOY = enderIOEvolution("vivid_alloy", 0x75C4D4, "alloy_ball_vivid_alloy")
+            .build();
+
+    public static final Material SLATESTEEL = alloyFromMod("slatesteel", 0x4F4F4F, MaterialGroups.LTX_INDUSTRIES, "ltxi", "item/slatesteel_ingot")
+            .existingItem(TagPrefix.BLOCK, "ltxi:slatesteel_block")
+            .existingItem(TagPrefix.GEAR, "ltxi:slatesteel_gear")
+            .grindingBall(1.35F, 1.75F, 125000, 1.05F)
             .build();
 
     private Materials() {

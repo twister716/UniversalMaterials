@@ -60,6 +60,19 @@ public final class TagPrefix {
     public static final TagPrefix SHARD = mekanism("shard", "shards/%s", "%s_shard");
     public static final TagPrefix CRYSTAL = mekanism("crystal", "crystals/%s", "%s_crystal");
     public static final TagPrefix DIRTY_DUST = mekanism("dirty_dust", "dirty_dusts/%s", "dirty_%s_dust");
+    public static final TagPrefix ORE_PEBBLES = builder("ore_pebbles", "ore_pebbles/%s", "%s_ore_pebbles")
+            .oreRelated()
+            .requiresMod("ltxi")
+            .creativeGroup(UniMats.id("ltxi"))
+            .externalTexture(new ExternalTexture("ltxi", "item/ore_pebble/%s", "titanium", false))
+            .build();
+    public static final TagPrefix ENRICHED = builder("enriched", "enriched/%s", "enriched_%s")
+            .needs(DUST)
+            .requiresMod("mekanism")
+            .creativeGroup(UniMats.id("mekanism"))
+            .parentTag(UniMats.id("mekanism", "enriched"))
+            .externalTexture(new ExternalTexture("mekanism", "item/enriched_%s", "tin", false))
+            .build();
     public static final TagPrefix ORE = ore("ore", "%s_ore", "stone", "ores_in_ground/stone",
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));

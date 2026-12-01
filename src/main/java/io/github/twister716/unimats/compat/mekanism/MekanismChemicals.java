@@ -22,7 +22,12 @@ public final class MekanismChemicals {
                     new Slurry(ChemicalBuilder.cleanSlurry().tint(material.getColor()), material, "clean"));
             count += 2;
         }
-        UniMats.LOGGER.debug("Registered {} Mekanism slurries", count);
+        for (Material material : MekanismCompat.getInfusedMaterials()) {
+            material.getInfusion().ifPresent(infusion -> registry.accept(MekanismCompat.infuseType(material),
+                    new Chemical(ChemicalBuilder.infuseType().tint(infusion.color()))));
+            count++;
+        }
+        UniMats.LOGGER.debug("Registered {} Mekanism chemicals", count);
     }
 
     private static final class Slurry extends Chemical {
