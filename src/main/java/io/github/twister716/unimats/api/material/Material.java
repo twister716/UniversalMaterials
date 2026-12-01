@@ -34,6 +34,8 @@ public final class Material {
     @Nullable
     private final String oreStyle;
     @Nullable
+    private final OreOverlay oreOverlay;
+    @Nullable
     private final Integer rawColor;
     private final OreGeneration oreGeneration;
     private final HarvestLevel harvestLevel;
@@ -67,6 +69,7 @@ public final class Material {
         this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
+        this.oreOverlay = builder.oreOverlay;
         this.rawColor = builder.rawColor;
         this.oreGeneration = builder.oreGeneration;
         this.harvestLevel = builder.harvestLevel;
@@ -211,6 +214,10 @@ public final class Material {
         return Optional.ofNullable(oreStyle);
     }
 
+    public Optional<OreOverlay> getOreOverlay() {
+        return Optional.ofNullable(oreOverlay);
+    }
+
     public List<Material> getByproducts() {
         return byproducts.stream().map(Material::get).flatMap(Optional::stream).toList();
     }
@@ -238,6 +245,8 @@ public final class Material {
         private final List<ResourceLocation> byproducts = new ArrayList<>();
         @Nullable
         private String oreStyle;
+        @Nullable
+        private OreOverlay oreOverlay;
         @Nullable
         private Integer rawColor;
         private OreGeneration oreGeneration = OreGeneration.DEFAULT;
@@ -347,6 +356,17 @@ public final class Material {
          * Gives this material ores, raw materials and raw blocks, using the given ore overlay
          * from textures/base/ore/.
          */
+        /**
+         * Adds ores that reuse another mod's ore pattern on every ground.
+         *
+         * @param texture the other mod's ore block texture
+         * @param ground  the vanilla block the pattern was drawn on, e.g. "netherrack"
+         */
+        public Builder oreFrom(String texture, String ground) {
+            this.oreOverlay = new OreOverlay(UniMats.parse(texture), UniMats.id("minecraft", "textures/block/" + ground + ".png"));
+            return ore();
+        }
+
         public Builder ore(String style) {
             this.oreStyle = style;
             Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,

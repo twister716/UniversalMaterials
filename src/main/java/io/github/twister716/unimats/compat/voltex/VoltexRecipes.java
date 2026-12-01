@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public final class VoltexRecipes {
@@ -29,7 +30,9 @@ public final class VoltexRecipes {
     private static final String LATE_WASHING = "late_washing";
     private static final String HAMMER = MOD_ID + ":hammer";
     private static final String CUTTERS = MOD_ID + ":cutters";
-    private static final float BYPRODUCT_CHANCE = 0.3F;
+    private static final float RAW_BYPRODUCT_CHANCE = 0.2F;
+    private static final float ORE_BYPRODUCT_CHANCE = 0.3F;
+    private static final float LATE_BYPRODUCT_CHANCE = 0.5F;
 
     private final Map<ResourceLocation, JsonElement> recipes;
     private final Map<Material, Map<TagPrefix, Item>> targets;
@@ -76,22 +79,23 @@ public final class VoltexRecipes {
             tool(material, CUTTERS, TagPrefix.PLATE, wire);
         }
         if (material.hasOre() && dust != null) {
+            Item byproduct = material.getByproducts().stream()
+                    .map(other -> targets.getOrDefault(other, Map.of()).get(TagPrefix.DUST))
+                    .filter(Objects::nonNull)
+                    .findFirst().orElse(null);
             if (items.containsKey(TagPrefix.RAW)) {
                 machine(material, CRUSHING, TagPrefix.RAW, dust, 2, 140, 50);
-                washing(material, TagPrefix.RAW, dust, 2, null, false);
+                washing(material, TagPrefix.RAW, dust, 2, byproduct, RAW_BYPRODUCT_CHANCE, false);
             }
             machine(material, CRUSHING, TagPrefix.ORE, dust, 2, 140, 50);
-            washing(material, TagPrefix.ORE, dust, 3, null, false);
-            Item byproduct = material.getByproducts().stream().findFirst()
-                    .map(other -> targets.getOrDefault(other, Map.of()).get(TagPrefix.DUST)).orElse(null);
-            washing(material, TagPrefix.ORE, dust, 4, byproduct, true);
+            washing(material, TagPrefix.ORE, dust, 3, byproduct, ORE_BYPRODUCT_CHANCE, false);
+            washing(material, TagPrefix.ORE, dust, 4, byproduct, LATE_BYPRODUCT_CHANCE, true);
         }
     }
 
     private void machine(Material material, String machine, TagPrefix input, Item output, int amount, int time, int energy) {
         String tag = input.tagId(material).toString();
-        boolean solidToDust = machine.equals(CRUSHING) && (input == TagPrefix.INGOT || input == TagPrefix.GEM);
-        if ((RecipeJson.isForeign(output) && !solidToDust) || !existing.get(machine).add(tag)) {
+        if ((RecipeJson.isForeign(output) && !machine.equals(CRUSHING)) || !existing.get(machine).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();
@@ -105,9 +109,9 @@ public final class VoltexRecipes {
         put(machine.substring(machine.indexOf(':') + 1) + "/" + material.getName() + "_from_" + input.getId().getPath(), recipe);
     }
 
-    private void washing(Material material, TagPrefix input, Item output, int amount, @Nullable Item byproduct, boolean late) {
+    private void washing(Material material, TagPrefix input, Item output, int amount, @Nullable Item byproduct, float chance, boolean late) {
         String tag = input.tagId(material).toString();
-        if (RecipeJson.isForeign(output) || !existing.get(late ? LATE_WASHING : WASHING).add(tag)) {
+        if (!existing.get(late ? LATE_WASHING : WASHING).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();
@@ -118,7 +122,7 @@ public final class VoltexRecipes {
         recipe.add("result", RecipeJson.stack(output, amount));
         if (byproduct != null) {
             recipe.add("byproduct", RecipeJson.stack(byproduct, 1));
-            recipe.addProperty("byproductChance", BYPRODUCT_CHANCE);
+            recipe.addProperty("byproductChance", chance);
         }
         recipe.addProperty("processingTime", 200);
         recipe.addProperty("energyCostPerTick", late ? 400 : 40);

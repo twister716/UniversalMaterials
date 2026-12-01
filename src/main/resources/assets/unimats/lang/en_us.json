@@ -14,6 +14,7 @@
   "group.unimats.enderio.desc": "Ender IO alloys and grinding balls",
   "group.unimats.enderio_evolution.desc": "Ender IO Evolution alloys",
   "group.unimats.ltxi.desc": "LTX Industries alloys and ore pebbles",
+  "group.unimats.silentgear.desc": "Silent Gear metals and Bort",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -117,6 +118,13 @@
   "material.unimats.stellar_alloy": "Stellar Alloy",
   "material.unimats.vivid_alloy": "Vivid Alloy",
   "material.unimats.slatesteel": "Slatesteel",
+  "material.unimats.crimson_iron": "Crimson Iron",
+  "material.unimats.crimson_steel": "Crimson Steel",
+  "material.unimats.azure_silver": "Azure Silver",
+  "material.unimats.azure_electrum": "Azure Electrum",
+  "material.unimats.blaze_gold": "Blaze Gold",
+  "material.unimats.tyrian_steel": "Tyrian Steel",
+  "material.unimats.bort": "Bort",
 
   "material.unimats.iron.description": "A basic metal that exists in abundance.\nIt is used in a wide variety of items.",
   "material.unimats.gold.description": "A precious metal found across several dimensions.\nIt is stable and used in precise things and in bartering.",

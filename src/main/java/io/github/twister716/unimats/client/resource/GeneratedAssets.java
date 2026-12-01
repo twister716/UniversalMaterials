@@ -3,6 +3,7 @@ package io.github.twister716.unimats.client.resource;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Infusion;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.OreOverlay;
 import io.github.twister716.unimats.api.tag.ExternalTexture;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.client.texture.BaseTextures;
@@ -105,15 +106,23 @@ public final class GeneratedAssets {
 
     private static Optional<BufferedImage> oreTexture(Material material, ResourceLocation ground) {
         Optional<BufferedImage> background = BaseTextures.readVanilla(ground);
-        Optional<BufferedImage> overlay = material.getOreStyle().flatMap(BaseTextures::getOreOverlay);
+        Optional<BufferedImage> overlay = material.getOreOverlay().isPresent()
+                ? material.getOreOverlay().flatMap(GeneratedAssets::modOreOverlay)
+                : material.getOreStyle().flatMap(BaseTextures::getOreOverlay)
+                .map(image -> TextureColorizer.colorizeOre(image, material.getRawColor()));
         if (background.isEmpty() || overlay.isEmpty()) {
             return Optional.empty();
         }
         BufferedImage result = background.get();
         Graphics2D graphics = result.createGraphics();
-        graphics.drawImage(TextureColorizer.colorizeOre(overlay.get(), material.getRawColor()), 0, 0, result.getWidth(), result.getHeight(), null);
+        graphics.drawImage(overlay.get(), 0, 0, result.getWidth(), result.getHeight(), null);
         graphics.dispose();
         return Optional.of(result);
+    }
+
+    private static Optional<BufferedImage> modOreOverlay(OreOverlay source) {
+        return BaseTextures.readModTextureFrames(source.texture())
+                .flatMap(ore -> BaseTextures.readVanilla(source.ground()).map(ground -> TextureColorizer.subtract(ore, ground)));
     }
 
     private void png(String path, BufferedImage image) {

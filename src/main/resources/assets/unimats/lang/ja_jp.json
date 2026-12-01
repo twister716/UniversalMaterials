@@ -14,6 +14,7 @@
   "group.unimats.enderio.desc": "Ender IOの合金と粉砕用ボール",
   "group.unimats.enderio_evolution.desc": "Ender IO Evolutionの合金",
   "group.unimats.ltxi.desc": "LTX Industriesの合金と鉱石の小石",
+  "group.unimats.silentgear.desc": "Silent Gearの金属とボルト",
 
   "tagprefix.unimats.ingot": "%sインゴット",
   "tagprefix.unimats.gem": "%s",
@@ -120,6 +121,13 @@
   "material.unimats.stellar_alloy": "ステラ合金",
   "material.unimats.vivid_alloy": "ヴィヴィッド合金",
   "material.unimats.slatesteel": "スレートスチール",
+  "material.unimats.crimson_iron": "深紅鉄",
+  "material.unimats.crimson_steel": "深紅鋼",
+  "material.unimats.azure_silver": "アズールシルバー",
+  "material.unimats.azure_electrum": "アズールエレクトラム",
+  "material.unimats.blaze_gold": "ブレイズゴールド",
+  "material.unimats.tyrian_steel": "ティリアン鋼",
+  "material.unimats.bort": "ボルト",
 
   "material.unimats.iron.description": "豊富に存在する基本的な金属。\n様々なモノに使われる。",
   "material.unimats.copper.description": "豊富に存在する基本的な金属。\n電導性が高く機械的なものに使われる。",

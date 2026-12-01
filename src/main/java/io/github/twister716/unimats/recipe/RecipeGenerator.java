@@ -90,6 +90,7 @@ public final class RecipeGenerator {
                 MekanismRecipes.generateEnriching(recipes, targets, generator.map);
                 MekanismRecipes.generateInfusing(recipes, targets, generator.map);
             }
+            Grindings.generate(recipes);
         }
 
         int removed = 0;

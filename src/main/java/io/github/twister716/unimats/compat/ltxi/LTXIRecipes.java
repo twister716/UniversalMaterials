@@ -100,12 +100,12 @@ public final class LTXIRecipes {
             Item ingot = Material.get(UniMats.id(alloy.output()))
                     .map(material -> targets.getOrDefault(material, Map.of()).get(TagPrefix.INGOT))
                     .orElse(null);
-            if (ingot == null || RecipeJson.isForeign(ingot) || existing.contains(ingot)) {
+            if (ingot == null || existing.contains(ingot)) {
                 continue;
             }
             for (int variant = 0; variant < alloy.variants().size(); variant++) {
                 JsonArray ingredients = new JsonArray();
-                alloy.variants().get(variant).forEach((tag, amount) -> ingredients.add(RecipeJson.tag(tag, amount)));
+                alloy.variants().get(variant).forEach((key, amount) -> ingredients.add(Alloys.ingredient(key, amount)));
                 JsonObject recipe = new JsonObject();
                 recipe.addProperty("type", MATERIAL_FUSING);
                 recipe.add("ingredients", ingredients);

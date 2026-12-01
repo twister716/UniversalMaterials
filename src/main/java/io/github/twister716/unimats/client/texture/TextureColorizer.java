@@ -289,4 +289,19 @@ public final class TextureColorizer {
                 : channel + (light - channel) * ((t - 0.5F) * 2.0F);
         return Math.round(Math.max(0.0F, Math.min(255.0F, value)));
     }
+
+    public static BufferedImage subtract(BufferedImage image, BufferedImage base) {
+        int width = Math.min(image.getWidth(), base.getWidth());
+        int height = Math.min(image.getHeight(), base.getHeight());
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int pixel = image.getRGB(x, y);
+                if ((pixel & 0xFFFFFF) != (base.getRGB(x, y) & 0xFFFFFF)) {
+                    result.setRGB(x, y, pixel);
+                }
+            }
+        }
+        return result;
+    }
 }

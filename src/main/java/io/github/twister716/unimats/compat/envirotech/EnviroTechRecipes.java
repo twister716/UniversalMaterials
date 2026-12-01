@@ -14,9 +14,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -27,6 +29,8 @@ public final class EnviroTechRecipes {
     private static final int FOCUS_MULTIPLIER = 8;
     private static final int WEIGHT_PER_BLOCK = 8;
     private static final int BOTANIC_WEIGHT = 40;
+    private static final List<TagPrefix> ORE_PRIORITY = List.of(
+            TagPrefix.ORE, TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE);
     private static final Map<String, String> BOTANIC_DROPS = Map.of(
             "ltxi:spark_fruit", "crops",
             "ltxi:vitriol_berries", "crops",
@@ -44,7 +48,7 @@ public final class EnviroTechRecipes {
         Map<String, Material> oreTags = new HashMap<>();
         Map<Item, Material> materialsByItem = new HashMap<>();
         targets.forEach((material, items) -> {
-            Item ore = items.get(TagPrefix.ORE);
+            Item ore = voidMinerOre(material, items);
             if (ore != null) {
                 oreTags.put(TagPrefix.ORE.tagId(material).toString(), material);
             }
@@ -62,7 +66,7 @@ public final class EnviroTechRecipes {
             if (item.get("raw:item_tag") instanceof JsonPrimitive tag) {
                 Material material = oreTags.get(tag.getAsString());
                 if (material != null) {
-                    target = Optional.of(targets.get(material).get(TagPrefix.ORE));
+                    target = Optional.ofNullable(voidMinerOre(material, targets.get(material)));
                 }
             } else if (item.get("raw:item") instanceof JsonPrimitive id) {
                 ResourceLocation location = ResourceLocation.tryParse(id.getAsString());
@@ -91,7 +95,7 @@ public final class EnviroTechRecipes {
         int generated = 0;
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
             Material material = entry.getKey();
-            Item ore = entry.getValue().get(TagPrefix.ORE);
+            Item ore = voidMinerOre(material, entry.getValue());
             if (ore == null || covered.contains(material)) {
                 continue;
             }
@@ -100,6 +104,16 @@ public final class EnviroTechRecipes {
         }
         generated += botanicDrops(recipes);
         UniMats.LOGGER.debug("Environmental Tech: replaced {} void miner drops, generated {}", replaced, generated);
+    }
+
+    @Nullable
+    private static Item voidMinerOre(Material material, Map<TagPrefix, Item> items) {
+        for (TagPrefix prefix : ORE_PRIORITY) {
+            if (material.getExistingItem(prefix).isPresent() && items.containsKey(prefix)) {
+                return items.get(prefix);
+            }
+        }
+        return items.get(TagPrefix.ORE);
     }
 
     private static int botanicDrops(Map<ResourceLocation, JsonElement> recipes) {

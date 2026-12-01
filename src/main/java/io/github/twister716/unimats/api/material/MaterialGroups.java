@@ -31,6 +31,10 @@ public final class MaterialGroups {
             .withIcon("envirocore:xerothium_interconnect")
             .withTextColor(0x24802C, 0x0A2E10)
             .withGradient(0xFFFFFF, 0x5AD2F0);
+    public static final MaterialGroup SILENT_GEAR = MaterialGroup.ofMod("silentgear")
+            .withIcon("silentgear:pickaxe_blueprint")
+            .withTextColor(0x1E3CA0, 0x0A1440)
+            .withGradient(0xFFFFFF, 0x3C6CF0);
     public static final MaterialGroup LTX_INDUSTRIES = MaterialGroup.ofMod("ltxi")
             .withIcon("ltxi:grenade_launcher")
             .withTextColor(0x8CD63A, 0x2A4410)

@@ -117,7 +117,7 @@ public final class EnderIOCompat {
                 count++;
             }
             Item raw = items.get(TagPrefix.RAW);
-            if (!material.hasOre() || raw == null || RecipeJson.isForeign(raw) || RecipeJson.isForeign(dust)) {
+            if (!material.hasOre() || raw == null) {
                 continue;
             }
             if (existing.add(TagPrefix.ORE.tagId(material).toString())) {
@@ -152,12 +152,12 @@ public final class EnderIOCompat {
         for (Alloys.Alloy alloy : Alloys.ALL) {
             Optional<Material> material = Material.get(UniMats.id(alloy.output()));
             Item ingot = material.map(found -> targets.getOrDefault(found, Map.of()).get(TagPrefix.INGOT)).orElse(null);
-            if (ingot == null || RecipeJson.isForeign(ingot) || existing.contains(ingot)) {
+            if (ingot == null || existing.contains(ingot)) {
                 continue;
             }
             for (int variant = 0; variant < alloy.variants().size(); variant++) {
                 JsonArray inputs = new JsonArray();
-                alloy.variants().get(variant).forEach((tag, amount) -> inputs.add(RecipeJson.tag(tag, amount)));
+                alloy.variants().get(variant).forEach((key, amount) -> inputs.add(Alloys.ingredient(key, amount)));
                 JsonObject output = RecipeJson.stack(ingot, alloy.count());
                 JsonObject recipe = new JsonObject();
                 recipe.addProperty("type", ALLOY_SMELTING);

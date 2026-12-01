@@ -357,6 +357,49 @@ public final class Materials {
             .existingItem(TagPrefix.GEAR, "ltxi:slatesteel_gear")
             .grindingBall(1.35F, 1.75F, 125000, 1.05F)
             .build();
+    public static final Material CRIMSON_IRON = silentGear("crimson_iron", 0xF15081)
+            .oreFrom("silentgear:block/blackstone_crimson_iron_ore", "blackstone")
+            .rawColor(0xC83C5A)
+            .harvestLevel(HarvestLevel.IRON)
+            .byproducts("iron", "gold")
+            .existingItem(TagPrefix.RAW, "silentgear:raw_crimson_iron")
+            .existingItem(TagPrefix.RAW_BLOCK, "silentgear:raw_crimson_iron_block")
+            .existingItem(TagPrefix.NETHERRACK_ORE, "silentgear:crimson_iron_ore")
+            .grindingBall(1.35F, 1.5F, 70000, 1.0F)
+            .lensColor(DyeColor.RED)
+            .build();
+    public static final Material CRIMSON_STEEL = silentGear("crimson_steel", 0xDC143C)
+            .grindingBall(1.5F, 1.9F, 150000, 1.4F)
+            .build();
+    public static final Material AZURE_SILVER = silentGear("azure_silver", 0x8C5CE0)
+            .oreFrom("silentgear:block/azure_silver_ore", "end_stone")
+            .rawColor(0xB070D8)
+            .harvestLevel(HarvestLevel.IRON)
+            .byproducts("silver")
+            .existingItem(TagPrefix.RAW, "silentgear:raw_azure_silver")
+            .existingItem(TagPrefix.RAW_BLOCK, "silentgear:raw_azure_silver_block")
+            .existingItem(TagPrefix.END_STONE_ORE, "silentgear:azure_silver_ore")
+            .grindingBall(1.55F, 1.3F, 40000, 1.0F)
+            .lensColor(DyeColor.MAGENTA)
+            .build();
+    public static final Material AZURE_ELECTRUM = silentGear("azure_electrum", 0x4575E3)
+            .grindingBall(1.8F, 1.5F, 70000, 1.4F)
+            .build();
+    public static final Material BLAZE_GOLD = silentGear("blaze_gold", 0xE3A645)
+            .grindingBall(1.75F, 1.2F, 30000, 1.2F)
+            .build();
+    public static final Material TYRIAN_STEEL = silentGear("tyrian_steel", 0xB01080)
+            .grindingBall(1.9F, 2.2F, 200000, 1.9F)
+            .build();
+    public static final Material BORT = Material.builder("bort")
+            .color(0x5E788F)
+            .group(MaterialGroups.SILENT_GEAR)
+            .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                    TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .existingItem(TagPrefix.GEM, "silentgear:bort")
+            .existingItem(TagPrefix.BLOCK, "silentgear:bort_block")
+            .paletteTexture("silentgear:item/bort")
+            .build();
 
     private Materials() {
     }
@@ -396,6 +439,12 @@ public final class Materials {
         return alloyFromMod(name, color, MaterialGroups.ENDER_IO_EVOLUTION, "enderio_evolution", "item/ingot/" + name + "_ingot")
                 .existingItem(TagPrefix.BLOCK, "enderio_evolution:" + name + "_block")
                 .existingItem(TagPrefix.GRINDING_BALL, "enderio_evolution:" + grindingBall);
+    }
+
+    private static Material.Builder silentGear(String name, int color) {
+        return alloyFromMod(name, color, MaterialGroups.SILENT_GEAR, "silentgear", "item/" + name + "_ingot")
+                .existingItem(TagPrefix.DUST, "silentgear:" + name + "_dust")
+                .existingItem(TagPrefix.BLOCK, "silentgear:" + name + "_block");
     }
 
     private static Material.Builder alloyFromMod(String name, int color, MaterialGroup group, String modId, String ingotTexture) {
