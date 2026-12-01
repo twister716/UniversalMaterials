@@ -192,7 +192,12 @@ public final class UniMatsContent {
         if (prefix.getRequiredMod().filter(MekanismCompat.MOD_ID::equals).isPresent() && MekanismCompat.isNative(material)) {
             return false;
         }
-        return registerAll || prefix.isOreRelated() || prefix.getRequiredMod().isPresent()
+        Optional<TagPrefix> needs = prefix.getNeeds();
+        if (needs.isPresent() && material.getExistingItem(needs.get()).isEmpty() && !shouldRegister(material, needs.get())) {
+            return false;
+        }
+        boolean modForm = prefix.getRequiredMod().isPresent() && prefix.getAddedWith().isEmpty();
+        return registerAll || prefix.isOreRelated() || modForm
                 || isRequiredByProcessing(material, prefix) || MaterialDetector.isDetected(material, prefix);
     }
 

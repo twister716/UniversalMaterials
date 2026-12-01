@@ -2,9 +2,11 @@ package io.github.twister716.unimats.content;
 
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemStack;
 
 public interface MaterialHolder {
     Material getMaterial();
@@ -18,9 +20,11 @@ public interface MaterialHolder {
     default MutableComponent getMaterialName() {
         Component material = Component.translatable(getMaterial().getTranslationKey());
         String specific = getPrefix().getTranslationKey() + "." + getMaterial().getName();
-        if (Language.getInstance().has(specific)) {
-            return Component.translatable(specific, material);
-        }
-        return Component.translatable(getPrefix().getTranslationKey(), material);
+        MutableComponent name = Language.getInstance().has(specific)
+                ? Component.translatable(specific, material)
+                : Component.translatable(getPrefix().getTranslationKey(), material);
+        getMaterial().getNameStyleItem().flatMap(BuiltInRegistries.ITEM::getOptional)
+                .ifPresent(item -> name.withStyle(item.getName(new ItemStack(item)).getStyle()));
+        return name;
     }
 }

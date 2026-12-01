@@ -35,11 +35,13 @@ public final class TagPrefix {
     public static final TagPrefix WIRE = builder("wire", "wires/%s", "%s_wire").build();
     public static final TagPrefix BARE_WIRE = builder("bare_wire", "bare_wires/%s", "bare_%s_wire")
             .addedWith(PLATE)
+            .needs(PLATE)
             .requiresMod("industrial_core")
             .creativeGroup(UniMats.id("industrial_core"))
             .externalTexture(new ExternalTexture("industrial_core", "item/bare_%s_wire", "copper", false))
             .build();
     public static final TagPrefix GRINDING_BALL = builder("grinding_ball", "grinding_balls/%s", "%s_grinding_ball")
+            .needs(INGOT)
             .requiresMod("enderio")
             .creativeGroup(UniMats.id("enderio"))
             .parentTag(UniMats.id("enderio", "grinding_balls"))
@@ -91,6 +93,8 @@ public final class TagPrefix {
     private final List<ResourceLocation> parentTags;
     @Nullable
     private final TagPrefix addedWith;
+    @Nullable
+    private final TagPrefix needs;
 
     private TagPrefix(Builder builder) {
         this.id = builder.id;
@@ -106,6 +110,7 @@ public final class TagPrefix {
         this.creativeGroup = builder.creativeGroup;
         this.parentTags = List.copyOf(builder.parentTags);
         this.addedWith = builder.addedWith;
+        this.needs = builder.needs;
     }
 
     /**
@@ -221,6 +226,10 @@ public final class TagPrefix {
         return Optional.ofNullable(addedWith);
     }
 
+    public Optional<TagPrefix> getNeeds() {
+        return Optional.ofNullable(needs);
+    }
+
     public ResourceLocation tagId(Material material) {
         return tagId(material.getName());
     }
@@ -259,6 +268,8 @@ public final class TagPrefix {
         private final List<ResourceLocation> parentTags = new ArrayList<>();
         @Nullable
         private TagPrefix addedWith;
+        @Nullable
+        private TagPrefix needs;
 
         private Builder(ResourceLocation id, String tagPattern, String idPattern) {
             this.id = id;
@@ -336,6 +347,14 @@ public final class TagPrefix {
          */
         public Builder addedWith(TagPrefix prefix) {
             this.addedWith = prefix;
+            return this;
+        }
+
+        /**
+         * Only creates this prefix for a material whose given prefix exists, either as its own item or another mod's.
+         */
+        public Builder needs(TagPrefix prefix) {
+            this.needs = prefix;
             return this;
         }
 

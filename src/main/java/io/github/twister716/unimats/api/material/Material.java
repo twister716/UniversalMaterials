@@ -44,6 +44,8 @@ public final class Material {
     @Nullable
     private final DyeColor lensColor;
     @Nullable
+    private final ResourceLocation nameStyleItem;
+    @Nullable
     private final GrindingBall grindingBall;
 
     private Material(Builder builder) {
@@ -70,6 +72,7 @@ public final class Material {
         this.paletteTexture = builder.paletteTexture;
         this.paletteGlow = builder.paletteGlow;
         this.lensColor = builder.lensColor;
+        this.nameStyleItem = builder.nameStyleItem;
         this.grindingBall = builder.grindingBall;
     }
 
@@ -177,6 +180,10 @@ public final class Material {
         return paletteGlow;
     }
 
+    public Optional<ResourceLocation> getNameStyleItem() {
+        return Optional.ofNullable(nameStyleItem);
+    }
+
     public Optional<DyeColor> getLensColor() {
         return Optional.ofNullable(lensColor);
     }
@@ -234,6 +241,8 @@ public final class Material {
         private boolean paletteGlow;
         @Nullable
         private DyeColor lensColor;
+        @Nullable
+        private ResourceLocation nameStyleItem;
         @Nullable
         private GrindingBall grindingBall;
 
@@ -367,6 +376,14 @@ public final class Material {
          */
         public Builder paletteGlow() {
             this.paletteGlow = true;
+            return this;
+        }
+
+        /**
+         * Gives generated items the same name color and style as another mod's item, e.g. a tiered crystal.
+         */
+        public Builder nameStyleFrom(String item) {
+            this.nameStyleItem = UniMats.parse(item);
             return this;
         }
 

@@ -327,7 +327,8 @@ public final class Materials {
                 .existingItem(TagPrefix.GEM, "envirocore:" + name + "_crystal")
                 .existingItem(TagPrefix.DUST, "envirocore:" + name + "_powder")
                 .existingItem(TagPrefix.BLOCK, "envirocore:" + name)
-                .paletteTexture("envirocore:item/powder/" + name);
+                .paletteTexture("envirocore:item/powder/" + name)
+                .nameStyleFrom("envirocore:" + name + "_crystal");
     }
 
     private static Material.Builder enderIO(String name, int color) {
