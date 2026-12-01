@@ -52,13 +52,11 @@ public final class RecipeUnifier {
             RecipeGenerator.generate(recipes, map, settings.isGenerateRecipes(), removeDuplicates);
         }
 
-        if (map.size() == 0 || !(config.recipeOutputs() || config.recipeInputs())) {
-            return;
+        if (map.size() > 0 && (config.recipeOutputs() || config.recipeInputs())) {
+            RecipeUnifier unifier = new RecipeUnifier(map, config);
+            recipes.values().forEach(unifier::unifyRecipe);
+            UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
         }
-
-        RecipeUnifier unifier = new RecipeUnifier(map, config);
-        recipes.values().forEach(unifier::unifyRecipe);
-        UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
         CoalDusts.apply(recipes, map);
     }
 

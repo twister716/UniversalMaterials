@@ -8,7 +8,6 @@ import io.github.twister716.unimats.platform.ModSource;
 import io.github.twister716.unimats.platform.Platform;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
