@@ -9,8 +9,13 @@ mod.homepage = "https://www.curseforge.com/minecraft/mc-mods/universal-materials
 mod.sources = "https://github.com/twister716/UniversalMaterials"
 mod.issues = "https://github.com/twister716/UniversalMaterials/issues"
 
+publish.type = "beta"
+publish.curseforge = "1840792"
+publish.github = "twister716/UniversalMaterials"
+
 ["1.21.1"]
 mod.mc_releases = ["1.21", "1.21.1"]
+publish.mc_versions = "1.21, 1.21.1"
 
 [neoforge."1.21.1"]
 mod.mc_compat = "[1.21, 1.21.1]"

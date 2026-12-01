@@ -2,6 +2,7 @@ import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
 
 plugins {
     id("net.neoforged.moddev") version "2.0.148"
+    id("me.modmuss50.mod-publish-plugin") version "1.1.0"
 }
 
 val modId = sc.properties["mod.id"]
@@ -123,5 +124,42 @@ tasks {
         inputs.property("version", sc.properties["mod.version"])
         from(jar.flatMap { it.archiveFile }, named<Jar>("sourcesJar").flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
+}
+
+publishMods {
+    val modVersion = sc.properties["mod.version"]
+    val curseforgeToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("curseforge.token"))
+    val githubToken = providers.environmentVariable("GITHUB_TOKEN")
+
+    file = tasks.jar.flatMap { it.archiveFile }
+    additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
+    displayName = "${sc.properties["mod.name"]} $modVersion (${sc.current.version})"
+    version = project.version.toString()
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("changelogs/$modVersion.md")).asText.orElse("")
+    type = when (sc.properties["publish.type"]) {
+        "release" -> STABLE
+        "alpha" -> ALPHA
+        else -> BETA
+    }
+    modLoaders.add(sc.current.project.substringAfter('-'))
+    dryRun = providers.environmentVariable("CI").orElse(providers.gradleProperty("publish.live")).map { false }.orElse(true)
+
+    curseforge {
+        projectId = sc.properties["publish.curseforge"]
+        accessToken = curseforgeToken
+        minecraftVersions.addAll(sc.properties["publish.mc_versions"].split(',').map { it.trim() })
+        javaVersions.add(requiredJava)
+        clientRequired = true
+        serverRequired = true
+    }
+
+    if (githubToken.isPresent) {
+        github {
+            repository = sc.properties["publish.github"]
+            accessToken = githubToken
+            commitish = providers.environmentVariable("GITHUB_SHA").orElse("master")
+            tagName = "v$modVersion"
+        }
     }
 }
