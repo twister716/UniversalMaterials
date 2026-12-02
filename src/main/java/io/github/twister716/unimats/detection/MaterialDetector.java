@@ -74,7 +74,8 @@ public final class MaterialDetector {
         DETECTED.forEach((material, prefixes) -> prefixes.forEach((prefix, sources) ->
                 UniMats.LOGGER.debug("Detected {} {} from {}", material.getName(), prefix.getId().getPath(),
                         sources.stream().map(ModSource::modId).collect(Collectors.joining(", ")))));
-        UniMats.LOGGER.info("Universal Materials {}: detected {} of {} materials ({})", UniMats.VERSION, DETECTED.size(), Material.all().size(),
+        UniMats.LOGGER.info("Universal Materials {}: detected {} of {} materials ({})",
+                Platform.INSTANCE.getModVersion(UniMats.MOD_ID).orElse("unknown"), DETECTED.size(), Material.all().size(),
                 DETECTED.keySet().stream().map(Material::getName).collect(Collectors.joining(", ")));
     }
 }

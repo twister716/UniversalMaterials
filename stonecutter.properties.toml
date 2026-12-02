@@ -1,7 +1,7 @@
 mod.id = "unimats"
 mod.name = "Universal Materials"
 mod.group = "io.github.twister716.unimats"
-mod.version = "0.3.0"
+mod.version = "0.3.1"
 mod.authors = "Twister716"
 mod.description = "Unify, generate and integrate materials."
 mod.license = "LGPL-3.0-only"

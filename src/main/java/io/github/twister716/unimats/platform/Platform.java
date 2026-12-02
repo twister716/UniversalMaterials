@@ -20,5 +20,7 @@ public interface Platform {
 
     Optional<String> getModDisplayName(String modId);
 
+    Optional<String> getModVersion(String modId);
+
     CreativeModeTab.Builder creativeTabBuilder();
 }

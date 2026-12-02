@@ -74,7 +74,7 @@ public final class GeneratedData {
 
             ResourceLocation block = UniMatsContent.id(material, prefix);
             if (prefix.getOreGround().isPresent() && material.hasPrefix(TagPrefix.RAW)) {
-                oreLootTable(block, UniMatsContent.id(material, TagPrefix.RAW));
+                oreLootTable(block, material.getExistingItem(TagPrefix.RAW).orElseGet(() -> UniMatsContent.id(material, TagPrefix.RAW)));
             } else {
                 lootTable(block);
             }

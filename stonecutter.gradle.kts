@@ -11,8 +11,6 @@ stonecutter parameters {
         match(loader, "fabric", "neoforge", "forge")
     }
 
-    swaps["mod_version"] = "\"${properties["mod.version"]}\";"
-
     replacements {
         string(current.parsed >= "1.21.11") {
             replace("ResourceLocation", "Identifier")

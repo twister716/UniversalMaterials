@@ -30,6 +30,13 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public Optional<String> getModVersion(String modId) {
+        return Optional.ofNullable(FMLLoader.getLoadingModList().getModFileById(modId))
+                .flatMap(file -> file.getMods().stream().filter(mod -> mod.getModId().equals(modId)).findFirst())
+                .map(mod -> mod.getVersion().toString());
+    }
+
+    @Override
     public List<ModSource> getModSources() {
         List<ModSource> sources = new ArrayList<>();
         for (IModInfo mod : ModList.get().getMods()) {

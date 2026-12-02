@@ -32,7 +32,7 @@ import java.util.Set;
 
 public final class AvaritiaSingularities {
     public static final String MOD_ID = "avaritia";
-    private static final String MEKANISM_INTEGRATION = "avaritia_integration_mekanism";
+    private static final ResourceLocation MEKANISM_COMPRESSOR = UniMats.id("avaritia_integration", "compressor");
     private static final int TIME_COST = 240;
     private static final int TABLE_SLOTS = 81;
     private static final ResourceLocation ETERNAL_SINGULARITY = UniMats.id(MOD_ID, "eternal_singularity");
@@ -179,11 +179,11 @@ public final class AvaritiaSingularities {
                 ingredient.addProperty("tag", source.tagId(material).toString());
             }
             recipes.put(UniMats.id("avaritia/singularity/" + material.getName()), compressor(ingredient, singularity, material.getSingularityCost()));
-            if (Platform.INSTANCE.isModLoaded(MEKANISM_INTEGRATION)) {
+            if (BuiltInRegistries.RECIPE_SERIALIZER.containsKey(MEKANISM_COMPRESSOR)) {
                 JsonObject input = ingredient.deepCopy();
                 input.addProperty("count", material.getSingularityCost());
                 JsonObject mekanism = new JsonObject();
-                mekanism.addProperty("type", "avaritia_integration:compressor");
+                mekanism.addProperty("type", MEKANISM_COMPRESSOR.toString());
                 mekanism.add("input", input);
                 mekanism.add("output", stack(singularity));
                 recipes.put(UniMats.id("avaritia/singularity_compressor/" + material.getName()), mekanism);

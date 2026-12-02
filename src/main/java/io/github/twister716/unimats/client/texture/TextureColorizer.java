@@ -335,9 +335,8 @@ public final class TextureColorizer {
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
                 int argb = image.getRGB(x, y);
-                if ((argb >>> 24) != 0 && luminance(argb) < threshold) {
-                    result.setRGB(x, y, 0xFFFFFFFF);
-                }
+                boolean cosmic = (argb >>> 24) != 0 && luminance(argb) < threshold;
+                result.setRGB(x, y, cosmic ? 0xFFFFFFFF : 0xFF000000);
             }
         }
         return result;

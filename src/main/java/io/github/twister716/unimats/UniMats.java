@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 
 public final class UniMats {
     public static final String MOD_ID = "unimats";
-    public static final String VERSION = /*$ mod_version*/ "0.1.0";
     public static final Logger LOGGER = LoggerFactory.getLogger("Universal Materials");
 
     private UniMats() {
