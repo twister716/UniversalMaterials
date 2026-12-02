@@ -14,7 +14,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class AvaritiaTextures {
     private static final ResourceLocation CRYSTAL_MATRIX = UniMats.id("avaritia", "item/resource/crystal/crystal_matrix_ingot");
@@ -29,6 +31,7 @@ public final class AvaritiaTextures {
     private static final int[][] BIG_STAR = star(4, 3);
     private static final int[][] SMALL_STAR = {{0, 0}, {0, -1}, {0, 1}, {0, 2}, {-1, 0}, {-2, 0}, {1, 0}, {2, 0}};
     private static final int[][] FOUR = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    private static final Map<ResourceLocation, Optional<BufferedImage>> SOURCES = new ConcurrentHashMap<>();
 
     public record Result(BufferedImage image, ResourceLocation metaSource, @Nullable String haloTexture, @Nullable String halo) {
     }
@@ -69,7 +72,7 @@ public final class AvaritiaTextures {
     }
 
     private static Optional<BufferedImage> read(ResourceLocation texture) {
-        return BaseTextures.readModTextureFrames(texture);
+        return SOURCES.computeIfAbsent(texture, BaseTextures::readModTextureFrames);
     }
 
     private static BufferedImage crystal(BufferedImage base, BufferedImage ingot) {

@@ -74,6 +74,7 @@ public final class EnderIOCompat {
         sagMilling(recipes, targets, map);
         alloySmelting(recipes, targets, map);
         int count = 0;
+        Set<String> crafted = craftingResults(recipes);
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
             Material material = entry.getKey();
             Item ball = entry.getValue().get(TagPrefix.GRINDING_BALL);
@@ -81,10 +82,8 @@ public final class EnderIOCompat {
                     || !BuiltInRegistries.ITEM.getKey(ball).getNamespace().equals(UniMats.MOD_ID)) {
                 continue;
             }
-            Set<String> outputs = new HashSet<>();
-            outputs.add(BuiltInRegistries.ITEM.getKey(ball).toString());
-            material.getAliases(TagPrefix.GRINDING_BALL).forEach(alias -> outputs.add(alias.toString()));
-            if (hasCraftingResult(recipes, outputs)) {
+            if (crafted.contains(BuiltInRegistries.ITEM.getKey(ball).toString())
+                    || material.getAliases(TagPrefix.GRINDING_BALL).stream().anyMatch(alias -> crafted.contains(alias.toString()))) {
                 continue;
             }
             JsonObject key = new JsonObject();
@@ -106,16 +105,16 @@ public final class EnderIOCompat {
         UniMats.LOGGER.debug("Generated {} Ender IO grinding ball recipes", count);
     }
 
-    private static boolean hasCraftingResult(Map<ResourceLocation, JsonElement> recipes, Set<String> items) {
+    private static Set<String> craftingResults(Map<ResourceLocation, JsonElement> recipes) {
+        Set<String> results = new HashSet<>();
         for (JsonElement element : recipes.values()) {
             if (element instanceof JsonObject recipe && recipe.get("type") instanceof JsonPrimitive type
                     && type.getAsString().startsWith("minecraft:crafting")
-                    && recipe.get("result") instanceof JsonObject result && result.get("id") instanceof JsonPrimitive id
-                    && items.contains(id.getAsString())) {
-                return true;
+                    && recipe.get("result") instanceof JsonObject result && result.get("id") instanceof JsonPrimitive id) {
+                results.add(id.getAsString());
             }
         }
-        return false;
+        return results;
     }
 
     private static void sagMilling(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
