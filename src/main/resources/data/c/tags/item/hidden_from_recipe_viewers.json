@@ -1,6 +1,10 @@
 {
   "values": [
     "unimats:tab_icon",
-    "unimats:section_marker"
+    "unimats:section_marker",
+    {
+      "id": "unimats:avaritia_icon",
+      "required": false
+    }
   ]
 }

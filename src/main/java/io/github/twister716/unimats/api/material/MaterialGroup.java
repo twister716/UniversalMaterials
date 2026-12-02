@@ -29,6 +29,8 @@ public final class MaterialGroup {
     private int textColor = DEFAULT_TEXT_COLOR;
     @Nullable
     private Integer textShadowColor;
+    private boolean cosmic;
+    private boolean rainbowText;
 
     private MaterialGroup(ResourceLocation id, @Nullable String modId) {
         this.id = id;
@@ -118,8 +120,36 @@ public final class MaterialGroup {
         return this;
     }
 
+    /**
+     * Fades the header from the gradient start color into the animated background color of Avaritia's cosmic items.
+     */
+    public MaterialGroup withCosmicBanner() {
+        this.cosmic = true;
+        return this;
+    }
+
+    /**
+     * Draws the header text in animated rainbow colors.
+     */
+    public MaterialGroup withRainbowText() {
+        this.rainbowText = true;
+        return this;
+    }
+
+    public boolean hasCosmicBanner() {
+        return cosmic;
+    }
+
+    public boolean hasRainbowText() {
+        return rainbowText;
+    }
+
     public boolean isModGroup() {
         return modId != null;
+    }
+
+    public Optional<String> getModId() {
+        return Optional.ofNullable(modId);
     }
 
     public Optional<ResourceLocation> getIcon() {

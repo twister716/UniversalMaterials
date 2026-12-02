@@ -85,6 +85,9 @@ public final class TagPrefix {
     public static final TagPrefix END_STONE_ORE = ore("end_stone_ore", "end_%s_ore", "end_stone", null,
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(3.0F, 9.0F)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final TagPrefix SINGULARITY = builder("singularity", "singularities/%s", "%s_singularity")
+            .requiresMod("avaritia")
+            .build();
 
     private final ResourceLocation id;
     private final String tagPattern;

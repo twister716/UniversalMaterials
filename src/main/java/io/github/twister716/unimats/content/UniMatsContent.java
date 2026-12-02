@@ -5,6 +5,7 @@ import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
@@ -15,11 +16,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -32,8 +35,10 @@ import java.util.function.BiConsumer;
 public final class UniMatsContent {
     private static final Map<Material, Map<TagPrefix, MaterialBlock>> BLOCKS = new LinkedHashMap<>();
     private static final Map<Material, Map<TagPrefix, Item>> ITEMS = new LinkedHashMap<>();
+    private static final Map<MaterialGroup, Item> GROUP_SINGULARITIES = new LinkedHashMap<>();
     private static final int ROW_SIZE = 9;
     private static Item tabIcon;
+    public static final ResourceLocation AVARITIA_ICON = UniMats.id("avaritia_icon");
 
     private UniMatsContent() {
     }
@@ -60,6 +65,9 @@ public final class UniMatsContent {
         tabIcon = new Item(new Item.Properties());
         registrar.accept(UniMats.id("tab_icon"), tabIcon);
         registrar.accept(UniMats.id("section_marker"), SectionMarkers.createItem());
+        if (AvaritiaSingularities.isLoaded()) {
+            registrar.accept(AVARITIA_ICON, new Item(new Item.Properties()));
+        }
 
         forEachEntry((material, prefix) -> {
             Item item = prefix.isBlock()
@@ -67,6 +75,14 @@ public final class UniMatsContent {
                     : new MaterialItem(material, prefix, new Item.Properties());
             registrar.accept(id(material, prefix), item);
             ITEMS.computeIfAbsent(material, key -> new LinkedHashMap<>()).put(prefix, item);
+        });
+
+        Material.all().forEach(material -> {
+            if (AvaritiaSingularities.isMember(material) && !GROUP_SINGULARITIES.containsKey(material.getGroup())) {
+                Item item = new GroupSingularityItem(material.getGroup(), new Item.Properties().rarity(Rarity.EPIC));
+                registrar.accept(AvaritiaSingularities.groupSingularityId(material.getGroup()), item);
+                GROUP_SINGULARITIES.put(material.getGroup(), item);
+            }
         });
 
         int count = ITEMS.values().stream().mapToInt(Map::size).sum();
@@ -129,7 +145,7 @@ public final class UniMatsContent {
         for (Material material : Material.all()) {
             Map<TagPrefix, Item> items = ITEMS.getOrDefault(material, Map.of());
             for (TagPrefix prefix : TagPrefix.all()) {
-                if (getCreativeGroup(material, prefix) != group) {
+                if (prefix == TagPrefix.SINGULARITY || getCreativeGroup(material, prefix) != group) {
                     continue;
                 }
                 Optional<Item> existing = material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional);
@@ -143,6 +159,31 @@ public final class UniMatsContent {
             }
         }
         return result;
+    }
+
+    /**
+     * Every singularity in tab order: each group's material singularities followed by its group singularity.
+     */
+    public static List<Item> getSingularityItems() {
+        List<Item> result = new ArrayList<>();
+        for (MaterialGroup group : getSortedGroups()) {
+            for (Material material : Material.all()) {
+                Item item = ITEMS.getOrDefault(material, Map.of()).get(TagPrefix.SINGULARITY);
+                if (item != null && material.getGroup() == group) {
+                    result.add(item);
+                }
+            }
+            getGroupSingularity(group).ifPresent(result::add);
+        }
+        return result;
+    }
+
+    public static Optional<Item> getGroupSingularity(MaterialGroup group) {
+        return Optional.ofNullable(GROUP_SINGULARITIES.get(group));
+    }
+
+    public static Map<MaterialGroup, Item> getGroupSingularities() {
+        return Collections.unmodifiableMap(GROUP_SINGULARITIES);
     }
 
     public static Optional<Item> getItem(Material material, TagPrefix prefix) {
@@ -180,10 +221,24 @@ public final class UniMatsContent {
         }
     }
 
+    /**
+     * A material of a mod group, or one that lists required mods, only exists while those mods are loaded.
+     */
+    public static boolean isAvailable(Material material) {
+        return material.getGroup().getModId().map(Platform.INSTANCE::isModLoaded).orElse(true)
+                && material.getMods().stream().allMatch(Platform.INSTANCE::isModLoaded);
+    }
+
     public static boolean shouldRegister(Material material, TagPrefix prefix) {
+        if (prefix == TagPrefix.SINGULARITY) {
+            return isAvailable(material) && AvaritiaSingularities.hasSingularity(material);
+        }
         boolean debugAll = UniMatsConfig.get().isDebugRegisterAll();
         boolean registerAll = debugAll || UniMatsConfig.get().getPrefixRegistration() == UniMatsConfig.PrefixRegistrationMode.ALL;
         if (!debugAll && !MaterialDetector.isDetected(material)) {
+            return false;
+        }
+        if (!debugAll && !isAvailable(material)) {
             return false;
         }
         if (material.getExistingItem(prefix).isPresent()) {

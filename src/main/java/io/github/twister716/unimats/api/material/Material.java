@@ -49,6 +49,8 @@ public final class Material {
     private final ResourceLocation nameStyleItem;
     @Nullable
     private final GrindingBall grindingBall;
+    private final int singularityCost;
+    private final boolean singularity;
     @Nullable
     private final Infusion infusion;
 
@@ -62,6 +64,7 @@ public final class Material {
         for (TagPrefix prefix : TagPrefix.all()) {
             prefix.getAddedWith().filter(prefixes::contains).ifPresent(base -> prefixes.add(prefix));
         }
+        prefixes.add(TagPrefix.SINGULARITY);
         this.prefixes = Collections.unmodifiableSet(prefixes);
         this.flags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.flags));
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
@@ -79,6 +82,8 @@ public final class Material {
         this.lensColor = builder.lensColor;
         this.nameStyleItem = builder.nameStyleItem;
         this.grindingBall = builder.grindingBall;
+        this.singularityCost = builder.singularityCost;
+        this.singularity = builder.singularity;
         this.infusion = builder.infusion;
     }
 
@@ -194,6 +199,20 @@ public final class Material {
         return Optional.ofNullable(lensColor);
     }
 
+    /**
+     * How many items the Neutron Compressor needs for this material's singularity.
+     */
+    public int getSingularityCost() {
+        return singularityCost;
+    }
+
+    /**
+     * Whether this material can have an Avaritia singularity at all; the config can still turn it off.
+     */
+    public boolean canHaveSingularity() {
+        return singularity;
+    }
+
     public Optional<GrindingBall> getGrindingBall() {
         return Optional.ofNullable(grindingBall);
     }
@@ -261,6 +280,8 @@ public final class Material {
         private ResourceLocation nameStyleItem;
         @Nullable
         private GrindingBall grindingBall;
+        private int singularityCost = 1000;
+        private boolean singularity = true;
         @Nullable
         private Infusion infusion;
 
@@ -410,6 +431,7 @@ public final class Material {
 
         /**
          * Gives generated items the same name color and style as another mod's item, e.g. a tiered crystal.
+         * When that item's name has no color of its own, the color of its rarity is used.
          */
         public Builder nameStyleFrom(String item) {
             this.nameStyleItem = UniMats.parse(item);
@@ -427,6 +449,16 @@ public final class Material {
         /**
          * Adds an Ender IO grinding ball with the given values.
          */
+        public Builder singularityCost(int cost) {
+            this.singularityCost = cost;
+            return this;
+        }
+
+        public Builder noSingularity() {
+            this.singularity = false;
+            return this;
+        }
+
         public Builder grindingBall(float outputMultiplier, float bonusMultiplier, int durability, float powerUse) {
             this.prefixes.add(TagPrefix.GRINDING_BALL);
             this.grindingBall = new GrindingBall(outputMultiplier, bonusMultiplier, durability, powerUse);

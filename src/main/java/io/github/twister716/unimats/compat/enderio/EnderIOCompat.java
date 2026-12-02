@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.GrindingBall;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.MaterialGroups;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
 import io.github.twister716.unimats.recipe.Alloys;
@@ -80,13 +81,19 @@ public final class EnderIOCompat {
                     || !BuiltInRegistries.ITEM.getKey(ball).getNamespace().equals(UniMats.MOD_ID)) {
                 continue;
             }
+            Set<String> outputs = new HashSet<>();
+            outputs.add(BuiltInRegistries.ITEM.getKey(ball).toString());
+            material.getAliases(TagPrefix.GRINDING_BALL).forEach(alias -> outputs.add(alias.toString()));
+            if (hasCraftingResult(recipes, outputs)) {
+                continue;
+            }
             JsonObject key = new JsonObject();
             key.add("I", RecipeJson.tag(TagPrefix.INGOT.tagId(material).toString()));
             JsonArray pattern = new JsonArray();
             pattern.add(" I ");
             pattern.add("III");
             pattern.add(" I ");
-            JsonObject result = RecipeJson.stack(ball, BALLS_PER_CRAFT);
+            JsonObject result = RecipeJson.stack(ball, material.getGroup() == MaterialGroups.AVARITIA ? 1 : BALLS_PER_CRAFT);
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "minecraft:crafting_shaped");
             recipe.addProperty("category", "misc");
@@ -97,6 +104,18 @@ public final class EnderIOCompat {
             count++;
         }
         UniMats.LOGGER.debug("Generated {} Ender IO grinding ball recipes", count);
+    }
+
+    private static boolean hasCraftingResult(Map<ResourceLocation, JsonElement> recipes, Set<String> items) {
+        for (JsonElement element : recipes.values()) {
+            if (element instanceof JsonObject recipe && recipe.get("type") instanceof JsonPrimitive type
+                    && type.getAsString().startsWith("minecraft:crafting")
+                    && recipe.get("result") instanceof JsonObject result && result.get("id") instanceof JsonPrimitive id
+                    && items.contains(id.getAsString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void sagMilling(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {

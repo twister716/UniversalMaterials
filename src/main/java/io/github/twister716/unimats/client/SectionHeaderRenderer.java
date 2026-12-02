@@ -3,6 +3,7 @@ package io.github.twister716.unimats.client;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.content.SectionMarkers;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,8 @@ public final class SectionHeaderRenderer {
     private static final int WIDTH = 162;
     private static final int HEIGHT = 18;
     private static final float SHADOW_SCALE = 0.77F;
+    private static final float RAINBOW_PERIOD = 40.0F;
+    private static final float RAINBOW_STEP = 0.07F;
 
     private SectionHeaderRenderer() {
     }
@@ -75,9 +79,26 @@ public final class SectionHeaderRenderer {
         return (red << 16) | (green << 8) | blue;
     }
 
+    private static void renderRainbow(GuiGraphics graphics, Font font, String text, int x, int y) {
+        float time = Util.getMillis() / 50.0F / RAINBOW_PERIOD;
+        int index = 0;
+        for (int offset = 0; offset < text.length(); ) {
+            int codePoint = text.codePointAt(offset);
+            String character = new String(Character.toChars(codePoint));
+            float hue = time + index * RAINBOW_STEP;
+            graphics.drawString(font, character, x + 1, y + 1, Mth.hsvToRgb(hue - Mth.floor(hue), 0.9F, 0.35F) | 0xFF000000, false);
+            graphics.drawString(font, character, x, y, Mth.hsvToRgb(hue - Mth.floor(hue), 0.75F, 1.0F) | 0xFF000000, false);
+            x += font.width(character);
+            offset += Character.charCount(codePoint);
+            index++;
+        }
+    }
+
     private static void renderHeader(GuiGraphics graphics, MaterialGroup group, int x, int y) {
         Optional<ResourceLocation> banner = group.getBanner();
-        if (banner.isPresent()) {
+        if (group.hasCosmicBanner()) {
+            CosmicBanner.render(graphics, group.getGradientStart(), x, y, WIDTH, HEIGHT);
+        } else if (banner.isPresent()) {
             graphics.blit(banner.get(), x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         } else {
             for (int column = 0; column < WIDTH; column++) {
@@ -95,6 +116,10 @@ public final class SectionHeaderRenderer {
         icon.ifPresent(item -> graphics.renderItem(new ItemStack(item), x + 1, y + 1));
         int textX = icon.isPresent() ? x + 19 : x + 4;
         Font font = Minecraft.getInstance().font;
+        if (group.hasRainbowText()) {
+            renderRainbow(graphics, font, group.getDisplayName().getString(), textX, y + 5);
+            return;
+        }
         group.getTextShadowColor().ifPresent(shadow ->
                 graphics.drawString(font, group.getDisplayName(), textX + 1, y + 6, 0xFF000000 | shadow, false));
         graphics.drawString(font, group.getDisplayName(), textX, y + 5, 0xFF000000 | group.getTextColor(), false);

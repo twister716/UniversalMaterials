@@ -3,13 +3,18 @@ package io.github.twister716.unimats.client.resource;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Infusion;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.material.OreOverlay;
 import io.github.twister716.unimats.api.tag.ExternalTexture;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.client.texture.AvaritiaTextures;
 import io.github.twister716.unimats.client.texture.BaseTextures;
 import io.github.twister716.unimats.client.texture.TextureColorizer;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.content.UniMatsContent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -22,6 +27,12 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class GeneratedAssets {
+    private static final ResourceLocation SINGULARITY_BASE = UniMats.id("avaritia", "item/resource/singularity/singularity");
+    private static final ResourceLocation SINGULARITY_OVERLAY = UniMats.id("avaritia", "item/resource/singularity/singularity_overlay");
+    private static final ResourceLocation INFINITY_INGOT = UniMats.id("avaritia", "item/resource/infinity/infinity_ingot");
+    private static final float SINGULARITY_UNDERLAY = 0.55F;
+    private static final float COSMIC_THRESHOLD = 0.45F;
+
     private final Map<ResourceLocation, byte[]> files = new LinkedHashMap<>();
 
     private GeneratedAssets() {
@@ -30,12 +41,27 @@ public final class GeneratedAssets {
     public static Map<ResourceLocation, byte[]> generate() {
         GeneratedAssets assets = new GeneratedAssets();
         UniMatsContent.forEachRegistered(assets::add);
+        UniMatsContent.getGroupSingularities().forEach(assets::groupSingularity);
+        if (BuiltInRegistries.ITEM.containsKey(UniMatsContent.AVARITIA_ICON)) {
+            assets.json("models/item/" + UniMatsContent.AVARITIA_ICON.getPath(),
+                    "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + INFINITY_INGOT + "\"}}");
+        }
         UniMats.LOGGER.debug("Generated {} client resources", assets.files.size());
         return assets.files;
     }
 
     private void add(Material material, TagPrefix prefix) {
         String name = UniMatsContent.id(material, prefix).getPath();
+        if (prefix == TagPrefix.SINGULARITY) {
+            singularity(name, material);
+            return;
+        }
+
+        Optional<AvaritiaTextures.Result> avaritia = AvaritiaTextures.create(material, prefix);
+        if (avaritia.isPresent()) {
+            avaritiaItem(name, avaritia.get());
+            return;
+        }
 
         Optional<String> custom = BaseTextures.getCustomTexture(material, prefix);
         Optional<ResourceLocation> external = material.getExternalModel(prefix);
@@ -82,6 +108,72 @@ public final class GeneratedAssets {
         if (custom.isEmpty()) {
             texture("textures/item/material/" + name, material, prefix);
         }
+    }
+
+    private void avaritiaItem(String name, AvaritiaTextures.Result result) {
+        String texture = UniMats.MOD_ID + ":item/material/" + name;
+        animated("textures/item/material/" + name, result.image(), result.metaSource());
+        if (result.halo() == null) {
+            json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{\"layer0\":\"" + texture + "\"}}");
+            return;
+        }
+        json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{"
+                + "\"layer0\":\"" + texture + "\",\"halo\":\"" + result.haloTexture() + "\"},"
+                + "\"loader\":\"avaritia:halo\",\"halo\":" + result.halo() + "}");
+    }
+
+    private void singularity(String name, Material material) {
+        int color = material.getColor();
+        Optional<BufferedImage> base = BaseTextures.readModTextureFrames(SINGULARITY_BASE);
+        Optional<BufferedImage> overlay = BaseTextures.readModTextureFrames(SINGULARITY_OVERLAY);
+        if (base.isEmpty() || overlay.isEmpty()) {
+            UniMats.LOGGER.warn("Avaritia singularity textures not found for {}", name);
+            return;
+        }
+        animated("textures/item/singularity/" + name + "_base", TextureColorizer.multiply(base.get(), TextureColorizer.scale(color, SINGULARITY_UNDERLAY)), SINGULARITY_BASE);
+        animated("textures/item/singularity/" + name + "_overlay", TextureColorizer.multiply(overlay.get(), color), SINGULARITY_OVERLAY);
+        json("models/item/singularity/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{"
+                + "\"layer0\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_base\","
+                + "\"layer1\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_overlay\","
+                + "\"halo\":\"avaritia:misc/halo\"},"
+                + "\"loader\":\"avaritia:halo\",\"halo\":{\"texture\":\"#halo\",\"color\":-16777216,\"size\":4,\"pulse\":false}}");
+        String display = UniMats.MOD_ID + ":item/singularity/" + name;
+        String source = AvaritiaSingularities.getSourceItem(material)
+                .map(item -> item.getNamespace() + ":item/" + item.getPath())
+                .orElse(display);
+        json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{"
+                + "\"layer0\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_base\"},"
+                + "\"overrides\":[{\"predicate\":{\"" + UniMats.MOD_ID + ":shift\":0},\"model\":\"" + display + "\"},"
+                + "{\"predicate\":{\"" + UniMats.MOD_ID + ":shift\":1},\"model\":\"" + source + "\"}]}");
+    }
+
+    private void groupSingularity(MaterialGroup group, Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        Optional<BufferedImage> base = BaseTextures.readModTextureFrames(SINGULARITY_BASE);
+        Optional<BufferedImage> overlay = BaseTextures.readModTextureFrames(SINGULARITY_OVERLAY);
+        Optional<BufferedImage> rainbow = BaseTextures.readModTextureFrames(INFINITY_INGOT);
+        if (base.isEmpty() || overlay.isEmpty() || rainbow.isEmpty()) {
+            UniMats.LOGGER.warn("Avaritia textures not found for {}", name);
+            return;
+        }
+        int color = group.getGradientEnd();
+        int size = overlay.get().getWidth();
+        BufferedImage shape = overlay.get().getSubimage(0, 0, size, size);
+        animated("textures/item/singularity/" + name + "_base", TextureColorizer.multiply(base.get(), color), SINGULARITY_BASE);
+        animated("textures/item/singularity/" + name + "_overlay", TextureColorizer.colorizePalette(shape, rainbow.get(), false), INFINITY_INGOT);
+        png("textures/item/singularity/" + name + "_mask", TextureColorizer.darkMask(shape, COSMIC_THRESHOLD));
+        int halo = 0xFF000000 | color;
+        json("models/item/" + name, "{\"parent\":\"minecraft:item/generated\",\"textures\":{"
+                + "\"layer0\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_base\","
+                + "\"layer1\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_overlay\","
+                + "\"halo\":\"avaritia:misc/halo\"},"
+                + "\"loader\":\"avaritia:halo_cosmic\",\"halo\":{\"texture\":\"#halo\",\"color\":" + halo + ",\"size\":6,\"pulse\":true},"
+                + "\"cosmic\":{\"mask\":\"" + UniMats.MOD_ID + ":item/singularity/" + name + "_mask\"}}");
+    }
+
+    private void animated(String path, BufferedImage image, ResourceLocation metaSource) {
+        png(path, image);
+        BaseTextures.readModTextureMeta(metaSource).ifPresent(meta -> files.put(UniMats.id(path + ".png.mcmeta"), meta));
     }
 
     private static BufferedImage colorize(BufferedImage base, Material material, TagPrefix prefix) {

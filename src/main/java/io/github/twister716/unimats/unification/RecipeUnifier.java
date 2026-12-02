@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.recipe.RecipeGenerator;
@@ -50,6 +51,9 @@ public final class RecipeUnifier {
         boolean removeDuplicates = settings.isRemoveDuplicateRecipes() && config.recipeOutputs();
         if (settings.isGenerateRecipes() || removeDuplicates) {
             RecipeGenerator.generate(recipes, map, settings.isGenerateRecipes(), removeDuplicates);
+        }
+        if (settings.isGenerateRecipes() && AvaritiaSingularities.isLoaded()) {
+            AvaritiaSingularities.generateRecipes(recipes, resourceManager, map);
         }
 
         if (map.size() > 0 && (config.recipeOutputs() || config.recipeInputs())) {

@@ -12,6 +12,7 @@ public final class Materials {
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_ferro_wire")
             .byproducts("nickel", "tin")
             .grindingBall(1.2F, 1.2F, 50000, 0.85F)
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_iron")
             .build();
     public static final Material GOLD = metal("gold", 0xFFE650)
             .group(MaterialGroups.VANILLA)
@@ -22,6 +23,7 @@ public final class Materials {
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_gold_wire")
             .byproducts("copper", "silver")
             .grindingBall(1.5F, 1.0F, 20000, 0.8F)
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_gold")
             .build();
     public static final Material COPPER = metal("copper", 0xE0784A)
             .group(MaterialGroups.VANILLA)
@@ -52,18 +54,22 @@ public final class Materials {
             .existingItem(TagPrefix.GEM, "minecraft:diamond")
             .existingItem(TagPrefix.BLOCK, "minecraft:diamond_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_crystalline_wire")
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_diamond")
             .build();
     public static final Material EMERALD = gem("emerald", 0x17DD62)
             .existingItem(TagPrefix.GEM, "minecraft:emerald")
             .existingItem(TagPrefix.BLOCK, "minecraft:emerald_block")
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_emerald_wire")
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_emerald")
             .build();
     public static final Material LAPIS = gem("lapis", 0x2F5FC9)
             .existingItem(TagPrefix.GEM, "minecraft:lapis_lazuli")
             .existingItem(TagPrefix.BLOCK, "minecraft:lapis_block")
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_lapis")
             .build();
     public static final Material QUARTZ = gem("quartz", 0xE8E0D4)
             .existingItem(TagPrefix.GEM, "minecraft:quartz")
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_quartz")
             .build();
     public static final Material AMETHYST = gem("amethyst", 0xA77FD7)
             .existingItem(TagPrefix.GEM, "minecraft:amethyst_shard")
@@ -77,6 +83,7 @@ public final class Materials {
             .alias(TagPrefix.DUST, "enderio:powdered_ender_pearl")
             .paletteTexture("minecraft:item/ender_pearl")
             .infusion("diamond", 0x147A68)
+            .noSingularity()
             .build();
     public static final Material COAL = Material.builder("coal")
             .color(0x2E2E2E)
@@ -86,6 +93,19 @@ public final class Materials {
             .existingItem(TagPrefix.GEM, "minecraft:coal")
             .paletteTexture("minecraft:item/coal")
             .flags(MaterialFlags.HAS_DESCRIPTION)
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_coal")
+            .build();
+    public static final Material OBSIDIAN = Material.builder("obsidian")
+            .color(0x2A1D3C)
+            .iconSet(IconSet.METALLIC)
+            .group(MaterialGroups.VANILLA)
+            .prefixes(TagPrefix.DUST)
+            .existingItem(TagPrefix.BLOCK, "minecraft:obsidian")
+            .build();
+    public static final Material BLUE_ICE = Material.builder("blue_ice")
+            .color(0x74A8FD)
+            .group(MaterialGroups.VANILLA)
+            .existingItem(TagPrefix.BLOCK, "minecraft:blue_ice")
             .build();
     public static final Material CHARCOAL = Material.builder("charcoal")
             .color(0x3A3226)
@@ -95,6 +115,7 @@ public final class Materials {
             .existingItem(TagPrefix.GEM, "minecraft:charcoal")
             .paletteTexture("minecraft:item/charcoal")
             .flags(MaterialFlags.HAS_DESCRIPTION)
+            .noSingularity()
             .build();
     public static final Material NETHERITE = metal("netherite", 0x4A3F40)
             .group(MaterialGroups.VANILLA)
@@ -300,6 +321,7 @@ public final class Materials {
     public static final Material VOLTEX = voltex("voltex", 0x237872)
             .existingItem(TagPrefix.PLATE, "industrial_core:voltex_plate")
             .grindingBall(2.4F, 2.4F, 190000, 2.4F)
+            .singularityCost(500)
             .build();
     public static final Material HARDENED_STEEL = voltex("hardened_steel", 0xC2D6C6)
             .existingItem(TagPrefix.ROD, "industrial_core:hardened_steel_rod")
@@ -311,6 +333,7 @@ public final class Materials {
             .build();
     public static final Material CARBON_COMPOSITE = voltex("carbon_composite", 0x31302E)
             .grindingBall(1.4F, 1.6F, 85000, 1.0F)
+            .singularityCost(750)
             .build();
 
     public static final Material CONDUCTIVE_ALLOY = enderIO("conductive_alloy", 0xE8A993)
@@ -348,6 +371,7 @@ public final class Materials {
             .build();
     public static final Material STELLAR_ALLOY = enderIOEvolution("stellar_alloy", 0xCED8C0, "alloy_ball_stellar_alloy")
             .paletteGlow()
+            .singularityCost(750)
             .build();
     public static final Material VIVID_ALLOY = enderIOEvolution("vivid_alloy", 0x75C4D4, "alloy_ball_vivid_alloy")
             .build();
@@ -390,6 +414,7 @@ public final class Materials {
             .build();
     public static final Material TYRIAN_STEEL = silentGear("tyrian_steel", 0xB01080)
             .grindingBall(1.9F, 2.2F, 200000, 1.9F)
+            .singularityCost(750)
             .build();
     public static final Material BORT = Material.builder("bort")
             .color(0x5E788F)
@@ -399,6 +424,97 @@ public final class Materials {
             .existingItem(TagPrefix.GEM, "silentgear:bort")
             .existingItem(TagPrefix.BLOCK, "silentgear:bort_block")
             .paletteTexture("silentgear:item/bort")
+            .build();
+
+    public static final Material BLACK_QUARTZ = actuallyAdditions("black_quartz", 0x222A32)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:black_quartz_block")
+            .alias(TagPrefix.DUST, "actuallyadditions:dust_quartz_black")
+            .build();
+    public static final Material RESTONIA_CRYSTAL = actuallyAdditions("restonia_crystal", 0x89171A)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:restonia_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:restonia_crystal_block")
+            .build();
+    public static final Material PALIS_CRYSTAL = actuallyAdditions("palis_crystal", 0x3E5AAF)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:palis_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:palis_crystal_block")
+            .build();
+    public static final Material DIAMATINE_CRYSTAL = actuallyAdditions("diamatine_crystal", 0x59ACA0)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:diamatine_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:diamatine_crystal_block")
+            .build();
+    public static final Material VOID_CRYSTAL = actuallyAdditions("void_crystal", 0x354047)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:void_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:void_crystal_block")
+            .build();
+    public static final Material EMERADIC_CRYSTAL = actuallyAdditions("emeradic_crystal", 0x64C762)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:emeradic_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:emeradic_crystal_block")
+            .build();
+    public static final Material ENORI_CRYSTAL = actuallyAdditions("enori_crystal", 0x6C6F74)
+            .prefixes(TagPrefix.NUGGET)
+            .existingItem(TagPrefix.NUGGET, "actuallyadditions:enori_crystal_shard")
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:enori_crystal_block")
+            .build();
+    public static final Material EMPOWERED_RESTONIA_CRYSTAL = actuallyAdditions("empowered_restonia_crystal", 0x89171A)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_restonia_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+    public static final Material EMPOWERED_PALIS_CRYSTAL = actuallyAdditions("empowered_palis_crystal", 0x3E5AAF)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_palis_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+    public static final Material EMPOWERED_DIAMATINE_CRYSTAL = actuallyAdditions("empowered_diamatine_crystal", 0x59ACA0)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_diamatine_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+    public static final Material EMPOWERED_VOID_CRYSTAL = actuallyAdditions("empowered_void_crystal", 0x354047)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_void_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+    public static final Material EMPOWERED_EMERADIC_CRYSTAL = actuallyAdditions("empowered_emeradic_crystal", 0x64C762)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_emeradic_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+    public static final Material EMPOWERED_ENORI_CRYSTAL = actuallyAdditions("empowered_enori_crystal", 0x6C6F74)
+            .existingItem(TagPrefix.BLOCK, "actuallyadditions:empowered_enori_crystal_block")
+            .flags(MaterialFlags.GLINT)
+            .build();
+
+    public static final Material BLAZE_CUBE = avaritiaIntegration(avaritia("blaze_cube", 0xFFC247, "item/resource/blaze/blaze_cube"),
+            "blaze_cube", TagPrefix.DUST, TagPrefix.NUGGET, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .nameStyleFrom("avaritia:blaze_cube")
+            .existingItem(TagPrefix.INGOT, "avaritia:blaze_cube")
+            .existingItem(TagPrefix.BLOCK, "avaritia:blaze_cube_block")
+            .grindingBall(2.0F, 2.0F, 300000, 1.0F)
+            .build();
+    public static final Material CRYSTAL_MATRIX = avaritiaIntegration(avaritia("crystal_matrix", 0x80D8D3, "item/resource/crystal/crystal_matrix_ingot"),
+            "crystal_matrix", TagPrefix.DUST, TagPrefix.NUGGET, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .nameStyleFrom("avaritia:crystal_matrix_ingot")
+            .existingItem(TagPrefix.INGOT, "avaritia:crystal_matrix_ingot")
+            .existingItem(TagPrefix.BLOCK, "avaritia:crystal_matrix")
+            .grindingBall(2.5F, 2.5F, 500000, 0.5F)
+            .build();
+    public static final Material NEUTRONIUM = avaritiaIntegration(avaritia("neutronium", 0x393B3B, "item/resource/neutron/neutron_ingot"),
+            "neutron", TagPrefix.DUST, TagPrefix.PLATE, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.GRINDING_BALL)
+            .nameStyleFrom("avaritia:neutron_ingot")
+            .existingItem(TagPrefix.INGOT, "avaritia:neutron_ingot")
+            .existingItem(TagPrefix.NUGGET, "avaritia:neutron_nugget")
+            .existingItem(TagPrefix.BLOCK, "avaritia:neutron")
+            .existingItem(TagPrefix.GEAR, "avaritia:neutron_gear")
+            .grindingBall(5.0F, 2.5F, 4000000, 0.05F)
+            .build();
+    public static final Material INFINITY = avaritiaIntegration(avaritia("infinity", 0xFF85FF, "item/resource/infinity/infinity_ingot"),
+            "infinity", TagPrefix.DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.GRINDING_BALL)
+            .nameStyleFrom("avaritia:infinity_ingot")
+            .existingItem(TagPrefix.INGOT, "avaritia:infinity_ingot")
+            .existingItem(TagPrefix.NUGGET, "avaritia:infinity_nugget")
+            .existingItem(TagPrefix.BLOCK, "avaritia:infinity")
+            .grindingBall(5.0F, 5.0F, Integer.MAX_VALUE, 0.01F)
             .build();
 
     private Materials() {
@@ -456,6 +572,32 @@ public final class Materials {
                 .existingItem(TagPrefix.INGOT, modId + ":" + name + "_ingot")
                 .existingItem(TagPrefix.NUGGET, modId + ":" + name + "_nugget")
                 .paletteTexture(modId + ":" + ingotTexture);
+    }
+
+    private static Material.Builder actuallyAdditions(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .group(MaterialGroups.ACTUALLY_ADDITIONS)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+                .existingItem(TagPrefix.GEM, "actuallyadditions:" + name)
+                .nameStyleFrom("actuallyadditions:" + name)
+                .paletteTexture("actuallyadditions:item/" + name);
+    }
+
+    private static Material.Builder avaritia(String name, int color, String texture) {
+        return Material.builder(name)
+                .color(color)
+                .group(MaterialGroups.AVARITIA)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
+                .paletteTexture("avaritia:" + texture);
+    }
+
+    private static Material.Builder avaritiaIntegration(Material.Builder builder, String name, TagPrefix... prefixes) {
+        for (TagPrefix prefix : prefixes) {
+            builder.alias(prefix, "avaritia_integration:" + name + "_" + prefix.getId().getPath());
+        }
+        return builder;
     }
 
     private static Material.Builder voltex(String name, int color) {

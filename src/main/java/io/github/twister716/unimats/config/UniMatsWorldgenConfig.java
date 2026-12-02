@@ -20,12 +20,19 @@ import java.util.Map;
 
 public final class UniMatsWorldgenConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final String FILE_NAME = UniMats.MOD_ID + "-worldgen.json";
+    private static final String FILE_NAME = UniMats.MOD_ID + "-worldgen";
 
     public static final String STONE = "stone";
     public static final String DEEPSLATE = "deepslate";
     public static final String NETHERRACK = "netherrack";
     public static final String END_STONE = "end_stone";
+
+    private static final Map<String, String> COMMENTS = Map.of(
+            "mode", "How ores from other mods are handled.\nINHERIT: other mods' ore features place the unified ores. UNIMATS: those features are removed and Universal Materials generates every ore.\nKEEP: other mods' features are left as they are.",
+            "fallbackGeneration", "With INHERIT or KEEP, Universal Materials generates ores that no installed mod generates.",
+            "variants", "Grounds that ores generate in unless a material says otherwise.",
+            "materials", "Per material: enabled, veinSize (blocks per vein), veinsPerChunk, and minY / maxY in the overworld.\n\"variants\" can change enabled, minY and maxY for one ground, e.g. \"netherrack\": {\"enabled\": true}."
+    );
 
     private static UniMatsWorldgenConfig instance = new UniMatsWorldgenConfig();
 
@@ -89,11 +96,11 @@ public final class UniMatsWorldgenConfig {
     }
 
     public static void load() {
-        Path path = Platform.INSTANCE.getConfigDir().resolve(FILE_NAME);
+        Path path = CommentedJson.path(Platform.INSTANCE.getConfigDir(), FILE_NAME);
 
         if (Files.exists(path)) {
             try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                UniMatsWorldgenConfig loaded = GSON.fromJson(reader, UniMatsWorldgenConfig.class);
+                UniMatsWorldgenConfig loaded = CommentedJson.read(GSON, reader, UniMatsWorldgenConfig.class);
                 if (loaded != null) {
                     instance = loaded;
                 }
@@ -141,7 +148,7 @@ public final class UniMatsWorldgenConfig {
         try {
             Files.createDirectories(path.getParent());
             try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                GSON.toJson(instance, writer);
+                CommentedJson.write(GSON, instance, COMMENTS, writer);
             }
         } catch (IOException e) {
             UniMats.LOGGER.error("Failed to write {}", path, e);

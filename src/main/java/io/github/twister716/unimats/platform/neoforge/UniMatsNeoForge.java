@@ -2,6 +2,7 @@ package io.github.twister716.unimats.platform.neoforge;
 
 //? if neoforge {
 import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.resource.GeneratedData;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(UniMats.MOD_ID)
@@ -21,6 +23,13 @@ public final class UniMatsNeoForge {
         UniMats.init();
         modEventBus.addListener(UniMatsNeoForge::onRegister);
         modEventBus.addListener(UniMatsNeoForge::onAddPackFinders);
+        modEventBus.addListener(UniMatsNeoForge::onBuildCreativeTab);
+    }
+
+    private static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().location().equals(AvaritiaSingularities.SINGULARITY_TAB)) {
+            UniMatsContent.getSingularityItems().forEach(event::accept);
+        }
     }
 
     private static void onRegister(RegisterEvent event) {
@@ -41,6 +50,7 @@ public final class UniMatsNeoForge {
             if (pack != null) {
                 consumer.accept(pack);
             }
+
         });
     }
 }

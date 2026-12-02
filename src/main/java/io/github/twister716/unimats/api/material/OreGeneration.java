@@ -1,7 +1,7 @@
 package io.github.twister716.unimats.api.material;
 
 /**
- * Default ore generation of a material. Every value can be changed in config/unimats-worldgen.json.
+ * Default ore generation of a material. Every value can be changed in config/unimats-worldgen.json5.
  *
  * @param veinSize      blocks per vein
  * @param veinsPerChunk veins per chunk

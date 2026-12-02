@@ -6,7 +6,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 
 public interface MaterialHolder {
     Material getMaterial();
@@ -23,8 +25,14 @@ public interface MaterialHolder {
         MutableComponent name = Language.getInstance().has(specific)
                 ? Component.translatable(specific, material)
                 : Component.translatable(getPrefix().getTranslationKey(), material);
-        getMaterial().getNameStyleItem().flatMap(BuiltInRegistries.ITEM::getOptional)
-                .ifPresent(item -> name.withStyle(item.getName(new ItemStack(item)).getStyle()));
+        getMaterial().getNameStyleItem().flatMap(BuiltInRegistries.ITEM::getOptional).ifPresent(item -> {
+            ItemStack source = new ItemStack(item);
+            Style style = item.getName(source).getStyle();
+            if (style.getColor() == null && source.getRarity() != Rarity.COMMON) {
+                style = source.getRarity().getStyleModifier().apply(style);
+            }
+            name.withStyle(style);
+        });
         return name;
     }
 }

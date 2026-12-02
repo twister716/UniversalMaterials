@@ -39,6 +39,15 @@ public final class MaterialGroups {
             .withIcon("ltxi:grenade_launcher")
             .withTextColor(0x8CD63A, 0x2A4410)
             .withGradient(0xFFFFFF, 0x9DF143);
+    public static final MaterialGroup ACTUALLY_ADDITIONS = MaterialGroup.ofMod("actuallyadditions")
+            .withIcon("actuallyadditions:atomic_reconstructor")
+            .withTextColor(0xB41E1E, 0x400A0A)
+            .withGradient(0xFFFFFF, 0xD23C3C);
+    public static final MaterialGroup AVARITIA = MaterialGroup.ofMod("avaritia")
+            .withIcon("unimats:avaritia_icon")
+            .withGradient(0xFFFFFF, 0x1A3A4C)
+            .withCosmicBanner()
+            .withRainbowText();
 
     private MaterialGroups() {
     }

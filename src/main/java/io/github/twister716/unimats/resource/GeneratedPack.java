@@ -21,7 +21,14 @@ public final class GeneratedPack {
 
     @Nullable
     public static Pack create(PackType type, Supplier<Map<ResourceLocation, byte[]>> generator) {
-        String suffix = type == PackType.CLIENT_RESOURCES ? "_resources" : "_data";
+        return create(type, generator, type == PackType.CLIENT_RESOURCES ? "_resources" : "_data", Pack.Position.BOTTOM);
+    }
+
+    /**
+     * Creates a generated pack. A pack at the top overrides data from every mod.
+     */
+    @Nullable
+    public static Pack create(PackType type, Supplier<Map<ResourceLocation, byte[]>> generator, String suffix, Pack.Position position) {
         PackLocationInfo location = new PackLocationInfo(
                 UniMats.MOD_ID + suffix,
                 Component.literal("Universal Materials"),
@@ -40,6 +47,6 @@ public final class GeneratedPack {
                 return openPrimary(info);
             }
         };
-        return Pack.readMetaAndCreate(location, supplier, type, new PackSelectionConfig(true, Pack.Position.BOTTOM, false));
+        return Pack.readMetaAndCreate(location, supplier, type, new PackSelectionConfig(true, position, false));
     }
 }

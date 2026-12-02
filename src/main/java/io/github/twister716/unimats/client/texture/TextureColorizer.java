@@ -304,4 +304,42 @@ public final class TextureColorizer {
         }
         return result;
     }
+
+    public static BufferedImage multiply(BufferedImage image, int color) {
+        BufferedImage result = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int argb = image.getRGB(x, y);
+                int r = ((argb >> 16) & 0xFF) * red / 255;
+                int g = ((argb >> 8) & 0xFF) * green / 255;
+                int b = (argb & 0xFF) * blue / 255;
+                result.setRGB(x, y, (argb & 0xFF000000) | (r << 16) | (g << 8) | b);
+            }
+        }
+        return result;
+    }
+
+    public static int scale(int color, float factor) {
+        int red = Math.min(255, Math.round(((color >> 16) & 0xFF) * factor));
+        int green = Math.min(255, Math.round(((color >> 8) & 0xFF) * factor));
+        int blue = Math.min(255, Math.round((color & 0xFF) * factor));
+        return (red << 16) | (green << 8) | blue;
+    }
+
+    public static BufferedImage darkMask(BufferedImage image, float threshold) {
+        int size = image.getWidth();
+        BufferedImage result = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                int argb = image.getRGB(x, y);
+                if ((argb >>> 24) != 0 && luminance(argb) < threshold) {
+                    result.setRGB(x, y, 0xFFFFFFFF);
+                }
+            }
+        }
+        return result;
+    }
 }

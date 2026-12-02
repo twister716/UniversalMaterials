@@ -51,6 +51,15 @@ public final class BaseTextures {
         return Optional.of(UniMats.MOD_ID + ":item/custom/" + path);
     }
 
+    public static Optional<BufferedImage> readCustom(String material, String prefix) {
+        Path modRoot = root();
+        if (modRoot == null) {
+            return Optional.empty();
+        }
+        Path path = modRoot.resolve(CUSTOM_DIR + material + "/" + prefix + ".png");
+        return Files.exists(path) ? read(path) : Optional.empty();
+    }
+
     public static Optional<BufferedImage> get(IconSet iconSet, TagPrefix prefix) {
         Path modRoot = root();
         if (modRoot == null) {
