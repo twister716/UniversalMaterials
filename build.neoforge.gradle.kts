@@ -37,6 +37,7 @@ dependencies {
     compileOnly(sc.properties["dev.jei"])
     compileOnly(sc.properties["deps.mekanism_api"])
     localRuntime(sc.properties["dev.jei"])
+    localRuntime(sc.properties["dev.mezz_config"])
     localRuntime(sc.properties["dev.jade"])
     localRuntime(sc.properties["dev.tags_viewer"])
 }
