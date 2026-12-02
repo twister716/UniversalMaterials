@@ -6,6 +6,7 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.client.MaterialTooltip;
 import io.github.twister716.unimats.client.resource.GeneratedAssets;
+import io.github.twister716.unimats.client.resource.RestyledTextures;
 import io.github.twister716.unimats.resource.GeneratedPack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -52,6 +53,10 @@ public final class UniMatsNeoForgeClient {
             Pack pack = GeneratedPack.create(PackType.CLIENT_RESOURCES, GeneratedAssets::generate);
             if (pack != null) {
                 consumer.accept(pack);
+            }
+            Pack overrides = GeneratedPack.create(PackType.CLIENT_RESOURCES, RestyledTextures::generate, "_restyled", Pack.Position.TOP);
+            if (overrides != null) {
+                consumer.accept(overrides);
             }
         });
     }

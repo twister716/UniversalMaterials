@@ -96,7 +96,7 @@ public final class LTXIRecipes {
             }
         });
         int count = 0;
-        for (Alloys.Alloy alloy : Alloys.ALL) {
+        for (Alloys.Alloy alloy : Alloys.all(recipes, targets, map)) {
             Item ingot = Material.get(UniMats.id(alloy.output()))
                     .map(material -> targets.getOrDefault(material, Map.of()).get(TagPrefix.INGOT))
                     .orElse(null);

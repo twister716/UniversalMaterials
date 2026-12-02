@@ -94,6 +94,18 @@ public final class TextureColorizer {
      * A palette with several square frames gives a result with the same frames.
      * With {@code glow}, the bright outline of the palette is left out of the body and drawn around the shape instead.
      */
+    private static void addTranslucent(BufferedImage palette, int frame, int size, List<Integer> all, List<Integer> body) {
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                int argb = palette.getRGB(x, frame * size + y);
+                if ((argb >>> 24) >= 0x80) {
+                    all.add(argb | 0xFF000000);
+                    body.add(argb | 0xFF000000);
+                }
+            }
+        }
+    }
+
     public static BufferedImage colorizePalette(BufferedImage base, BufferedImage palette, boolean glow) {
         int width = base.getWidth();
         int height = base.getHeight();
@@ -126,6 +138,9 @@ public final class TextureColorizer {
                     all.add(argb);
                     (glow && isEdge(palette, x, y, frame * size, size) ? outline : body).add(argb);
                 }
+            }
+            if (all.isEmpty()) {
+                addTranslucent(palette, frame, size, all, body);
             }
             if (all.isEmpty()) {
                 continue;

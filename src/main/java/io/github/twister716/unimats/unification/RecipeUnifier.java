@@ -23,8 +23,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 public final class RecipeUnifier {
+    private static final String PRODUCT_KEY = "itemProducts";
     static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
-            "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output");
+            "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output", PRODUCT_KEY);
     private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
     private static final Set<String> INGREDIENT_EXTRA_KEYS = Set.of("count", "consume_chance");
 
@@ -78,7 +79,11 @@ public final class RecipeUnifier {
             return;
         }
         for (Map.Entry<String, JsonElement> entry : recipe.getAsJsonObject().entrySet()) {
-            if (OUTPUT_KEYS.contains(entry.getKey())) {
+            if (entry.getKey().equals(PRODUCT_KEY)) {
+                if (outputs) {
+                    replaceProducts(entry.getValue());
+                }
+            } else if (OUTPUT_KEYS.contains(entry.getKey())) {
                 if (outputs) {
                     replaceOutputs(entry.getValue());
                 }
@@ -90,6 +95,26 @@ public final class RecipeUnifier {
                     replaceInputs(entry.getValue());
                 }
             }
+        }
+    }
+
+    private void replaceProducts(JsonElement element) {
+        if (!(element instanceof JsonArray products)) {
+            return;
+        }
+        for (JsonElement product : products) {
+            if (!(product instanceof JsonObject stack) || !(stack.get("ingredient") instanceof JsonObject ingredient) || ingredient.size() != 1) {
+                continue;
+            }
+            Optional<Item> target = ingredient.get("tag") instanceof JsonPrimitive tag
+                    ? Optional.ofNullable(ResourceLocation.tryParse(tag.getAsString())).flatMap(map::getTargetForTag)
+                    : findItem(ingredient.get("item")).flatMap(map::getTarget);
+            target.ifPresent(item -> {
+                JsonObject replaced = new JsonObject();
+                replaced.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
+                stack.add("ingredient", replaced);
+                outputCount++;
+            });
         }
     }
 

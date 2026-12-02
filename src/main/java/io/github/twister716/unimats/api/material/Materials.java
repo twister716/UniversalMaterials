@@ -124,6 +124,14 @@ public final class Materials {
             .existingItem(TagPrefix.BARE_WIRE, "industrial_core:bare_netherite_wire")
             .grindingBall(2.1F, 2.15F, 170000, 2.0F)
             .build();
+    public static final Material STONE = vanillaDust("stone", 0x7F7F7F)
+            .build();
+    public static final Material DEEPSLATE = vanillaDust("deepslate", 0x505055)
+            .build();
+    public static final Material NETHERRACK = vanillaDust("netherrack", 0x723232)
+            .build();
+    public static final Material END_STONE = vanillaDust("end_stone", 0xDBDEA2)
+            .build();
 
     public static final Material TIN = metal("tin", 0xC8D2DC)
             .ore("ore_2")
@@ -263,6 +271,23 @@ public final class Materials {
             .lensColor(DyeColor.BLACK)
             .grindingBall(1.25F, 1.85F, 115000, 1.3F)
             .build();
+    public static final Material MAGNESIUM = metal("magnesium", 0xF2CADC)
+            .ore("ore_3")
+            .harvestLevel(HarvestLevel.STONE)
+            .oreGeneration(8, 5, -32, 64)
+            .rawColor(0xE6B4CC)
+            .byproducts("aluminum")
+            .grindingBall(1.1F, 1.0F, 20000, 0.5F)
+            .lensColor(DyeColor.PINK)
+            .build();
+    public static final Material COBALT = metal("cobalt", 0x2F62D6)
+            .ore("ore_6")
+            .oreGeneration(7, 3, -48, 32)
+            .rawColor(0x3456B8)
+            .byproducts("nickel", "iron")
+            .grindingBall(1.4F, 1.5F, 90000, 1.1F)
+            .lensColor(DyeColor.BLUE)
+            .build();
 
     public static final Material BRONZE = metal("bronze", 0xCD7F32).grindingBall(1.3F, 1.25F, 55000, 0.85F)
             .build();
@@ -290,6 +315,15 @@ public final class Materials {
             .iconSet(IconSet.SHINY)
             .flags(MaterialFlags.NETHERITE_SOUND)
             .grindingBall(2.0F, 1.95F, 140000, 1.9F)
+            .build();
+
+    public static final Material SULFUR = chemical("sulfur", 0xE0D050)
+            .build();
+    public static final Material SALT = chemical("salt", 0xE9E8E8)
+            .singularityCost(750)
+            .build();
+    public static final Material SALTPETER = chemical("saltpeter", 0xDFDDD7)
+            .noSingularity()
             .build();
 
     public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
@@ -517,6 +551,313 @@ public final class Materials {
             .grindingBall(5.0F, 5.0F, Integer.MAX_VALUE, 0.01F)
             .build();
 
+    public static final Material BERYLLIUM = nuclearMetal("beryllium", 0xD2DCC1, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/beryllium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:beryllium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:beryllium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:beryllium_block")
+            .build();
+    public static final Material BORON = nuclearMetal("boron", 0x656565, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/boron")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:boron_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:boron_dust")
+            .existingItem(TagPrefix.NUGGET, "nuclearcraftneohaul:boron_nugget")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:boron_block")
+            .oreFrom("nuclearcraftneohaul:block/ore/boron", "stone")
+            .existingItem(TagPrefix.ORE, "nuclearcraftneohaul:boron_ore")
+            .existingItem(TagPrefix.DEEPSLATE_ORE, "nuclearcraftneohaul:boron_deepslate_ore")
+            .existingItem(TagPrefix.RAW, "nuclearcraftneohaul:boron_raw")
+            .existingItem(TagPrefix.RAW_BLOCK, "nuclearcraftneohaul:raw_boron_block")
+            .infusion("redstone", 0x6E6E6E)
+            .build();
+    public static final Material DYSPROSIUM = nuclearMetal("dysprosium", 0xD7A1EF, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/dysprosium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:dysprosium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:dysprosium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:dysprosium_block")
+            .singularityCost(750)
+            .build();
+    public static final Material GADOLINIUM = nuclearMetal("gadolinium", 0xA7CCF5, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/gadolinium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:gadolinium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:gadolinium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:gadolinium_block")
+            .singularityCost(500)
+            .build();
+    public static final Material HOLMIUM = nuclearMetal("holmium", 0xE1BA9D, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/holmium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:holmium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:holmium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:holmium_block")
+            .singularityCost(750)
+            .build();
+    public static final Material MANGANESE = nuclearMetal("manganese", 0x909DCC, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/manganese")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:manganese_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:manganese_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:manganese_block")
+            .build();
+    public static final Material PALLADIUM = nuclearMetal("palladium", 0x6C6C6C, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/palladium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:palladium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:palladium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:palladium_block")
+            .singularityCost(500)
+            .build();
+    public static final Material ZIRCONIUM = nuclearMetal("zirconium", 0xDFE0B5, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/zirconium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:zirconium_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:zirconium_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:zirconium_block")
+            .build();
+    public static final Material SAMARIUM = nuclearMetal("samarium", 0x7BAA3E, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/samarium")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:samarium_alloy")
+            .existingItem(TagPrefix.DUST, "qmd:dust_samarium")
+            .singularityCost(500)
+            .build();
+    public static final Material EXTREME = nuclearMetal("extreme", 0x511C3A, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/extreme")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:extreme_alloy")
+            .build();
+    public static final Material FERROBORON = nuclearMetal("ferroboron", 0x383838, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/ferroboron")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:ferroboron_alloy")
+            .build();
+    public static final Material HARD_CARBON = nuclearMetal("hard_carbon", 0x0D2D50, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/hard_carbon")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:hard_carbon_alloy")
+            .build();
+    public static final Material HASTELLOY = nuclearMetal("hastelloy", 0x7D868A, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/hastelloy")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:hastelloy_alloy")
+            .build();
+    public static final Material HSLA_STEEL = nuclearMetal("hsla_steel", 0x746BA0, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/hsla_steel")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:hsla_steel_alloy")
+            .build();
+    public static final Material LEAD_PLATINUM = nuclearMetal("lead_platinum", 0x3F5B60, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/lead_platinum")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:lead_platinum_alloy")
+            .build();
+    public static final Material LITHIUM_MANGANESE_DIOXIDE = nuclearMetal("lithium_manganese_dioxide", 0x5B5B5B, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/lithium_manganese_dioxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:lithium_manganese_dioxide_alloy")
+            .build();
+    public static final Material MAGNESIUM_DIBORIDE = nuclearMetal("magnesium_diboride", 0x110F08, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/magnesium_diboride")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:magnesium_diboride_alloy")
+            .build();
+    public static final Material SHIBUICHI = nuclearMetal("shibuichi", 0x9D9894, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/shibuichi")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:shibuichi_alloy")
+            .build();
+    public static final Material SIC_SIC_CMC = nuclearMetal("sic_sic_cmc", 0x575349, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/sic_sic_cmc")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:sic_sic_cmc_alloy")
+            .singularityCost(250)
+            .build();
+    public static final Material SILICON_CARBIDE = nuclearMetal("silicon_carbide", 0x555147, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/silicon_carbide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:silicon_carbide_alloy")
+            .build();
+    public static final Material THERMOCONDUCTING = nuclearMetal("thermoconducting", 0x434C2F, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/thermoconducting")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:thermoconducting_alloy")
+            .build();
+    public static final Material TIN_SILVER = nuclearMetal("tin_silver", 0xCACAE2, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/tin_silver")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:tin_silver_alloy")
+            .build();
+    public static final Material TOUGH = nuclearMetal("tough", 0x130D1C, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/tough")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:tough_alloy")
+            .build();
+    public static final Material ZIRCALOY = nuclearMetal("zircaloy", 0xB9B9AF, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/zircaloy")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:zircaloy_alloy")
+            .build();
+    public static final Material ZIRCONIUM_MOLYBDENUM = nuclearMetal("zirconium_molybdenum", 0xC2C6D2, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/alloy/zirconium_molybdenum")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:zirconium_molybdenum_alloy")
+            .singularityCost(500)
+            .build();
+    public static final Material COBALT_OXIDE = nuclearMetal("cobalt_oxide", 0x487EA3, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/cobalt_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:cobalt_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:cobalt_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:cobalt_oxide_block")
+            .noSingularity()
+            .build();
+    public static final Material IRIDIUM_OXIDE = nuclearMetal("iridium_oxide", 0x372B3E, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/iridium_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:iridium_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:iridium_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:iridium_oxide_block")
+            .noSingularity()
+            .build();
+    public static final Material MANGANESE_OXIDE = nuclearMetal("manganese_oxide", 0x577256, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/manganese_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:manganese_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:manganese_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:manganese_oxide_block")
+            .build();
+    public static final Material MANGANESE_DIOXIDE = nuclearMetal("manganese_dioxide", 0x221C19, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/manganese_dioxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:manganese_dioxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:manganese_dioxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:manganese_dioxide_block")
+            .build();
+    public static final Material NICKEL_OXIDE = nuclearMetal("nickel_oxide", 0x39503F, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/nickel_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:nickel_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:nickel_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:nickel_oxide_block")
+            .singularityCost(750)
+            .build();
+    public static final Material RUTHENIUM_OXIDE = nuclearMetal("ruthenium_oxide", 0x273835, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/ruthenium_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:ruthenium_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:ruthenium_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:ruthenium_oxide_block")
+            .noSingularity()
+            .build();
+    public static final Material TIN_OXIDE = nuclearMetal("tin_oxide", 0xC0B099, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/tin_oxide")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:tin_oxide_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:tin_oxide_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:tin_oxide_block")
+            .build();
+    public static final Material ZIRCONIA = nuclearMetal("zirconia", 0xF48181, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/zirconia")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:zirconia_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:zirconia_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:zirconia_block")
+            .build();
+    public static final Material GRAPHITE = nuclearMetal("graphite", 0x222222, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/ingot/graphite")
+            .existingItem(TagPrefix.INGOT, "nuclearcraftneohaul:graphite_ingot")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:graphite_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:graphite_block")
+            .build();
+    public static final Material BORON_ARSENIDE = nuclearGem("boron_arsenide", 0x9E9D89, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/boron_arsenide")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:boron_arsenide_gem")
+            .singularityCost(750)
+            .build();
+    public static final Material BORON_NITRIDE = nuclearGem("boron_nitride", 0x7D9D75, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/boron_nitride")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:boron_nitride_gem")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:boron_nitride_gem_dust")
+            .singularityCost(750)
+            .build();
+    public static final Material CAROBBIITE = nuclearGem("carobbiite", 0xA4AC57, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/carobbiite")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:carobbiite_gem")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:carobbiite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material FLUORITE = nuclearGem("fluorite", 0x83A28B, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/fluorite")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:fluorite_gem")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:fluorite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material RHODOCHROSITE = nuclearGem("rhodochrosite", 0xC04F59, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/rhodochrosite")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:rhodochrosite_gem")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:rhodochrosite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material SILICON = nuclearGem("silicon", 0x6B6B6B, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/silicon")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:silicon_gem")
+            .build();
+    public static final Material VILLIAUMITE = nuclearGem("villiaumite", 0xAB6E5C, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/villiaumite")
+            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:villiaumite_gem")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:villiaumite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material ARSENIC = nuclearDust("arsenic", 0x808374, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem_dust/arsenic")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:arsenic_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material BARITE = nuclearDust("barite", 0xC3B28E, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem_dust/barite")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:barite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material BISMUTH = nuclearDust("bismuth", 0xA29E9E, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/fission_dust/bismuth")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:bismuth_dust")
+            .singularityCost(500)
+            .build();
+    public static final Material DYSPRHOLMINITE = nuclearDust("dysprholminite", 0x443413, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem_dust/dysprholminite")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:dysprholminite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material MOLYBDENUM = nuclearDust("molybdenum", 0xBBC4E4, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/fission_dust/molybdenum")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:molybdenum_dust")
+            .existingItem(TagPrefix.BLOCK, "nuclearcraftneohaul:molybdenum_block")
+            .singularityCost(500)
+            .build();
+    public static final Material NICHROMITE = nuclearDust("nichromite", 0x141F11, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem_dust/nichromite")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:nichromite_gem_dust")
+            .noSingularity()
+            .build();
+    public static final Material POLONIUM = nuclearDust("polonium", 0x668782, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/fission_dust/polonium")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:polonium_dust")
+            .singularityCost(500)
+            .build();
+    public static final Material RADIUM = nuclearDust("radium", 0x786985, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/fission_dust/radium")
+            .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:radium_dust")
+            .singularityCost(500)
+            .build();
+
+    public static final Material BARIUM = nuclearMetal("barium", 0x393939, MaterialGroups.QMD, "qmd:item/materials/ingot/barium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_barium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_barium")
+            .singularityCost(500)
+            .build();
+    public static final Material CALCIUM = nuclearMetal("calcium", 0xE4E1C8, MaterialGroups.QMD, "qmd:item/materials/ingot/calcium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_calcium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_calcium")
+            .singularityCost(750)
+            .build();
+    public static final Material CHROMIUM = nuclearMetal("chromium", 0xB6B6B6, MaterialGroups.QMD, "qmd:item/materials/ingot/chromium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_chromium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_chromium")
+            .singularityCost(750)
+            .infusion("gold", 0xC8CDD2)
+            .build();
+    public static final Material HAFNIUM = nuclearMetal("hafnium", 0x867575, MaterialGroups.QMD, "qmd:item/materials/ingot/hafnium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_hafnium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_hafnium")
+            .singularityCost(750)
+            .build();
+    public static final Material NEODYMIUM = nuclearMetal("neodymium", 0x8B919C, MaterialGroups.QMD, "qmd:item/materials/ingot/neodymium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_neodymium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_neodymium")
+            .singularityCost(500)
+            .build();
+    public static final Material POTASSIUM = nuclearMetal("potassium", 0xBAC603, MaterialGroups.QMD, "qmd:item/materials/ingot/potassium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_potassium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_potassium")
+            .singularityCost(750)
+            .build();
+    public static final Material SODIUM = nuclearMetal("sodium", 0xBA7D80, MaterialGroups.QMD, "qmd:item/materials/ingot/sodium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_sodium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_sodium")
+            .singularityCost(750)
+            .build();
+    public static final Material STRONTIUM = nuclearMetal("strontium", 0xB7BF81, MaterialGroups.QMD, "qmd:item/materials/ingot/strontium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_strontium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_strontium")
+            .singularityCost(500)
+            .build();
+    public static final Material YTTRIUM = nuclearMetal("yttrium", 0xA89D5E, MaterialGroups.QMD, "qmd:item/materials/ingot/yttrium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_yttrium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_yttrium")
+            .singularityCost(500)
+            .build();
+    public static final Material NICHROME = nuclearMetal("nichrome", 0x4F544A, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_nichrome")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_nichrome")
+            .singularityCost(750)
+            .build();
+    public static final Material NIOBIUM_TIN = nuclearMetal("niobium_tin", 0xB9B9BD, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_niobium_tin")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_niobium_tin")
+            .build();
+    public static final Material NIOBIUM_TITANIUM = nuclearMetal("niobium_titanium", 0x6A5164, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_niobium_titanium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_niobium_titanium")
+            .build();
+    public static final Material OSMIRIDIUM = nuclearMetal("osmiridium", 0xABBCE4, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_osmiridium")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_osmiridium")
+            .build();
+    public static final Material STAINLESS_STEEL = nuclearMetal("stainless_steel", 0xADBABB, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_stainless_steel")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_stainless_steel")
+            .build();
+    public static final Material SUPER_ALLOY = nuclearMetal("super_alloy", 0x60575A, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_super_alloy")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_super_alloy")
+            .singularityCost(750)
+            .build();
+    public static final Material TUNGSTEN_CARBIDE = nuclearMetal("tungsten_carbide", 0x212622, MaterialGroups.QMD, "qmd:item/materials/alloy/ingot_tungsten_carbide")
+            .existingItem(TagPrefix.INGOT, "qmd:ingot_tungsten_carbide")
+            .build();
+    public static final Material ERBIUM = nuclearDust("erbium", 0x8AA975, MaterialGroups.QMD, "qmd:item/materials/dust/erbium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_erbium")
+            .singularityCost(500)
+            .build();
+    public static final Material IODINE = nuclearDust("iodine", 0x6D00A6, MaterialGroups.QMD, "qmd:item/materials/dust/iodine")
+            .existingItem(TagPrefix.DUST, "qmd:dust_iodine")
+            .singularityCost(750)
+            .build();
+    public static final Material TERBIUM = nuclearDust("terbium", 0x7CB7A9, MaterialGroups.QMD, "qmd:item/materials/dust/terbium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_terbium")
+            .noSingularity()
+            .build();
+    public static final Material YTTERBIUM = nuclearDust("ytterbium", 0x6E3E49, MaterialGroups.QMD, "qmd:item/materials/dust/ytterbium")
+            .existingItem(TagPrefix.DUST, "qmd:dust_ytterbium")
+            .singularityCost(500)
+            .build();
+
     private Materials() {
     }
 
@@ -608,6 +949,52 @@ public final class Materials {
                         TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
                 .existingItem(TagPrefix.INGOT, "industrial_core:" + name + "_ingot")
                 .paletteTexture("industrial_core:item/" + name + "_ingot");
+    }
+
+    private static Material.Builder chemical(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST);
+    }
+
+    private static Material.Builder vanillaDust(String name, int color) {
+        return Material.builder(name)
+                .color(color)
+                .group(MaterialGroups.VANILLA)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST)
+                .displayItem("minecraft:" + name)
+                .paletteTexture("minecraft:block/" + name);
+    }
+
+    private static Material.Builder nuclearMetal(String name, int color, MaterialGroup group, String texture) {
+        return Material.builder(name)
+                .color(color)
+                .iconSet(IconSet.METALLIC)
+                .group(group)
+                .prefixes(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE, TagPrefix.BLOCK)
+                .paletteTexture(texture)
+                .restyleExisting(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST);
+    }
+
+    private static Material.Builder nuclearGem(String name, int color, MaterialGroup group, String texture) {
+        return Material.builder(name)
+                .color(color)
+                .iconSet(IconSet.METALLIC)
+                .group(group)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                        TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+                .paletteTexture(texture)
+                .restyleExisting(TagPrefix.DUST);
+    }
+
+    private static Material.Builder nuclearDust(String name, int color, MaterialGroup group, String texture) {
+        return Material.builder(name)
+                .color(color)
+                .group(group)
+                .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST)
+                .paletteTexture(texture)
+                .restyleExisting(TagPrefix.DUST);
     }
 
     private static Material.Builder metal(String name, int color) {

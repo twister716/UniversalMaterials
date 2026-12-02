@@ -44,7 +44,16 @@ public final class MekanismRecipes {
             new Alloy("constantan", "nickel", "copper", 1, 2),
             new Alloy("electrum", "mekanism:gold", "silver", 1, 2),
             new Alloy("pulsating_alloy", "ender_pearl", "iron", 1, 2),
-            new Alloy("vivid_alloy", "ender_pearl", "energetic_silver", 1, 1)
+            new Alloy("vivid_alloy", "ender_pearl", "energetic_silver", 1, 1),
+            new Alloy("hard_carbon", "mekanism:diamond", "graphite", 1, 2),
+            new Alloy("silicon_carbide", "mekanism:carbon", "silicon", 1, 2),
+            new Alloy("tungsten_carbide", "mekanism:carbon", "tungsten", 1, 2),
+            new Alloy("zircaloy", "mekanism:tin", "zirconium", 7, 8),
+            new Alloy("niobium_tin", "mekanism:tin", "niobium", 3, 4),
+            new Alloy("nichrome", "nickel", "chromium", 1, 2),
+            new Alloy("ferroboron", "boron", "steel", 1, 2),
+            new Alloy("stainless_steel", "chromium", "steel", 5, 6),
+            new Alloy("magnesium_diboride", "boron", "magnesium", 1, 3, 20)
     );
     private static final int CHEMICAL_PER_INFUSION = 10;
     private static final int CHEMICAL_FROM_ENRICHED = 80;
@@ -190,17 +199,19 @@ public final class MekanismRecipes {
             if (chemical.isEmpty()) {
                 continue;
             }
-            Optional<Item> output = material(alloy.output()).map(material -> targets.getOrDefault(material, Map.of()).get(TagPrefix.INGOT));
-            if (output.isEmpty() || existing.contains(output.get())) {
+            Map<TagPrefix, Item> outputs = material(alloy.output()).map(material -> targets.getOrDefault(material, Map.of())).orElse(Map.of());
+            Item ingot = outputs.get(TagPrefix.INGOT);
+            if (ingot == null || existing.contains(ingot)) {
                 continue;
             }
             for (TagPrefix form : List.of(TagPrefix.INGOT, TagPrefix.DUST)) {
                 Optional<Material> input = material(alloy.input()).filter(material -> targets.getOrDefault(material, Map.of()).containsKey(form));
-                if (input.isEmpty()) {
+                Optional<Item> output = Optional.ofNullable(outputs.get(form));
+                if (input.isEmpty() || output.isEmpty()) {
                     continue;
                 }
                 JsonObject chemicalInput = new JsonObject();
-                chemicalInput.addProperty("amount", CHEMICAL_PER_INFUSION);
+                chemicalInput.addProperty("amount", alloy.chemicalAmount());
                 chemicalInput.addProperty("chemical", chemical.get());
                 JsonObject recipe = new JsonObject();
                 recipe.addProperty("type", "mekanism:metallurgic_infusing");
@@ -208,7 +219,7 @@ public final class MekanismRecipes {
                 recipe.add("item_input", RecipeJson.tag(form.tagId(input.get()).toString(), alloy.inputCount()));
                 recipe.add("output", RecipeJson.stack(output.get(), alloy.outputCount()));
                 recipe.addProperty("per_tick_usage", false);
-                recipes.put(UniMats.id("mekanism/" + alloy.output() + "/ingot/from_infusing_" + form.getId().getPath()), recipe);
+                recipes.put(UniMats.id("mekanism/" + alloy.output() + "/" + form.getId().getPath() + "/from_infusing"), recipe);
                 count++;
             }
         }
@@ -230,7 +241,10 @@ public final class MekanismRecipes {
         return recipe;
     }
 
-    private record Alloy(String output, String chemical, String input, int inputCount, int outputCount) {
+    private record Alloy(String output, String chemical, String input, int inputCount, int outputCount, int chemicalAmount) {
+        private Alloy(String output, String chemical, String input, int inputCount, int outputCount) {
+            this(output, chemical, input, inputCount, outputCount, CHEMICAL_PER_INFUSION);
+        }
     }
 
     private static JsonObject groundVariant(JsonObject template, String groundTag, String output) {

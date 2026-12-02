@@ -1,5 +1,7 @@
 package io.github.twister716.unimats.client.texture;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.IconSet;
 import io.github.twister716.unimats.api.material.Material;
@@ -16,6 +18,8 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -156,6 +160,29 @@ public final class BaseTextures {
             UniMats.LOGGER.error("Failed to read texture metadata {}", path.get(), e);
             return Optional.empty();
         }
+    }
+
+    /**
+     * Reads the first layer texture of another mod's item model, e.g. "nuclearcraftneohaul:item/ingot/boron".
+     */
+    public static Optional<ResourceLocation> readModItemTexture(ResourceLocation item) {
+        Optional<Path> model = Platform.INSTANCE.getModSources().stream()
+                .filter(source -> source.modId().equals(item.getNamespace()))
+                .findFirst()
+                .map(source -> source.root().resolve("assets/" + item.getNamespace() + "/models/item/" + item.getPath() + ".json"))
+                .filter(Files::exists);
+        if (model.isEmpty()) {
+            return Optional.empty();
+        }
+        try (Reader reader = Files.newBufferedReader(model.get(), StandardCharsets.UTF_8)) {
+            JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+            if (json.get("textures") instanceof JsonObject textures && textures.has("layer0")) {
+                return Optional.ofNullable(ResourceLocation.tryParse(textures.get("layer0").getAsString()));
+            }
+        } catch (IOException | RuntimeException e) {
+            UniMats.LOGGER.error("Failed to read item model {}", model.get(), e);
+        }
+        return Optional.empty();
     }
 
     private static Optional<Path> modTexturePath(String modId, String path) {

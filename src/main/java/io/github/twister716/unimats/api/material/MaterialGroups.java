@@ -48,6 +48,14 @@ public final class MaterialGroups {
             .withGradient(0xFFFFFF, 0x1A3A4C)
             .withCosmicBanner()
             .withRainbowText();
+    public static final MaterialGroup NUCLEARCRAFT = MaterialGroup.ofMod("nuclearcraftneohaul")
+            .withIcon("nuclearcraftneohaul:geiger_counter")
+            .withTextColor(0x5AC83C, 0x1A3A12)
+            .withGradient(0xFFFFFF, 0x6CD24A);
+    public static final MaterialGroup QMD = MaterialGroup.ofMod("qmd")
+            .withIcon("qmd:accelerator_ion_source_basic")
+            .withTextColor(0x3C8CDC, 0x0E2A46)
+            .withGradient(0xFFFFFF, 0x4A9AE8);
 
     private MaterialGroups() {
     }

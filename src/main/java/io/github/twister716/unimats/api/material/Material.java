@@ -29,6 +29,7 @@ public final class Material {
     private final Set<MaterialFlag> flags;
     private final Map<TagPrefix, ResourceLocation> externalModels;
     private final Map<TagPrefix, ResourceLocation> existingItems;
+    private final Set<TagPrefix> restyledPrefixes;
     private final Map<TagPrefix, List<ResourceLocation>> aliases;
     private final List<ResourceLocation> byproducts;
     @Nullable
@@ -69,6 +70,7 @@ public final class Material {
         this.flags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.flags));
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
         this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
+        this.restyledPrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.restyledPrefixes));
         this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
@@ -183,6 +185,13 @@ public final class Material {
         return displayItems;
     }
 
+    /**
+     * Prefixes whose existing items from other mods are redrawn in Universal Materials' shapes.
+     */
+    public Set<TagPrefix> getRestyledPrefixes() {
+        return restyledPrefixes;
+    }
+
     public Optional<ResourceLocation> getPaletteTexture() {
         return Optional.ofNullable(paletteTexture);
     }
@@ -260,6 +269,7 @@ public final class Material {
         private final Set<MaterialFlag> flags = new LinkedHashSet<>();
         private final Map<TagPrefix, ResourceLocation> externalModels = new LinkedHashMap<>();
         private final Map<TagPrefix, ResourceLocation> existingItems = new LinkedHashMap<>();
+        private final Set<TagPrefix> restyledPrefixes = new LinkedHashSet<>();
         private final Map<TagPrefix, List<ResourceLocation>> aliases = new LinkedHashMap<>();
         private final List<ResourceLocation> byproducts = new ArrayList<>();
         @Nullable
@@ -353,6 +363,15 @@ public final class Material {
         public Builder existingItem(TagPrefix prefix, String item) {
             this.prefixes.add(prefix);
             this.existingItems.put(prefix, UniMats.parse(item));
+            return this;
+        }
+
+        /**
+         * Redraws the textures of this material's existing items for the given prefixes in Universal Materials' shapes,
+         * keeping their original colors. The original textures are only read at runtime and never bundled.
+         */
+        public Builder restyleExisting(TagPrefix... prefixes) {
+            Collections.addAll(this.restyledPrefixes, prefixes);
             return this;
         }
 

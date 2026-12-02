@@ -9,6 +9,7 @@ import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.actuallyadditions.ActuallyAdditionsRecipes;
+import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
 import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
 import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
@@ -87,6 +88,9 @@ public final class RecipeGenerator {
             }
             if (ActuallyAdditionsRecipes.isLoaded()) {
                 ActuallyAdditionsRecipes.generate(recipes, targets, generator.map);
+            }
+            if (NuclearcraftRecipes.isLoaded()) {
+                NuclearcraftRecipes.generate(recipes, targets, generator.map);
             }
             if (MekanismCompat.isLoaded()) {
                 MekanismRecipes.generate(recipes, targets);

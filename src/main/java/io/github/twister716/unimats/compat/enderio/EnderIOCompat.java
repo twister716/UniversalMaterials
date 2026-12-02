@@ -167,7 +167,7 @@ public final class EnderIOCompat {
             }
         });
         int count = 0;
-        for (Alloys.Alloy alloy : Alloys.ALL) {
+        for (Alloys.Alloy alloy : Alloys.all(recipes, targets, map)) {
             Optional<Material> material = Material.get(UniMats.id(alloy.output()));
             Item ingot = material.map(found -> targets.getOrDefault(found, Map.of()).get(TagPrefix.INGOT)).orElse(null);
             if (ingot == null || existing.contains(ingot)) {

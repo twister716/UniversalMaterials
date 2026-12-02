@@ -1,10 +1,22 @@
 package io.github.twister716.unimats.recipe;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.unification.UnificationMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class Alloys {
     public static final List<Alloy> ALL = List.of(
@@ -22,8 +34,87 @@ public final class Alloys {
             Alloy.of("azure_electrum", 3, ordered("c:ingots/azure_silver", 9, "c:ingots/gold", 2, "c:ender_pearls", 1))
     );
     private static final String ITEM_PREFIX = "item:";
+    private static final String NUCLEARCRAFT_ALLOY_FURNACE = "nuclearcraftneohaul:alloy_furnace_recipe";
 
     private Alloys() {
+    }
+
+    /**
+     * The built-in alloys, followed by alloys of Universal Materials materials taken from Nuclearcraft's alloy furnace.
+     */
+    public static List<Alloy> all(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
+        Map<Item, Material> ingots = new HashMap<>();
+        targets.forEach((material, items) -> {
+            Item ingot = items.get(TagPrefix.INGOT);
+            if (ingot != null) {
+                ingots.put(ingot, material);
+            }
+        });
+        List<String> builtIn = ALL.stream().map(Alloy::output).toList();
+        Map<String, Alloy> found = new LinkedHashMap<>();
+        for (JsonElement element : recipes.values()) {
+            if (!RecipeJson.isType(element, NUCLEARCRAFT_ALLOY_FURNACE)) {
+                continue;
+            }
+            JsonObject recipe = element.getAsJsonObject();
+            Optional<Material> material = product(recipe, map).map(ingots::get);
+            Optional<Map<String, Integer>> inputs = inputs(recipe, map);
+            if (material.isEmpty() || inputs.isEmpty() || builtIn.contains(material.get().getName())) {
+                continue;
+            }
+            int count = recipe.getAsJsonArray("itemProducts").get(0).getAsJsonObject().get("count").getAsInt();
+            Alloy alloy = found.computeIfAbsent(material.get().getName(), name -> new Alloy(name, count, new ArrayList<>()));
+            if (alloy.count() == count && !alloy.variants().contains(inputs.get())) {
+                alloy.variants().add(inputs.get());
+            }
+        }
+        List<Alloy> all = new ArrayList<>(ALL);
+        all.addAll(found.values());
+        return all;
+    }
+
+    private static Optional<Item> product(JsonObject recipe, UnificationMap map) {
+        if (!(recipe.get("itemProducts") instanceof JsonArray products) || products.size() != 1
+                || !(products.get(0) instanceof JsonObject product) || !(product.get("ingredient") instanceof JsonObject ingredient)
+                || !(ingredient.get("item") instanceof JsonPrimitive id)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(ResourceLocation.tryParse(id.getAsString()))
+                .flatMap(BuiltInRegistries.ITEM::getOptional)
+                .map(item -> map.getTarget(item).orElse(item));
+    }
+
+    private static Optional<Map<String, Integer>> inputs(JsonObject recipe, UnificationMap map) {
+        if (!(recipe.get("itemIngredients") instanceof JsonArray ingredients) || recipe.has("fluidIngredients")) {
+            return Optional.empty();
+        }
+        Map<String, Integer> inputs = new LinkedHashMap<>();
+        for (JsonElement element : ingredients) {
+            if (!(element instanceof JsonObject input) || !(input.get("count") instanceof JsonPrimitive count)) {
+                return Optional.empty();
+            }
+            JsonElement ingredient = input.get("ingredient");
+            if (ingredient instanceof JsonArray options && !options.isEmpty()) {
+                ingredient = options.get(0);
+            }
+            Optional<String> key = key(ingredient, map);
+            if (key.isEmpty()) {
+                return Optional.empty();
+            }
+            inputs.merge(key.get(), count.getAsInt(), Integer::sum);
+        }
+        return inputs.isEmpty() ? Optional.empty() : Optional.of(inputs);
+    }
+
+    private static Optional<String> key(JsonElement ingredient, UnificationMap map) {
+        Optional<String> tag = RecipeJson.inputTag(ingredient, map);
+        if (tag.isPresent()) {
+            return tag;
+        }
+        if (ingredient instanceof JsonObject object && object.get("item") instanceof JsonPrimitive item) {
+            return Optional.of(ITEM_PREFIX + item.getAsString());
+        }
+        return Optional.empty();
     }
 
     /**
