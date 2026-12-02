@@ -931,7 +931,7 @@ public final class Materials {
     public static final Material DURATIUM = oritechMetal("duratium", 0x322346)
             .existingItem(TagPrefix.DUST, "oritech:duratium_dust")
             .existingItem(TagPrefix.BLOCK, "oritech:duratium_block")
-            .grindingBall(1.5F, 1.5F, 250000, 1.2F)
+            .grindingBall(1.8F, 1.8F, 320000, 1.3F)
             .build();
     public static final Material ENERGITE = oritechMetal("energite", 0xD64AFC)
             .existingItem(TagPrefix.DUST, "oritech:energite_dust")
@@ -1053,7 +1053,8 @@ public final class Materials {
                 .group(MaterialGroups.VANILLA)
                 .prefixes(TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST)
                 .displayItem("minecraft:" + name)
-                .paletteTexture("minecraft:block/" + name);
+                .paletteTexture("minecraft:block/" + name)
+                .noSingularity();
     }
 
     private static Material.Builder nuclearMetal(String name, int color, MaterialGroup group, String texture) {

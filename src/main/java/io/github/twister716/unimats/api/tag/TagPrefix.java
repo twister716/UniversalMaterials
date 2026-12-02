@@ -62,6 +62,7 @@ public final class TagPrefix {
             .oreRelated()
             .requiresMod("mekanism", "oritech")
             .creativeGroup(UniMats.id("mekanism"))
+            .creativeGroup(UniMats.id("oritech"))
             .parentTag(UniMats.id("mekanism", "clumps"))
             .externalTexture(new ExternalTexture("mekanism", "item/clump_%s", "iron", false))
             .externalTexture(new ExternalTexture("oritech", "item/%s_clump", "iron", false))
@@ -123,8 +124,7 @@ public final class TagPrefix {
     private final List<String> requiredMods;
     private final List<ExternalTexture> externalTextures;
     private final List<String> keptMods;
-    @Nullable
-    private final ResourceLocation creativeGroup;
+    private final List<ResourceLocation> creativeGroups;
     private final List<ResourceLocation> parentTags;
     @Nullable
     private final TagPrefix addedWith;
@@ -143,7 +143,7 @@ public final class TagPrefix {
         this.requiredMods = List.copyOf(builder.requiredMods);
         this.externalTextures = List.copyOf(builder.externalTextures);
         this.keptMods = List.copyOf(builder.keptMods);
-        this.creativeGroup = builder.creativeGroup;
+        this.creativeGroups = List.copyOf(builder.creativeGroups);
         this.parentTags = List.copyOf(builder.parentTags);
         this.addedWith = builder.addedWith;
         this.needs = builder.needs;
@@ -284,8 +284,18 @@ public final class TagPrefix {
         return externalTextures.stream().filter(texture -> Platform.INSTANCE.isModLoaded(texture.modId())).findFirst();
     }
 
+    /**
+     * The first creative tab group set for this prefix.
+     */
     public Optional<ResourceLocation> getCreativeGroup() {
-        return Optional.ofNullable(creativeGroup);
+        return creativeGroups.stream().findFirst();
+    }
+
+    /**
+     * Creative tab groups in order of preference; the first one whose mod is loaded is used.
+     */
+    public List<ResourceLocation> getCreativeGroups() {
+        return creativeGroups;
     }
 
     public List<ResourceLocation> getParentTags() {
@@ -332,8 +342,7 @@ public final class TagPrefix {
         private final List<String> requiredMods = new ArrayList<>();
         private final List<ExternalTexture> externalTextures = new ArrayList<>();
         private final List<String> keptMods = new ArrayList<>();
-        @Nullable
-        private ResourceLocation creativeGroup;
+        private final List<ResourceLocation> creativeGroups = new ArrayList<>();
         private final List<ResourceLocation> parentTags = new ArrayList<>();
         @Nullable
         private TagPrefix addedWith;
@@ -407,10 +416,10 @@ public final class TagPrefix {
 
         /**
          * Shows items of this prefix in the given material group of the creative tab,
-         * instead of the material's own group.
+         * instead of the material's own group. Call again to add fallback groups.
          */
         public Builder creativeGroup(ResourceLocation group) {
-            this.creativeGroup = group;
+            this.creativeGroups.add(group);
             return this;
         }
 

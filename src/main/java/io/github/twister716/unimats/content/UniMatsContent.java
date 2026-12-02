@@ -138,8 +138,10 @@ public final class UniMatsContent {
     }
 
     private static MaterialGroup getCreativeGroup(Material material, TagPrefix prefix) {
-        return prefix.getCreativeGroup().flatMap(MaterialGroup::get)
+        return prefix.getCreativeGroups().stream()
+                .flatMap(id -> MaterialGroup.get(id).stream())
                 .filter(group -> group.getModId().map(Platform.INSTANCE::isModLoaded).orElse(true))
+                .findFirst()
                 .orElse(material.getGroup());
     }
 
