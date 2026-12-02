@@ -14,12 +14,13 @@ Unifies and complements materials across tech and magic mods.
 - **Mod integrations**: ore processing and machine recipes for every material in supported mods.
 - **Filling the gaps**: alloys in every alloy machine, more Mekanism infusing alloys, and interchangeable ingredients such as charcoal dust in place of coal dust.
 - **Creative tab**: materials are grouped by Vanilla, General, Integration and each supported mod.
+- **Avaritia singularities** (optional): singularities for materials, combined into one singularity per group on the way to the Eternal Singularity. Configurable as NORMAL, HARD or OFF.
 
 ## Supported mods (optional)
 
 | Mod | Status |
 |---|---|
-| Actually Additions | 🚧 Planned |
+| Actually Additions | ✅ Supported |
 | Ad Astra | 🚧 Planned |
 | AE2 (Applied Energistics 2) | 🚧 Planned |
 | Astral Sorcery | 🚧 Planned |
@@ -37,8 +38,9 @@ Unifies and complements materials across tech and magic mods.
 | NTM Continuum | 🚧 Planned |
 | Nuclearcraft Neohaul | 🚧 Planned |
 | Oritech | 🚧 Planned |
-| Re: Avaritia | 🚧 Planned |
+| Re: Avaritia | ✅ Supported |
 | Replication | 🚧 Planned |
+| Silent Gear | ✅ Supported |
 | Thaumaturge | 🚧 Planned |
 | Voltex | ✅ Supported |
 
@@ -51,6 +53,7 @@ Much of the code was written with the help of AI (Claude). The design, textures,
 ## Credits
 
 - The grinding ball base texture is derived from [Ender IO](https://github.com/Team-EnderIO/EnderIO) (CC0).
+- Textures for the Re: Avaritia materials and singularities are made at runtime from [Re: Avaritia](https://github.com/Nova-Committee/Re-Avaritia)'s assets (CC BY-NC-SA 4.0); they are not included in this mod.
 - Built with [Stonecutter](https://stonecutter.kikugie.dev/) for multiple Minecraft versions and mod loaders.
 
 ## License
@@ -73,12 +76,13 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 - **Mod連携**：対応Modの機械で、すべての素材の鉱石処理や加工ができるようにします。
 - **すき間を埋める**：どの合金炉でも作れる合金、Mekanismの吹き込みで作れる合金の追加、石炭の粉の代わりに木炭の粉が使えるなどの材料の互換。
 - **クリエイティブタブ**：バニラ・一般・統合・各Mod連携のグループに分けて並べます。
+- **Avaritiaのシンギュラリティ**（任意）：素材のシンギュラリティを追加し、グループごとのシンギュラリティにまとめてからエターナルシンギュラリティへつなげます。ConfigでNORMAL・HARD・OFFを選べます。
 
 ### 対応Mod（任意）
 
 | Mod | 状態 |
 |---|---|
-| Actually Additions | 🚧 対応予定 |
+| Actually Additions | ✅ 対応済み |
 | Ad Astra | 🚧 対応予定 |
 | AE2 (Applied Energistics 2) | 🚧 対応予定 |
 | Astral Sorcery | 🚧 対応予定 |
@@ -96,8 +100,9 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 | NTM Continuum | 🚧 対応予定 |
 | Nuclearcraft Neohaul | 🚧 対応予定 |
 | Oritech | 🚧 対応予定 |
-| Re: Avaritia | 🚧 対応予定 |
+| Re: Avaritia | ✅ 対応済み |
 | Replication | 🚧 対応予定 |
+| Silent Gear | ✅ 対応済み |
 | Thaumaturge | 🚧 対応予定 |
 | Voltex | ✅ 対応済み |
 
@@ -110,6 +115,7 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 ### クレジット
 
 - 粉砕用ボールのベーステクスチャは、[Ender IO](https://github.com/Team-EnderIO/EnderIO)（CC0）をもとにしています。
+- Re: Avaritiaの素材とシンギュラリティのテクスチャは、[Re: Avaritia](https://github.com/Nova-Committee/Re-Avaritia) のアセット（CC BY-NC-SA 4.0）からゲーム起動時に作っています。このModには含まれていません。
 - 複数のMinecraftバージョン・Modローダーへの対応には [Stonecutter](https://stonecutter.kikugie.dev/) を使っています。
 
 ### ライセンス
