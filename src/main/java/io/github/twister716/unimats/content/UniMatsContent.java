@@ -9,6 +9,7 @@ import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -137,28 +138,43 @@ public final class UniMatsContent {
     }
 
     private static MaterialGroup getCreativeGroup(Material material, TagPrefix prefix) {
-        return prefix.getCreativeGroup().flatMap(MaterialGroup::get).orElse(material.getGroup());
+        return prefix.getCreativeGroup().flatMap(MaterialGroup::get)
+                .filter(group -> group.getModId().map(Platform.INSTANCE::isModLoaded).orElse(true))
+                .orElse(material.getGroup());
     }
 
+    /**
+     * The group's own materials come first, then parts of other materials shown in this group, sorted by part.
+     */
     public static List<Item> getOrderedItems(MaterialGroup group) {
         List<Item> result = new ArrayList<>();
         for (Material material : Material.all()) {
-            Map<TagPrefix, Item> items = ITEMS.getOrDefault(material, Map.of());
+            if (material.getGroup() != group) {
+                continue;
+            }
             for (TagPrefix prefix : TagPrefix.all()) {
-                if (prefix == TagPrefix.SINGULARITY || getCreativeGroup(material, prefix) != group) {
-                    continue;
-                }
-                Optional<Item> existing = material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional);
-                Item item = existing.orElse(items.get(prefix));
-                if (item != null) {
-                    result.add(item);
+                if (getCreativeGroup(material, prefix) == group) {
+                    creativeItem(material, prefix).ifPresent(result::add);
                 }
             }
-            if (material.getGroup() == group) {
-                material.getDisplayItems().forEach(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(result::add));
+            material.getDisplayItems().forEach(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(result::add));
+        }
+        for (TagPrefix prefix : TagPrefix.all()) {
+            for (Material material : Material.all()) {
+                if (material.getGroup() != group && getCreativeGroup(material, prefix) == group) {
+                    creativeItem(material, prefix).ifPresent(result::add);
+                }
             }
         }
         return result;
+    }
+
+    private static Optional<Item> creativeItem(Material material, TagPrefix prefix) {
+        if (prefix == TagPrefix.SINGULARITY) {
+            return Optional.empty();
+        }
+        return material.getExistingItem(prefix).flatMap(BuiltInRegistries.ITEM::getOptional)
+                .or(() -> Optional.ofNullable(ITEMS.getOrDefault(material, Map.of()).get(prefix)));
     }
 
     /**
@@ -244,17 +260,21 @@ public final class UniMatsContent {
         if (material.getExistingItem(prefix).isPresent()) {
             return false;
         }
-        if (prefix.getRequiredMod().filter(mod -> !Platform.INSTANCE.isModLoaded(mod)).isPresent()) {
+        if (!prefix.isRequiredModLoaded()) {
             return false;
         }
-        if (prefix.getRequiredMod().filter(MekanismCompat.MOD_ID::equals).isPresent() && MekanismCompat.isNative(material)) {
+        if ((prefix == TagPrefix.SMALL_CLUMP || prefix == TagPrefix.REFINED_GEM
+                || prefix == TagPrefix.CLUMP && !MekanismCompat.isLoaded()) && OritechRecipes.isNative(material)) {
+            return false;
+        }
+        if (prefix.getRequiredMods().contains(MekanismCompat.MOD_ID) && MekanismCompat.isNative(material)) {
             return false;
         }
         Optional<TagPrefix> needs = prefix.getNeeds();
         if (needs.isPresent() && material.getExistingItem(needs.get()).isEmpty() && !shouldRegister(material, needs.get())) {
             return false;
         }
-        boolean modForm = prefix.getRequiredMod().isPresent() && prefix.getAddedWith().isEmpty();
+        boolean modForm = !prefix.getRequiredMods().isEmpty() && prefix.getAddedWith().isEmpty();
         return registerAll || prefix.isOreRelated() || modForm
                 || isRequiredByProcessing(material, prefix) || MaterialDetector.isDetected(material, prefix);
     }

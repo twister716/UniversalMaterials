@@ -411,7 +411,8 @@ public final class Material {
             this.oreStyle = style;
             Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,
                     TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE,
-                    TagPrefix.CLUMP, TagPrefix.SHARD, TagPrefix.CRYSTAL, TagPrefix.DIRTY_DUST, TagPrefix.ORE_PEBBLES);
+                    TagPrefix.CLUMP, TagPrefix.SHARD, TagPrefix.CRYSTAL, TagPrefix.DIRTY_DUST, TagPrefix.ORE_PEBBLES,
+                    TagPrefix.SMALL_CLUMP, TagPrefix.REFINED_GEM, TagPrefix.RESOURCE_NODE);
             return this;
         }
 

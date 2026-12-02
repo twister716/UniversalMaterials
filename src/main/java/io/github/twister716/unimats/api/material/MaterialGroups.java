@@ -52,6 +52,10 @@ public final class MaterialGroups {
             .withIcon("nuclearcraftneohaul:geiger_counter")
             .withTextColor(0x5AC83C, 0x1A3A12)
             .withGradient(0xFFFFFF, 0x6CD24A);
+    public static final MaterialGroup ORITECH = MaterialGroup.ofMod("oritech")
+            .withIcon("oritech:pulverizer_block")
+            .withTextColor(0xD2780A, 0x4A2A04)
+            .withGradient(0xFFFFFF, 0xE8962E);
     public static final MaterialGroup QMD = MaterialGroup.ofMod("qmd")
             .withIcon("qmd:accelerator_ion_source_basic")
             .withTextColor(0x3C8CDC, 0x0E2A46)

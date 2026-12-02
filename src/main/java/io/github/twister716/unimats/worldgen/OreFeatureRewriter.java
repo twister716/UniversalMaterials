@@ -20,6 +20,9 @@ public final class OreFeatureRewriter {
             return json;
         }
         int before = replaced + removed;
+        if (UniMatsWorldgenConfig.get().getMode() != UniMatsWorldgenConfig.OreGenerationMode.KEEP && ResourceNodes.rewriteConfigured(json)) {
+            replaced++;
+        }
         switch (UniMatsWorldgenConfig.get().getMode()) {
             case INHERIT -> replace(json);
             case UNIMATS -> remove(json);
@@ -29,6 +32,11 @@ public final class OreFeatureRewriter {
         if (replaced + removed != before) {
             UniMats.LOGGER.debug("Rewrote ore feature {}", feature);
         }
+        return json;
+    }
+
+    public static JsonElement rewritePlaced(ResourceLocation feature, JsonElement json) {
+        ResourceNodes.rewritePlaced(feature, json);
         return json;
     }
 

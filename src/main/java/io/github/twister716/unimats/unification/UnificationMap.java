@@ -48,6 +48,9 @@ public final class UnificationMap {
                 if (variant.isPresent() && !ores.matches(BuiltInRegistries.ITEM.getKey(item), variant.get())) {
                     continue;
                 }
+                if (prefix.keepsItemsOf(BuiltInRegistries.ITEM.getKey(item).getNamespace())) {
+                    continue;
+                }
                 if (item != target) {
                     map.targets.put(item, target);
                     map.tags.put(item, tag);

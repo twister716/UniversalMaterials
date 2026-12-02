@@ -34,7 +34,7 @@ public final class MaterialDetector {
             for (TagPrefix prefix : material.getPrefixes()) {
                 String path = tagFilePath(material, prefix);
                 Set<String> itemMods = new HashSet<>();
-                if (prefix.getRequiredMod().isEmpty()) {
+                if (prefix.getRequiredMods().isEmpty()) {
                     material.getExistingItem(prefix).ifPresent(item -> itemMods.add(item.getNamespace()));
                     material.getAliases(prefix).forEach(item -> itemMods.add(item.getNamespace()));
                 }

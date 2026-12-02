@@ -21,6 +21,9 @@ public abstract class RegistryDataLoaderMixin {
         if (key.registry().equals(Registries.CONFIGURED_FEATURE.location())) {
             return OreFeatureRewriter.rewrite(key.location(), json);
         }
+        if (key.registry().equals(Registries.PLACED_FEATURE.location())) {
+            return OreFeatureRewriter.rewritePlaced(key.location(), json);
+        }
         return json;
     }
 

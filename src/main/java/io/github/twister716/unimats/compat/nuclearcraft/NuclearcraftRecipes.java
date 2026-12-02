@@ -12,6 +12,7 @@ import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -163,8 +164,7 @@ public final class NuclearcraftRecipes {
         if (!items.containsKey(prefix)) {
             return 0;
         }
-        JsonObject recipe = recipe(MELTER, prefix.tagId(material).toString(), 1, List.of());
-        recipe.remove("itemProducts");
+        JsonObject recipe = recipe(MELTER, prefix.tagId(material).toString(), 1, null);
         JsonObject ingredient = new JsonObject();
         ingredient.addProperty("fluid", fluid.toString());
         JsonObject product = new JsonObject();
@@ -185,7 +185,8 @@ public final class NuclearcraftRecipes {
     private static Set<String> inputTags(Map<ResourceLocation, JsonElement> recipes, String type, UnificationMap map) {
         Set<String> tags = new HashSet<>();
         for (JsonElement recipe : recipes.values()) {
-            if (RecipeJson.isType(recipe, type) && recipe.getAsJsonObject().get("itemIngredients") instanceof JsonArray inputs
+            if (RecipeJson.isType(recipe, type) && RecipeJson.conditionsMet(recipe.getAsJsonObject())
+                    && recipe.getAsJsonObject().get("itemIngredients") instanceof JsonArray inputs
                     && !inputs.isEmpty() && inputs.get(0) instanceof JsonObject first) {
                 JsonElement ingredient = first.get("ingredient");
                 if (ingredient instanceof JsonArray options) {
@@ -203,19 +204,20 @@ public final class NuclearcraftRecipes {
         return 1;
     }
 
-    private static JsonObject recipe(String type, String tag, int count, List<JsonObject> products) {
+    private static JsonObject recipe(String type, String tag, int count, @Nullable List<JsonObject> products) {
         JsonObject input = new JsonObject();
         input.addProperty("count", count);
         input.add("ingredient", RecipeJson.tag(tag));
         JsonArray inputs = new JsonArray();
         inputs.add(input);
-        JsonArray outputs = new JsonArray();
-        products.forEach(outputs::add);
-
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", type);
         recipe.add("itemIngredients", inputs);
-        recipe.add("itemProducts", outputs);
+        if (products != null) {
+            JsonArray outputs = new JsonArray();
+            products.forEach(outputs::add);
+            recipe.add("itemProducts", outputs);
+        }
         recipe.addProperty("powerModifier", 1.0);
         recipe.addProperty("radiation", 0.0);
         recipe.addProperty("timeModifier", 1.0);

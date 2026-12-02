@@ -2,10 +2,12 @@ package io.github.twister716.unimats.api.tag;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -56,7 +58,25 @@ public final class TagPrefix {
                     .requiresCorrectToolForDrops().sound(SoundType.STONE))
             .oreRelated()
             .build();
-    public static final TagPrefix CLUMP = mekanism("clump", "clumps/%s", "%s_clump");
+    public static final TagPrefix CLUMP = builder("clump", "clumps/%s", "%s_clump")
+            .oreRelated()
+            .requiresMod("mekanism", "oritech")
+            .creativeGroup(UniMats.id("mekanism"))
+            .parentTag(UniMats.id("mekanism", "clumps"))
+            .externalTexture(new ExternalTexture("mekanism", "item/clump_%s", "iron", false))
+            .externalTexture(new ExternalTexture("oritech", "item/%s_clump", "iron", false))
+            .keepItemsOf("oritech")
+            .build();
+    public static final TagPrefix SMALL_CLUMP = oritech("small_clump", "small_clumps/%s", "small_%s_clump", "item/small_%s_clump");
+    public static final TagPrefix REFINED_GEM = oritech("refined_gem", "refined_gems/%s", "refined_%s_gem", "item/%s_gem");
+    public static final TagPrefix RESOURCE_NODE = builder("resource_node", "resource_nodes/%s", "%s_resource_node")
+            .block(() -> BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK))
+            .oreRelated()
+            .oreGround(UniMats.id("minecraft", "textures/block/bedrock.png"))
+            .requiresMod("oritech")
+            .creativeGroup(UniMats.id("oritech"))
+            .parentTag(UniMats.id("oritech", "resource_nodes"))
+            .build();
     public static final TagPrefix SHARD = mekanism("shard", "shards/%s", "%s_shard");
     public static final TagPrefix CRYSTAL = mekanism("crystal", "crystals/%s", "%s_crystal");
     public static final TagPrefix DIRTY_DUST = mekanism("dirty_dust", "dirty_dusts/%s", "dirty_%s_dust");
@@ -100,10 +120,9 @@ public final class TagPrefix {
     private final boolean oreRelated;
     @Nullable
     private final ResourceLocation oreGround;
-    @Nullable
-    private final String requiredMod;
-    @Nullable
-    private final ExternalTexture externalTexture;
+    private final List<String> requiredMods;
+    private final List<ExternalTexture> externalTextures;
+    private final List<String> keptMods;
     @Nullable
     private final ResourceLocation creativeGroup;
     private final List<ResourceLocation> parentTags;
@@ -121,8 +140,9 @@ public final class TagPrefix {
         this.oreVariant = builder.oreVariant;
         this.oreRelated = builder.oreRelated;
         this.oreGround = builder.oreGround;
-        this.requiredMod = builder.requiredMod;
-        this.externalTexture = builder.externalTexture;
+        this.requiredMods = List.copyOf(builder.requiredMods);
+        this.externalTextures = List.copyOf(builder.externalTextures);
+        this.keptMods = List.copyOf(builder.keptMods);
         this.creativeGroup = builder.creativeGroup;
         this.parentTags = List.copyOf(builder.parentTags);
         this.addedWith = builder.addedWith;
@@ -163,6 +183,15 @@ public final class TagPrefix {
                 .creativeGroup(UniMats.id("mekanism"))
                 .parentTag(UniMats.id("mekanism", tagPattern.substring(0, tagPattern.indexOf('/'))))
                 .externalTexture(new ExternalTexture("mekanism", "item/" + name + "_%s", "iron", name.equals("dirty_dust")))
+                .build();
+    }
+
+    private static TagPrefix oritech(String name, String tagPattern, String idPattern, String texturePattern) {
+        return builder(name, tagPattern, idPattern)
+                .oreRelated()
+                .requiresMod("oritech")
+                .creativeGroup(UniMats.id("oritech"))
+                .externalTexture(new ExternalTexture("oritech", texturePattern, "iron", false))
                 .build();
     }
 
@@ -222,12 +251,37 @@ public final class TagPrefix {
         return Optional.ofNullable(oreGround);
     }
 
-    public Optional<String> getRequiredMod() {
-        return Optional.ofNullable(requiredMod);
+    /**
+     * The mods this prefix needs. It is registered when any one of them is loaded.
+     */
+    public List<String> getRequiredMods() {
+        return requiredMods;
     }
 
+    /**
+     * @deprecated Use {@link #getRequiredMods()}, as a prefix can need one of several mods.
+     */
+    @Deprecated
+    public Optional<String> getRequiredMod() {
+        return requiredMods.stream().findFirst();
+    }
+
+    /**
+     * Whether items of this prefix from the given mod stay as they are instead of being unified.
+     */
+    public boolean keepsItemsOf(String namespace) {
+        return keptMods.contains(namespace);
+    }
+
+    public boolean isRequiredModLoaded() {
+        return requiredMods.isEmpty() || requiredMods.stream().anyMatch(Platform.INSTANCE::isModLoaded);
+    }
+
+    /**
+     * The texture source of the first loaded mod that provides one.
+     */
     public Optional<ExternalTexture> getExternalTexture() {
-        return Optional.ofNullable(externalTexture);
+        return externalTextures.stream().filter(texture -> Platform.INSTANCE.isModLoaded(texture.modId())).findFirst();
     }
 
     public Optional<ResourceLocation> getCreativeGroup() {
@@ -275,10 +329,9 @@ public final class TagPrefix {
         private boolean oreRelated;
         @Nullable
         private ResourceLocation oreGround;
-        @Nullable
-        private String requiredMod;
-        @Nullable
-        private ExternalTexture externalTexture;
+        private final List<String> requiredMods = new ArrayList<>();
+        private final List<ExternalTexture> externalTextures = new ArrayList<>();
+        private final List<String> keptMods = new ArrayList<>();
         @Nullable
         private ResourceLocation creativeGroup;
         private final List<ResourceLocation> parentTags = new ArrayList<>();
@@ -329,15 +382,26 @@ public final class TagPrefix {
         }
 
         /**
-         * Only registers this prefix when the given mod is loaded.
+         * Only registers this prefix when one of the given mods is loaded.
          */
-        public Builder requiresMod(String modId) {
-            this.requiredMod = modId;
+        public Builder requiresMod(String... modIds) {
+            Collections.addAll(this.requiredMods, modIds);
+            return this;
+        }
+
+        /**
+         * Adds a texture source. When several are given, the first one whose mod is loaded is used.
+         */
+        /**
+         * Leaves items of this prefix from the given mods out of unification, e.g. a mod's own processing intermediates.
+         */
+        public Builder keepItemsOf(String... modIds) {
+            Collections.addAll(this.keptMods, modIds);
             return this;
         }
 
         public Builder externalTexture(ExternalTexture texture) {
-            this.externalTexture = texture;
+            this.externalTextures.add(texture);
             return this;
         }
 

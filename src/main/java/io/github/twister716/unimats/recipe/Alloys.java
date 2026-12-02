@@ -10,7 +10,9 @@ import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,6 +37,9 @@ public final class Alloys {
     );
     private static final String ITEM_PREFIX = "item:";
     private static final String NUCLEARCRAFT_ALLOY_FURNACE = "nuclearcraftneohaul:alloy_furnace_recipe";
+    private static WeakReference<Map<ResourceLocation, JsonElement>> cachedRecipes = new WeakReference<>(null);
+    @Nullable
+    private static List<Alloy> cached;
 
     private Alloys() {
     }
@@ -43,6 +48,9 @@ public final class Alloys {
      * The built-in alloys, followed by alloys of Universal Materials materials taken from Nuclearcraft's alloy furnace.
      */
     public static List<Alloy> all(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
+        if (recipes == cachedRecipes.get() && cached != null) {
+            return cached;
+        }
         Map<Item, Material> ingots = new HashMap<>();
         targets.forEach((material, items) -> {
             Item ingot = items.get(TagPrefix.INGOT);
@@ -70,7 +78,9 @@ public final class Alloys {
         }
         List<Alloy> all = new ArrayList<>(ALL);
         all.addAll(found.values());
-        return all;
+        cachedRecipes = new WeakReference<>(recipes);
+        cached = List.copyOf(all);
+        return cached;
     }
 
     private static Optional<Item> product(JsonObject recipe, UnificationMap map) {

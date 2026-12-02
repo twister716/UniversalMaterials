@@ -30,6 +30,7 @@ public final class UniMatsWorldgenConfig {
     private static final Map<String, String> COMMENTS = Map.of(
             "mode", "How ores from other mods are handled.\nINHERIT: other mods' ore features place the unified ores. UNIMATS: those features are removed and Universal Materials generates every ore.\nKEEP: other mods' features are left as they are.",
             "fallbackGeneration", "With INHERIT or KEEP, Universal Materials generates ores that no installed mod generates.",
+            "oritechResourceNodes", "With Oritech, adds five groups of resource nodes for Universal Materials ores and makes Oritech's own node groups half as common.",
             "variants", "Grounds that ores generate in unless a material says otherwise.",
             "materials", "Per material: enabled, veinSize (blocks per vein), veinsPerChunk, and minY / maxY in the overworld.\n\"variants\" can change enabled, minY and maxY for one ground, e.g. \"netherrack\": {\"enabled\": true}."
     );
@@ -38,6 +39,7 @@ public final class UniMatsWorldgenConfig {
 
     private OreGenerationMode mode = OreGenerationMode.INHERIT;
     private boolean fallbackGeneration = false;
+    private Boolean oritechResourceNodes = true;
     private Map<String, Boolean> variants = defaultVariants();
     private Map<String, MaterialSettings> materials = new LinkedHashMap<>();
 
@@ -51,6 +53,10 @@ public final class UniMatsWorldgenConfig {
 
     public boolean isFallbackGeneration() {
         return fallbackGeneration;
+    }
+
+    public boolean isOritechResourceNodes() {
+        return oritechResourceNodes == null || oritechResourceNodes;
     }
 
     public MaterialSettings getMaterial(Material material) {

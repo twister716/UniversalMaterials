@@ -8,6 +8,7 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.config.UniMatsWorldgenConfig;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.worldgen.OreGenerationIndex;
+import io.github.twister716.unimats.worldgen.ResourceNodes;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.charset.StandardCharsets;
@@ -47,6 +48,10 @@ public final class GeneratedWorldgen {
         worldgen.biomeModifier("overworld_ores", "#minecraft:is_overworld", worldgen.overworld);
         worldgen.biomeModifier("nether_ores", "#minecraft:is_nether", worldgen.nether);
         worldgen.biomeModifier("end_ores", "#minecraft:is_end", worldgen.end);
+        if (ResourceNodes.isEnabled()) {
+            worldgen.biomeModifier("resource_nodes", "#minecraft:is_overworld",
+                    ResourceNodes.generate(worldgen.registered, worldgen::write), "top_layer_modification");
+        }
         UniMats.LOGGER.debug("Generated {} ore features", worldgen.overworld.size() + worldgen.nether.size() + worldgen.end.size());
     }
 
@@ -141,6 +146,10 @@ public final class GeneratedWorldgen {
     }
 
     private void biomeModifier(String name, String biomes, List<String> features) {
+        biomeModifier(name, biomes, features, "underground_ores");
+    }
+
+    private void biomeModifier(String name, String biomes, List<String> features, String step) {
         if (features.isEmpty()) {
             return;
         }
@@ -150,7 +159,7 @@ public final class GeneratedWorldgen {
         modifier.addProperty("type", ADD_FEATURES);
         modifier.addProperty("biomes", biomes);
         modifier.add("features", array);
-        modifier.addProperty("step", "underground_ores");
+        modifier.addProperty("step", step);
         write(BIOME_MODIFIER_DIR + "/" + name, modifier);
     }
 

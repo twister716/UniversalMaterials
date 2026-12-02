@@ -69,6 +69,9 @@ public final class GeneratedData {
             for (String extra : prefix.getExtraTags()) {
                 tag(CommonTags.BLOCK_TAG_DIR, CommonTags.NAMESPACE, extra, item);
             }
+            for (ResourceLocation parent : prefix.getParentTags()) {
+                tag(CommonTags.BLOCK_TAG_DIR, parent.getNamespace(), parent.getPath(), "#" + CommonTags.NAMESPACE + ":" + child);
+            }
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", "mineable/pickaxe", item);
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", material.getHarvestLevel().getTag(), item);
 
