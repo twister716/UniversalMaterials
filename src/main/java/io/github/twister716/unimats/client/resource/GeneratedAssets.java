@@ -196,12 +196,16 @@ public final class GeneratedAssets {
                 : TextureColorizer.recolor(image, color, source.keepGrayPixels()));
     }
 
-    private static Optional<BufferedImage> oreTexture(Material material, ResourceLocation ground) {
-        Optional<BufferedImage> background = BaseTextures.readVanilla(ground);
-        Optional<BufferedImage> overlay = material.getOreOverlay().isPresent()
+    static Optional<BufferedImage> oreOverlay(Material material) {
+        return material.getOreOverlay().isPresent()
                 ? material.getOreOverlay().flatMap(GeneratedAssets::modOreOverlay)
                 : material.getOreStyle().flatMap(BaseTextures::getOreOverlay)
                 .map(image -> TextureColorizer.colorizeOre(image, material.getRawColor()));
+    }
+
+    static Optional<BufferedImage> oreTexture(Material material, ResourceLocation ground) {
+        Optional<BufferedImage> background = BaseTextures.readVanilla(ground);
+        Optional<BufferedImage> overlay = oreOverlay(material);
         if (background.isEmpty() || overlay.isEmpty()) {
             return Optional.empty();
         }

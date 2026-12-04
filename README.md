@@ -15,6 +15,7 @@ Unifies and complements materials across tech and magic mods.
 - **Filling the gaps**: alloys in every alloy machine, more Mekanism infusing alloys, and interchangeable ingredients such as charcoal dust in place of coal dust.
 - **Creative tab**: materials are grouped by Vanilla, General, Integration and each supported mod.
 - **Avaritia singularities** (optional): singularities for materials, combined into one singularity per group on the way to the Eternal Singularity. Configurable as NORMAL, HARD or OFF.
+- **Ore outlines and glowing ores** (optional): two built-in resource packs for Fusion. Ores of the same material get one connected outline around the vein, and ores can glow in the dark.
 
 ## Supported mods (optional)
 
@@ -79,6 +80,7 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 - **すき間を埋める**：どの合金炉でも作れる合金、Mekanismの吹き込みで作れる合金の追加、石炭の粉の代わりに木炭の粉が使えるなどの材料の互換。
 - **クリエイティブタブ**：バニラ・一般・統合・各Mod連携のグループに分けて並べます。
 - **Avaritiaのシンギュラリティ**（任意）：素材のシンギュラリティを追加し、グループごとのシンギュラリティにまとめてからエターナルシンギュラリティへつなげます。ConfigでNORMAL・HARD・OFFを選べます。
+- **鉱石のアウトラインと発光**（任意）：Fusion 用の内蔵リソースパックを2つ入れています。同じ素材の鉱石は鉱脈全体が1つの枠で囲まれ、鉱石を暗闇で光らせることもできます。
 
 ### 対応Mod（任意）
 

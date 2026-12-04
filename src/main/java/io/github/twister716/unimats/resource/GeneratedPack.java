@@ -29,17 +29,28 @@ public final class GeneratedPack {
      */
     @Nullable
     public static Pack create(PackType type, Supplier<Map<ResourceLocation, byte[]>> generator, String suffix, Pack.Position position) {
-        PackLocationInfo location = new PackLocationInfo(
-                UniMats.MOD_ID + suffix,
-                Component.literal("Universal Materials"),
-                PackSource.BUILT_IN,
-                Optional.empty()
-        );
+        Component title = Component.literal("Universal Materials");
+        return create(UniMats.MOD_ID + suffix, type, generator, title, title, null, new PackSelectionConfig(true, position, false));
+    }
+
+    /**
+     * Creates a generated pack that players can turn on in the pack screen. It starts turned off.
+     */
+    @Nullable
+    public static Pack createOptional(PackType type, Supplier<Map<ResourceLocation, byte[]>> generator, String id,
+                                      Component title, Component description, Supplier<byte[]> icon) {
+        return create(id, type, generator, title, description, icon, new PackSelectionConfig(false, Pack.Position.TOP, false));
+    }
+
+    @Nullable
+    private static Pack create(String id, PackType type, Supplier<Map<ResourceLocation, byte[]>> generator,
+                               Component title, Component description, @Nullable Supplier<byte[]> icon, PackSelectionConfig selection) {
+        PackLocationInfo location = new PackLocationInfo(id, title, PackSource.BUILT_IN, Optional.empty());
 
         Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
             @Override
             public PackResources openPrimary(PackLocationInfo info) {
-                return new GeneratedPackResources(info, type, generator);
+                return new GeneratedPackResources(info, type, generator, description, icon);
             }
 
             @Override
@@ -47,6 +58,6 @@ public final class GeneratedPack {
                 return openPrimary(info);
             }
         };
-        return Pack.readMetaAndCreate(location, supplier, type, new PackSelectionConfig(true, position, false));
+        return Pack.readMetaAndCreate(location, supplier, type, selection);
     }
 }

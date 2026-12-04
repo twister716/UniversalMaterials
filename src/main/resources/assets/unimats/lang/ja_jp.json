@@ -295,5 +295,10 @@
   "tooltip.unimats.hold_ctrl": "%sで追加元を表示",
   "tooltip.unimats.key.shift": "Shift",
   "tooltip.unimats.key.ctrl": "Ctrl",
-  "tooltip.unimats.added_by": "追加元："
+  "tooltip.unimats.added_by": "追加元：",
+
+  "pack.unimats.ore_outlines": "Universal Materials：鉱石のアウトライン",
+  "pack.unimats.ore_outlines.desc": "鉱石に繋がるアウトラインを付ける（Fusionが必要）",
+  "pack.unimats.ore_glow": "Universal Materials：鉱石の発光",
+  "pack.unimats.ore_glow.desc": "鉱石とアウトラインを暗闇で発光させる（Fusionが必要）"
 }

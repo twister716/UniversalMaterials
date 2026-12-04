@@ -6,10 +6,12 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.client.MaterialTooltip;
 import io.github.twister716.unimats.client.resource.GeneratedAssets;
+import io.github.twister716.unimats.client.resource.OreOutlines;
 import io.github.twister716.unimats.client.resource.RestyledTextures;
 import io.github.twister716.unimats.resource.GeneratedPack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
@@ -20,6 +22,9 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+import java.util.Objects;
+import java.util.stream.Stream;
 
 @Mod(value = UniMats.MOD_ID, dist = Dist.CLIENT)
 public final class UniMatsNeoForgeClient {
@@ -49,16 +54,15 @@ public final class UniMatsNeoForgeClient {
         if (event.getPackType() != PackType.CLIENT_RESOURCES) {
             return;
         }
-        event.addRepositorySource(consumer -> {
-            Pack pack = GeneratedPack.create(PackType.CLIENT_RESOURCES, GeneratedAssets::generate);
-            if (pack != null) {
-                consumer.accept(pack);
-            }
-            Pack overrides = GeneratedPack.create(PackType.CLIENT_RESOURCES, RestyledTextures::generate, "_restyled", Pack.Position.TOP);
-            if (overrides != null) {
-                consumer.accept(overrides);
-            }
-        });
+        event.addRepositorySource(consumer -> Stream.of(
+                        GeneratedPack.create(PackType.CLIENT_RESOURCES, GeneratedAssets::generate),
+                        GeneratedPack.create(PackType.CLIENT_RESOURCES, RestyledTextures::generate, "_restyled", Pack.Position.TOP),
+                        GeneratedPack.createOptional(PackType.CLIENT_RESOURCES, OreOutlines::outlines, OreOutlines.OUTLINE_PACK,
+                                Component.translatable("pack.unimats.ore_outlines"), Component.translatable("pack.unimats.ore_outlines.desc"), OreOutlines::outlineIcon),
+                        GeneratedPack.createOptional(PackType.CLIENT_RESOURCES, OreOutlines::glow, OreOutlines.GLOW_PACK,
+                                Component.translatable("pack.unimats.ore_glow"), Component.translatable("pack.unimats.ore_glow.desc"), OreOutlines::glowIcon))
+                .filter(Objects::nonNull)
+                .forEach(consumer));
     }
 }
 //?}

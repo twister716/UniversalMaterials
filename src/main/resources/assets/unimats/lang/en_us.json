@@ -292,5 +292,10 @@
   "tooltip.unimats.hold_ctrl": "Hold %s for source",
   "tooltip.unimats.key.shift": "Shift",
   "tooltip.unimats.key.ctrl": "Ctrl",
-  "tooltip.unimats.added_by": "Added by:"
+  "tooltip.unimats.added_by": "Added by:",
+
+  "pack.unimats.ore_outlines": "Universal Materials: Ore Outlines",
+  "pack.unimats.ore_outlines.desc": "Connected outlines for ores (needs Fusion)",
+  "pack.unimats.ore_glow": "Universal Materials: Glowing Ores",
+  "pack.unimats.ore_glow.desc": "Ores and their outlines glow in the dark (needs Fusion)"
 }

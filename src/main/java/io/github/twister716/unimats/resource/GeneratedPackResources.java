@@ -1,6 +1,7 @@
 package io.github.twister716.unimats.resource;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -19,16 +20,24 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public final class GeneratedPackResources implements PackResources {
+    private static final String PACK_ICON = "pack.png";
+
     private final PackLocationInfo location;
     private final PackType type;
     private final Supplier<Map<ResourceLocation, byte[]>> generator;
+    private final Component description;
+    @Nullable
+    private final Supplier<byte[]> icon;
     @Nullable
     private Map<ResourceLocation, byte[]> files;
 
-    public GeneratedPackResources(PackLocationInfo location, PackType type, Supplier<Map<ResourceLocation, byte[]>> generator) {
+    public GeneratedPackResources(PackLocationInfo location, PackType type, Supplier<Map<ResourceLocation, byte[]>> generator,
+                                  Component description, @Nullable Supplier<byte[]> icon) {
         this.location = location;
         this.type = type;
         this.generator = generator;
+        this.description = description;
+        this.icon = icon;
     }
 
     private synchronized Map<ResourceLocation, byte[]> files() {
@@ -41,7 +50,11 @@ public final class GeneratedPackResources implements PackResources {
     @Nullable
     @Override
     public IoSupplier<InputStream> getRootResource(String... elements) {
-        return null;
+        if (icon == null || elements.length != 1 || !elements[0].equals(PACK_ICON)) {
+            return null;
+        }
+        byte[] data = icon.get();
+        return data.length == 0 ? null : () -> new ByteArrayInputStream(data);
     }
 
     @Nullable
@@ -81,7 +94,7 @@ public final class GeneratedPackResources implements PackResources {
     public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
         if (deserializer == PackMetadataSection.TYPE) {
             int format = SharedConstants.getCurrentVersion().getPackVersion(type);
-            return (T) new PackMetadataSection(location.title(), format, Optional.empty());
+            return (T) new PackMetadataSection(description, format, Optional.empty());
         }
         return null;
     }
