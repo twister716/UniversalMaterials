@@ -31,6 +31,7 @@ public final class Material {
     private final Map<TagPrefix, ResourceLocation> existingItems;
     private final Set<TagPrefix> restyledPrefixes;
     private final Map<TagPrefix, List<ResourceLocation>> aliases;
+    private final Map<TagPrefix, List<ResourceLocation>> extraTags;
     private final List<ResourceLocation> byproducts;
     @Nullable
     private final String oreStyle;
@@ -72,6 +73,7 @@ public final class Material {
         this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
         this.restyledPrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.restyledPrefixes));
         this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
+        this.extraTags = Collections.unmodifiableMap(new LinkedHashMap<>(builder.extraTags));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
         this.oreOverlay = builder.oreOverlay;
@@ -168,6 +170,10 @@ public final class Material {
 
     public List<ResourceLocation> getAliases(TagPrefix prefix) {
         return aliases.getOrDefault(prefix, List.of());
+    }
+
+    public List<ResourceLocation> getExtraTags(TagPrefix prefix) {
+        return extraTags.getOrDefault(prefix, List.of());
     }
 
     public boolean hasOre() {
@@ -271,6 +277,7 @@ public final class Material {
         private final Map<TagPrefix, ResourceLocation> existingItems = new LinkedHashMap<>();
         private final Set<TagPrefix> restyledPrefixes = new LinkedHashSet<>();
         private final Map<TagPrefix, List<ResourceLocation>> aliases = new LinkedHashMap<>();
+        private final Map<TagPrefix, List<ResourceLocation>> extraTags = new LinkedHashMap<>();
         private final List<ResourceLocation> byproducts = new ArrayList<>();
         @Nullable
         private String oreStyle;
@@ -353,6 +360,16 @@ public final class Material {
         public Builder alias(TagPrefix prefix, String item) {
             this.prefixes.add(prefix);
             this.aliases.computeIfAbsent(prefix, key -> new ArrayList<>()).add(UniMats.parse(item));
+            return this;
+        }
+
+        /**
+         * Also puts this form into another item tag, e.g. "c:silicon" for silicon gems.
+         * The tag gets this form's whole tag, so every unified copy is accepted there.
+         */
+        public Builder extraTag(TagPrefix prefix, String tag) {
+            this.prefixes.add(prefix);
+            this.extraTags.computeIfAbsent(prefix, key -> new ArrayList<>()).add(UniMats.parse(tag));
             return this;
         }
 

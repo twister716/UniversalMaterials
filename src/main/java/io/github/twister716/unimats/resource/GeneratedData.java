@@ -37,6 +37,7 @@ public final class GeneratedData {
         GeneratedData data = new GeneratedData();
         UniMatsContent.forEachRegistered(data::add);
         data.existingItemTags();
+        data.extraTags();
         if (MekanismCompat.isLoaded()) {
             data.mekanism();
         }
@@ -149,6 +150,14 @@ public final class GeneratedData {
                 });
             }
         }
+    }
+
+    private void extraTags() {
+        UniMatsContent.forEachUnificationTarget((material, prefix, item) -> {
+            for (ResourceLocation extra : material.getExtraTags(prefix)) {
+                tag(CommonTags.ITEM_TAG_DIR, extra.getNamespace(), extra.getPath(), "#" + prefix.tagId(material));
+            }
+        });
     }
 
     private void grindingBalls() {

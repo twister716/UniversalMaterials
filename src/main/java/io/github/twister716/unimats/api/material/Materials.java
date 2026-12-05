@@ -338,6 +338,18 @@ public final class Materials {
     public static final Material SALTPETER = chemical("saltpeter", 0xDFDDD7)
             .noSingularity()
             .build();
+    public static final Material SILICON = Material.builder("silicon")
+            .color(0x767D8A)
+            .iconSet(IconSet.METALLIC)
+            .prefixes(TagPrefix.GEM, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+                    TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .paletteTexture("unimats:item/custom/silicon/gem")
+            .alias(TagPrefix.GEM, "nuclearcraftneohaul:silicon_gem")
+            .alias(TagPrefix.GEM, "enderio:silicon")
+            .alias(TagPrefix.GEM, "industrial_core:silicon")
+            .alias(TagPrefix.GEM, "ae2:silicon")
+            .extraTag(TagPrefix.GEM, "c:silicon")
+            .build();
 
     public static final Material REFINED_OBSIDIAN = metal("refined_obsidian", 0x5A3C78)
             .group(MaterialGroups.MEKANISM)
@@ -773,9 +785,6 @@ public final class Materials {
             .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:rhodochrosite_gem")
             .existingItem(TagPrefix.DUST, "nuclearcraftneohaul:rhodochrosite_gem_dust")
             .noSingularity()
-            .build();
-    public static final Material SILICON = nuclearGem("silicon", 0x6B6B6B, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/silicon")
-            .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:silicon_gem")
             .build();
     public static final Material VILLIAUMITE = nuclearGem("villiaumite", 0xAB6E5C, MaterialGroups.NUCLEARCRAFT, "nuclearcraftneohaul:item/gem/villiaumite")
             .existingItem(TagPrefix.GEM, "nuclearcraftneohaul:villiaumite_gem")

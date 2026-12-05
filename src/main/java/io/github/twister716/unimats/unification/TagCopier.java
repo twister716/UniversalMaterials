@@ -49,7 +49,7 @@ public final class TagCopier {
 
         int added = 0;
         for (Map.Entry<ResourceLocation, List<TagLoader.EntryWithSource>> tag : tags.entrySet()) {
-            if (tag.getKey().equals(HIDDEN)) {
+            if (tag.getKey().equals(HIDDEN) || blocks && isMiningTag(tag.getKey())) {
                 continue;
             }
             List<TagLoader.EntryWithSource> entries = tag.getValue();
@@ -72,6 +72,11 @@ public final class TagCopier {
             }
         }
         UniMats.LOGGER.debug("Copied {} {} tag entries to unified content", added, items ? "item" : "block");
+    }
+
+    private static boolean isMiningTag(ResourceLocation tag) {
+        String path = tag.getPath();
+        return path.startsWith("mineable/") || path.startsWith("needs_") || path.startsWith("incorrect_for_");
     }
 
     static Set<ResourceLocation> resolve(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, ResourceLocation tag, Set<ResourceLocation> visited) {
