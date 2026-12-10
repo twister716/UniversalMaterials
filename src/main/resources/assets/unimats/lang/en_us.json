@@ -21,6 +21,8 @@
   "group.unimats.qmd.desc": "QMD: Decay materials",
   "group.unimats.oritech.desc": "Oritech materials",
   "group.unimats.silentgear.desc": "Silent Gear metals and Bort",
+  "group.unimats.ae2.desc": "Applied Energistics 2 materials",
+  "group.unimats.excessive_utilities.desc": "Excessive Utilities materials",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -243,6 +245,14 @@
   "material.unimats.duratium": "Duratium",
   "material.unimats.energite": "Energite",
   "material.unimats.fluxite": "Fluxite",
+  "material.unimats.certus_quartz": "Certus Quartz",
+  "material.unimats.fluix": "Fluix",
+  "material.unimats.sky_stone": "Sky Stone",
+  "material.unimats.bedrockium": "Bedrockium",
+  "material.unimats.demon_metal": "Demon Metal",
+  "material.unimats.enchanted_metal": "Enchanted Metal",
+  "material.unimats.evil_infused_iron": "Evil-Infused Iron",
+  "material.unimats.semistable": "Unstable",
   "material.unimats.plutonium": "Plutonium",
 
   "material.unimats.iron.description": "A basic metal that exists in abundance.\nIt is used in a wide variety of items.",

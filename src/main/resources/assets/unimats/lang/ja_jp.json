@@ -21,6 +21,8 @@
   "group.unimats.qmd.desc": "QMD: Decayの素材",
   "group.unimats.oritech.desc": "Oritechの素材",
   "group.unimats.silentgear.desc": "Silent Gearの金属とボルト",
+  "group.unimats.ae2.desc": "Applied Energistics 2の素材",
+  "group.unimats.excessive_utilities.desc": "Excessive Utilitiesの素材",
 
   "tagprefix.unimats.ingot": "%sインゴット",
   "tagprefix.unimats.gem": "%s",
@@ -58,6 +60,13 @@
 
   "tagprefix.unimats.plate.echo": "残響のプレート",
   "tagprefix.unimats.wire.echo": "残響のワイヤー",
+  "tagprefix.unimats.dust.semistable": "不安定な粉",
+  "tagprefix.unimats.small_dust.semistable": "小さな不安定な粉",
+  "tagprefix.unimats.tiny_dust.semistable": "極小の不安定な粉",
+  "tagprefix.unimats.gear.semistable": "不安定な歯車",
+  "tagprefix.unimats.rod.semistable": "不安定な棒",
+  "tagprefix.unimats.grinding_ball.semistable": "不安定な粉砕用ボール",
+  "tagprefix.unimats.singularity.semistable": "不安定なシンギュラリティ",
 
   "slurry.unimats.dirty": "汚れた%sの懸濁液",
   "slurry.unimats.clean": "純粋な%sの懸濁液",
@@ -246,6 +255,14 @@
   "material.unimats.duratium": "デュラチウム",
   "material.unimats.energite": "エナジャイト",
   "material.unimats.fluxite": "フラクサイト",
+  "material.unimats.certus_quartz": "ケルタスクォーツ",
+  "material.unimats.fluix": "フルーシュ",
+  "material.unimats.sky_stone": "スカイストーン",
+  "material.unimats.bedrockium": "ベッドロキウム",
+  "material.unimats.demon_metal": "デーモン金属",
+  "material.unimats.enchanted_metal": "エンチャント金属",
+  "material.unimats.evil_infused_iron": "悪入鉄",
+  "material.unimats.semistable": "不安定な",
   "material.unimats.plutonium": "プルトニウム",
 
   "material.unimats.iron.description": "豊富に存在する基本的な金属。\n様々なモノに使われる。",

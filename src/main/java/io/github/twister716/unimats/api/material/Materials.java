@@ -305,6 +305,7 @@ public final class Materials {
     public static final Material BRONZE = metal("bronze", 0xCD7F32).grindingBall(1.3F, 1.25F, 55000, 0.85F)
             .build();
     public static final Material STEEL = metal("steel", 0x787882).grindingBall(1.3F, 1.6F, 100000, 0.9F)
+            .keepItem(TagPrefix.INGOT, "oritech:biosteel_ingot")
             .build();
     public static final Material INVAR = metal("invar", 0xA0A88C).grindingBall(1.25F, 1.6F, 90000, 0.85F)
             .build();
@@ -339,15 +340,17 @@ public final class Materials {
             .noSingularity()
             .build();
     public static final Material SILICON = Material.builder("silicon")
-            .color(0x767D8A)
+            .color(0x9AA2AE)
             .iconSet(IconSet.METALLIC)
-            .prefixes(TagPrefix.GEM, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
+            .prefixes(TagPrefix.GEM, TagPrefix.BLOCK, TagPrefix.DUST, TagPrefix.SMALL_DUST, TagPrefix.TINY_DUST,
                     TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)
+            .textureShape(TagPrefix.BLOCK, TagPrefix.RAW_BLOCK)
             .paletteTexture("unimats:item/custom/silicon/gem")
             .alias(TagPrefix.GEM, "nuclearcraftneohaul:silicon_gem")
             .alias(TagPrefix.GEM, "enderio:silicon")
             .alias(TagPrefix.GEM, "industrial_core:silicon")
             .alias(TagPrefix.GEM, "ae2:silicon")
+            .alias(TagPrefix.GEM, "oritech:silicon")
             .extraTag(TagPrefix.GEM, "c:silicon")
             .build();
 
@@ -952,6 +955,52 @@ public final class Materials {
             .existingItem(TagPrefix.BLOCK, "oritech:fluxite_block")
             .build();
 
+    public static final Material BEDROCKIUM = exuMetal("bedrockium", 0x5A5A5A)
+            .textureStyle(TextureStyle.patterned("minecraft:block/bedrock"))
+            .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_bedrockium")
+            .grindingBall(2.0F, 2.0F, 180000, 1.8F)
+            .build();
+    public static final Material DEMON_METAL = exuMetal("demon_metal", 0xC83C28, "excessive_utilities:demon_ingot")
+            .existingItem(TagPrefix.NUGGET, "excessive_utilities:demon_nugget")
+            .textureStyle(TextureStyle.framed())
+            .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_demon_metal")
+            .grindingBall(1.7F, 1.8F, 130000, 1.4F)
+            .build();
+    public static final Material ENCHANTED_METAL = exuMetal("enchanted_metal", 0x64D25A, "excessive_utilities:enchanted_ingot")
+            .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_enchanted_metal")
+            .textureStyle(TextureStyle.outlined())
+            .grindingBall(1.5F, 1.5F, 90000, 1.1F)
+            .build();
+    public static final Material EVIL_INFUSED_IRON = exuMetal("evil_infused_iron", 0x3C2D46)
+            .existingItem(TagPrefix.NUGGET, "excessive_utilities:evil_infused_iron_nugget")
+            .textureStyle(TextureStyle.softFramed())
+            .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_evil_infused_iron")
+            .grindingBall(1.5F, 1.5F, 90000, 1.1F)
+            .build();
+    public static final Material SEMISTABLE = modMetal("semistable", 0xC8C8D2, MaterialGroups.EXCESSIVE_UTILITIES, "excessive_utilities:item/unstable_ingot")
+            .existingItem(TagPrefix.INGOT, "excessive_utilities:unstable_ingot")
+            .existingItem(TagPrefix.NUGGET, "excessive_utilities:semi_unstable_nugget")
+            .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_unstable_ingot")
+            .flags(MaterialFlags.NO_COMPRESSION_RECIPES)
+            .textureStyle(TextureStyle.glitch())
+            .grindingBall(2.0F, 2.0F, 180000, 1.8F)
+            .build();
+
+    public static final Material CERTUS_QUARTZ = modGem("certus_quartz", 0xC4DCF0, MaterialGroups.AE2, "ae2:item/certus_quartz_crystal")
+            .existingItem(TagPrefix.GEM, "ae2:certus_quartz_crystal")
+            .existingItem(TagPrefix.DUST, "ae2:certus_quartz_dust")
+            .keepItem(TagPrefix.GEM, "ae2:charged_certus_quartz_crystal")
+            .grindingBall(1.3F, 1.3F, 60000, 0.9F)
+            .build();
+    public static final Material FLUIX = modGem("fluix", 0x8A5AC8, MaterialGroups.AE2, "ae2:item/fluix_crystal")
+            .existingItem(TagPrefix.GEM, "ae2:fluix_crystal")
+            .existingItem(TagPrefix.DUST, "ae2:fluix_dust")
+            .grindingBall(1.5F, 1.5F, 90000, 1.1F)
+            .build();
+    public static final Material SKY_STONE = modDust("sky_stone", 0x2E3438, MaterialGroups.AE2, "ae2:item/sky_dust")
+            .existingItem(TagPrefix.DUST, "ae2:sky_dust")
+            .build();
+
     private Materials() {
     }
 
@@ -1048,6 +1097,15 @@ public final class Materials {
     private static Material.Builder oritechMetal(String name, int color) {
         return modMetal(name, color, MaterialGroups.ORITECH, "oritech:item/" + name + "_ingot")
                 .existingItem(TagPrefix.INGOT, "oritech:" + name + "_ingot");
+    }
+
+    private static Material.Builder exuMetal(String name, int color) {
+        return exuMetal(name, color, "excessive_utilities:" + name + "_ingot");
+    }
+
+    private static Material.Builder exuMetal(String name, int color, String ingot) {
+        return modMetal(name, color, MaterialGroups.EXCESSIVE_UTILITIES, ingot.replace(":", ":item/"))
+                .existingItem(TagPrefix.INGOT, ingot);
     }
 
     private static Material.Builder chemical(String name, int color) {

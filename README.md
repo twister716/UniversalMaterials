@@ -23,13 +23,13 @@ Unifies and complements materials across tech and magic mods.
 |---|---|
 | Actually Additions | ✅ Supported |
 | Ad Astra | 🚧 Planned |
-| AE2 (Applied Energistics 2) | 🚧 Planned |
+| AE2 (Applied Energistics 2) | ✅ Supported |
 | Astral Sorcery | 🚧 Planned |
 | Create | 🚧 Planned |
 | Ender IO | ✅ Supported |
 | Energized Power | 🚧 Planned |
 | Environmental Tech | ✅ Supported |
-| Excessive Utilities | 🚧 Planned |
+| Excessive Utilities | ✅ Supported |
 | Hostile Neural Networks | 🚧 Planned |
 | Immersive Engineering | 🚧 Planned |
 | KubeJS | 🚧 Planned |
@@ -57,6 +57,7 @@ Much of the code was written with the help of AI (Claude). The design, textures,
 - The grinding ball base texture is derived from [Ender IO](https://github.com/Team-EnderIO/EnderIO) (CC0).
 - Textures for the Re: Avaritia materials and singularities are made at runtime from [Re: Avaritia](https://github.com/Nova-Committee/Re-Avaritia)'s assets (CC BY-NC-SA 4.0); they are not included in this mod.
 - Nuclearcraft Neohaul and QMD: Decay item textures are redrawn at runtime from their own assets; they are not included in this mod.
+- Textures for the AE2 and Excessive Utilities materials take their colors from those mods' assets at runtime; these assets are not included in this mod.
 - Built with [Stonecutter](https://stonecutter.kikugie.dev/) for multiple Minecraft versions and mod loaders.
 
 ## License
@@ -88,13 +89,13 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 |---|---|
 | Actually Additions | ✅ 対応済み |
 | Ad Astra | 🚧 対応予定 |
-| AE2 (Applied Energistics 2) | 🚧 対応予定 |
+| AE2 (Applied Energistics 2) | ✅ 対応済み |
 | Astral Sorcery | 🚧 対応予定 |
 | Create | 🚧 対応予定 |
 | Ender IO | ✅ 対応済み |
 | Energized Power | 🚧 対応予定 |
 | Environmental Tech | ✅ 対応済み |
-| Excessive Utilities | 🚧 対応予定 |
+| Excessive Utilities | ✅ 対応済み |
 | Hostile Neural Networks | 🚧 対応予定 |
 | Immersive Engineering | 🚧 対応予定 |
 | KubeJS | 🚧 対応予定 |
@@ -122,6 +123,7 @@ Licensed under the [GNU Lesser General Public License v3.0](LICENSE) (see also [
 - 粉砕用ボールのベーステクスチャは、[Ender IO](https://github.com/Team-EnderIO/EnderIO)（CC0）をもとにしています。
 - Re: Avaritiaの素材とシンギュラリティのテクスチャは、[Re: Avaritia](https://github.com/Nova-Committee/Re-Avaritia) のアセット（CC BY-NC-SA 4.0）からゲーム起動時に作っています。このModには含まれていません。
 - Nuclearcraft NeohaulとQMD: Decayのアイテムのテクスチャは、それぞれのModのアセットからゲーム起動時に描き直しています。このModには含まれていません。
+- AE2とExcessive Utilitiesの素材のテクスチャは、それぞれのModのアセットからゲーム起動時に色を取って作っています。これらのアセットはこのModには含まれていません。
 - 複数のMinecraftバージョン・Modローダーへの対応には [Stonecutter](https://stonecutter.kikugie.dev/) を使っています。
 
 ### ライセンス

@@ -11,6 +11,10 @@ public final class MaterialGroups {
             .withGradient(0xFFFFFF, 0xFFD84A);
     public static final MaterialGroup INTEGRATION = MaterialGroup.create(UniMats.id("integration"))
             .withGradient(0xFFFFFF, 0xE85050);
+    public static final MaterialGroup EXCESSIVE_UTILITIES = MaterialGroup.ofMod("excessive_utilities")
+            .withIcon("excessive_utilities:angel_block")
+            .withTextColor(0x000000)
+            .withGradient(0xFFE680, 0x000000);
     public static final MaterialGroup MEKANISM = MaterialGroup.ofMod("mekanism")
             .withIcon("mekanism:basic_control_circuit")
             .withTextColor(0x3CB43C, 0x145018)
@@ -43,6 +47,10 @@ public final class MaterialGroups {
             .withIcon("actuallyadditions:atomic_reconstructor")
             .withTextColor(0xB41E1E, 0x400A0A)
             .withGradient(0xFFFFFF, 0xD23C3C);
+    public static final MaterialGroup AE2 = MaterialGroup.ofMod("ae2")
+            .withIcon("ae2:controller")
+            .withTextColor(0x8C5AD2, 0x2A1840)
+            .withGradient(0xFFFFFF, 0x9A6AE0);
     public static final MaterialGroup AVARITIA = MaterialGroup.ofMod("avaritia")
             .withIcon("unimats:avaritia_icon")
             .withGradient(0xFFFFFF, 0x1A3A4C)

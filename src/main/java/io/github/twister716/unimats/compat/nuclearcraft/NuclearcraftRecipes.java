@@ -3,10 +3,12 @@ package io.github.twister716.unimats.compat.nuclearcraft;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.Alloys;
 import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,6 +30,8 @@ public final class NuclearcraftRecipes {
     private static final String PRESSURIZER = MOD_ID + ":pressurizer_recipe";
     private static final String ORE_LEACHER = QMD_ID + ":ore_leacher";
     private static final String MELTER = MOD_ID + ":melter_recipe";
+    private static final String ALLOY_FURNACE = MOD_ID + ":alloy_furnace_recipe";
+    private static final int ALLOY_INPUTS = 2;
     private static final int INGOT_FLUID = 144;
     private static final int ORE_DUSTS = 3;
     private static final int RAW_EXTRA_CHANCE = 33;
@@ -48,8 +52,69 @@ public final class NuclearcraftRecipes {
         int pressurizer = pressurizer(recipes, targets, map);
         int leacher = Platform.INSTANCE.isModLoaded(QMD_ID) ? oreLeacher(recipes, targets, map) : 0;
         int melter = melter(recipes, targets, map);
-        UniMats.LOGGER.debug("Nuclearcraft: generated {} manufactory, {} pressurizer, {} ore leacher and {} melter recipes",
-                manufactory, pressurizer, leacher, melter);
+        int alloys = alloyFurnace(recipes, targets, map);
+        UniMats.LOGGER.debug("Nuclearcraft: generated {} manufactory, {} pressurizer, {} ore leacher, {} melter and {} alloy furnace recipes",
+                manufactory, pressurizer, leacher, melter, alloys);
+    }
+
+    private static int alloyFurnace(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
+        List<Alloys.Alloy> alloys = Alloys.all(recipes, targets, map);
+        Set<Item> existing = new HashSet<>();
+        for (JsonElement element : recipes.values()) {
+            if (RecipeJson.isType(element, ALLOY_FURNACE) && element.getAsJsonObject().get("itemProducts") instanceof JsonArray products
+                    && !products.isEmpty() && products.get(0) instanceof JsonObject product) {
+                productItem(product.get("ingredient"), map).ifPresent(existing::add);
+            }
+        }
+        int count = 0;
+        for (Alloys.Alloy alloy : alloys) {
+            Item ingot = Material.get(UniMats.id(alloy.output()))
+                    .map(material -> targets.getOrDefault(material, Map.of()).get(TagPrefix.INGOT))
+                    .orElse(null);
+            if (ingot == null || !existing.add(ingot)) {
+                continue;
+            }
+            Optional<Map<String, Integer>> twoInputs = alloy.variants().stream().filter(variant -> variant.size() == ALLOY_INPUTS).findFirst();
+            if (twoInputs.isEmpty()) {
+                continue;
+            }
+            JsonArray ingredients = new JsonArray();
+            twoInputs.get().forEach((key, amount) -> {
+                JsonObject ingredient = Alloys.ingredient(key, amount);
+                ingredient.remove("count");
+                JsonObject input = new JsonObject();
+                input.addProperty("count", amount);
+                input.add("ingredient", ingredient);
+                ingredients.add(input);
+            });
+            JsonArray products = new JsonArray();
+            products.add(product(ingot, alloy.count()));
+            JsonObject recipe = new JsonObject();
+            recipe.addProperty("type", ALLOY_FURNACE);
+            recipe.add("itemIngredients", ingredients);
+            recipe.add("itemProducts", products);
+            recipe.addProperty("powerModifier", 1.0);
+            recipe.addProperty("radiation", 0.0);
+            recipe.addProperty("timeModifier", 1.0);
+            recipes.put(UniMats.id(MOD_ID + "/alloy_furnace/" + alloy.output()), recipe);
+            count++;
+        }
+        return count;
+    }
+
+    private static Optional<Item> productItem(@Nullable JsonElement ingredient, UnificationMap map) {
+        if (!(ingredient instanceof JsonObject object)) {
+            return Optional.empty();
+        }
+        if (object.get("tag") instanceof JsonPrimitive tag) {
+            return Optional.ofNullable(ResourceLocation.tryParse(tag.getAsString())).flatMap(map::getTargetForTag);
+        }
+        if (object.get("item") instanceof JsonPrimitive id) {
+            return Optional.ofNullable(ResourceLocation.tryParse(id.getAsString()))
+                    .flatMap(BuiltInRegistries.ITEM::getOptional)
+                    .map(item -> map.getTarget(item).orElse(item));
+        }
+        return Optional.empty();
     }
 
     private static int manufactory(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {

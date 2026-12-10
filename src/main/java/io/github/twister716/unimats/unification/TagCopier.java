@@ -38,6 +38,9 @@ public final class TagCopier {
                 if (prefix.getOreVariant().isPresent() && !ores.matches(source, prefix.getOreVariant().get())) {
                     continue;
                 }
+                if (prefix.keepsItemsOf(source.getNamespace()) || material.keepsItem(prefix, source)) {
+                    continue;
+                }
                 if (!source.equals(target)) {
                     targets.put(source, target);
                 }

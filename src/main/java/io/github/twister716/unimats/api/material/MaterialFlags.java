@@ -21,6 +21,10 @@ public final class MaterialFlags {
      * Items made by Universal Materials have the enchantment glint.
      */
     public static final MaterialFlag GLINT = MaterialFlag.create(UniMats.id("glint"));
+    /**
+     * No nugget, ingot and storage block conversion recipes are made, e.g. for Excessive Utilities' unstable ingot.
+     */
+    public static final MaterialFlag NO_COMPRESSION_RECIPES = MaterialFlag.create(UniMats.id("no_compression_recipes"));
 
     private MaterialFlags() {
     }

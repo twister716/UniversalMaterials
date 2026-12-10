@@ -5,10 +5,12 @@ import io.github.twister716.unimats.api.material.Infusion;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.material.OreOverlay;
+import io.github.twister716.unimats.api.material.TextureStyle;
 import io.github.twister716.unimats.api.tag.ExternalTexture;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.client.texture.AvaritiaTextures;
 import io.github.twister716.unimats.client.texture.BaseTextures;
+import io.github.twister716.unimats.client.texture.StyledTextures;
 import io.github.twister716.unimats.client.texture.TextureColorizer;
 import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.content.UniMatsContent;
@@ -235,6 +237,24 @@ public final class GeneratedAssets {
     }
 
     private void texture(String path, Material material, TagPrefix prefix) {
+        TagPrefix shape = material.getTextureShape(prefix);
+        if (shape != prefix) {
+            BaseTextures.get(material.getIconSet(), shape)
+                    .map(base -> TextureColorizer.colorizeRaw(base, material.getColor()))
+                    .ifPresentOrElse(image -> png(path, image), () -> UniMats.LOGGER.warn("No base texture for {} {}", material, prefix));
+            return;
+        }
+        Optional<TextureStyle> style = material.getTextureStyle();
+        if (style.isPresent() && prefix.getOreGround().isEmpty()) {
+            Optional<BufferedImage> image = styled(material, prefix, style.get());
+            if (image.isPresent()) {
+                png(path, image.get());
+                if (style.get().type() == TextureStyle.Type.GLITCH) {
+                    files.put(UniMats.id(path + ".png.mcmeta"), StyledTextures.glitchMeta());
+                }
+                return;
+            }
+        }
         Optional<ResourceLocation> palette = material.getPaletteTexture();
         if (palette.isPresent() && prefix.getOreGround().isEmpty()) {
             Optional<BufferedImage> base = BaseTextures.get(material.getIconSet(), prefix);
@@ -254,5 +274,25 @@ public final class GeneratedAssets {
         }
 
         png(path, image.get());
+    }
+
+    private Optional<BufferedImage> styled(Material material, TagPrefix prefix, TextureStyle style) {
+        Optional<BufferedImage> base = BaseTextures.get(material.getIconSet(), prefix);
+        if (base.isEmpty()) {
+            return Optional.empty();
+        }
+        if (style.type() == TextureStyle.Type.GLITCH) {
+            return Optional.of(StyledTextures.glitch(base.get(), prefix.getId().getPath().hashCode()));
+        }
+        Optional<BufferedImage> palette = material.getPaletteTexture().flatMap(BaseTextures::readModTextureFrames);
+        if (palette.isEmpty()) {
+            return Optional.empty();
+        }
+        if (style.type() == TextureStyle.Type.PATTERNED) {
+            return Optional.ofNullable(style.pattern())
+                    .flatMap(BaseTextures::readExactColors)
+                    .map(pattern -> StyledTextures.patterned(base.get(), pattern, palette.get()));
+        }
+        return Optional.of(StyledTextures.framed(base.get(), palette.get(), style.type()));
     }
 }

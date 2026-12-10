@@ -37,6 +37,8 @@ public final class Alloys {
     );
     private static final String ITEM_PREFIX = "item:";
     private static final String NUCLEARCRAFT_ALLOY_FURNACE = "nuclearcraftneohaul:alloy_furnace_recipe";
+    private static final String ENDERIO_ALLOY_SMELTING = "enderio:alloy_smelting";
+    private static final String ENDERIO_EVOLUTION = "enderio_evolution";
     private static WeakReference<Map<ResourceLocation, JsonElement>> cachedRecipes = new WeakReference<>(null);
     @Nullable
     private static List<Alloy> cached;
@@ -45,7 +47,8 @@ public final class Alloys {
     }
 
     /**
-     * The built-in alloys, followed by alloys of Universal Materials materials taken from Nuclearcraft's alloy furnace.
+     * The built-in alloys, followed by alloys of Universal Materials materials taken from
+     * Nuclearcraft's alloy furnace and Ender IO Evolution's alloy smelter recipes.
      */
     public static List<Alloy> all(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
         if (recipes == cachedRecipes.get() && cached != null) {
@@ -61,19 +64,26 @@ public final class Alloys {
         List<String> builtIn = ALL.stream().map(Alloy::output).toList();
         Map<String, Alloy> found = new LinkedHashMap<>();
         for (JsonElement element : recipes.values()) {
-            if (!RecipeJson.isType(element, NUCLEARCRAFT_ALLOY_FURNACE)) {
-                continue;
-            }
-            JsonObject recipe = element.getAsJsonObject();
-            Optional<Material> material = product(recipe, map).map(ingots::get);
-            Optional<Map<String, Integer>> inputs = inputs(recipe, map);
-            if (material.isEmpty() || inputs.isEmpty() || builtIn.contains(material.get().getName())) {
-                continue;
-            }
-            int count = recipe.getAsJsonArray("itemProducts").get(0).getAsJsonObject().get("count").getAsInt();
-            Alloy alloy = found.computeIfAbsent(material.get().getName(), name -> new Alloy(name, count, new ArrayList<>()));
-            if (alloy.count() == count && !alloy.variants().contains(inputs.get())) {
-                alloy.variants().add(inputs.get());
+            if (RecipeJson.isType(element, NUCLEARCRAFT_ALLOY_FURNACE)) {
+                JsonObject recipe = element.getAsJsonObject();
+                Optional<Material> material = product(recipe, map).map(ingots::get);
+                Optional<Map<String, Integer>> inputs = inputs(recipe, map);
+                if (material.isPresent() && inputs.isPresent()) {
+                    int count = recipe.getAsJsonArray("itemProducts").get(0).getAsJsonObject().get("count").getAsInt();
+                    add(found, builtIn, material.get(), count, inputs.get());
+                }
+            } else if (RecipeJson.isType(element, ENDERIO_ALLOY_SMELTING) && RecipeJson.conditionsMet(element.getAsJsonObject())) {
+                JsonObject recipe = element.getAsJsonObject();
+                if (!(recipe.get("output") instanceof JsonObject output) || !(output.get("id") instanceof JsonPrimitive id)
+                        || !id.getAsString().startsWith(ENDERIO_EVOLUTION + ":")) {
+                    continue;
+                }
+                Optional<Material> material = item(id.getAsString(), map).map(ingots::get);
+                Optional<Map<String, Integer>> inputs = counted(recipe.get("inputs"), map);
+                if (material.isPresent() && inputs.isPresent()) {
+                    int count = output.get("count") instanceof JsonPrimitive amount ? amount.getAsInt() : 1;
+                    add(found, builtIn, material.get(), count, inputs.get());
+                }
             }
         }
         List<Alloy> all = new ArrayList<>(ALL);
@@ -83,15 +93,48 @@ public final class Alloys {
         return cached;
     }
 
+    private static void add(Map<String, Alloy> found, List<String> builtIn, Material material, int count, Map<String, Integer> inputs) {
+        if (builtIn.contains(material.getName())) {
+            return;
+        }
+        Alloy alloy = found.computeIfAbsent(material.getName(), name -> new Alloy(name, count, new ArrayList<>()));
+        if (alloy.count() == count && !alloy.variants().contains(inputs)) {
+            alloy.variants().add(inputs);
+        }
+    }
+
     private static Optional<Item> product(JsonObject recipe, UnificationMap map) {
         if (!(recipe.get("itemProducts") instanceof JsonArray products) || products.size() != 1
                 || !(products.get(0) instanceof JsonObject product) || !(product.get("ingredient") instanceof JsonObject ingredient)
                 || !(ingredient.get("item") instanceof JsonPrimitive id)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(ResourceLocation.tryParse(id.getAsString()))
+        return item(id.getAsString(), map);
+    }
+
+    private static Optional<Item> item(String id, UnificationMap map) {
+        return Optional.ofNullable(ResourceLocation.tryParse(id))
                 .flatMap(BuiltInRegistries.ITEM::getOptional)
                 .map(item -> map.getTarget(item).orElse(item));
+    }
+
+    private static Optional<Map<String, Integer>> counted(@Nullable JsonElement element, UnificationMap map) {
+        if (!(element instanceof JsonArray ingredients) || ingredients.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<String, Integer> inputs = new LinkedHashMap<>();
+        for (JsonElement entry : ingredients) {
+            if (!(entry instanceof JsonObject input) || input.has("type")) {
+                return Optional.empty();
+            }
+            Optional<String> key = key(input, map);
+            if (key.isEmpty()) {
+                return Optional.empty();
+            }
+            int count = input.get("count") instanceof JsonPrimitive amount ? amount.getAsInt() : 1;
+            inputs.merge(key.get(), count, Integer::sum);
+        }
+        return Optional.of(inputs);
     }
 
     private static Optional<Map<String, Integer>> inputs(JsonObject recipe, UnificationMap map) {

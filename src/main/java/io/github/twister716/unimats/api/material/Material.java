@@ -32,6 +32,8 @@ public final class Material {
     private final Set<TagPrefix> restyledPrefixes;
     private final Map<TagPrefix, List<ResourceLocation>> aliases;
     private final Map<TagPrefix, List<ResourceLocation>> extraTags;
+    private final Map<TagPrefix, List<ResourceLocation>> keptItems;
+    private final Map<TagPrefix, TagPrefix> textureShapes;
     private final List<ResourceLocation> byproducts;
     @Nullable
     private final String oreStyle;
@@ -45,6 +47,8 @@ public final class Material {
     @Nullable
     private final ResourceLocation paletteTexture;
     private final boolean paletteGlow;
+    @Nullable
+    private final TextureStyle textureStyle;
     @Nullable
     private final DyeColor lensColor;
     @Nullable
@@ -74,6 +78,8 @@ public final class Material {
         this.restyledPrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.restyledPrefixes));
         this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
         this.extraTags = Collections.unmodifiableMap(new LinkedHashMap<>(builder.extraTags));
+        this.keptItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.keptItems));
+        this.textureShapes = Collections.unmodifiableMap(new LinkedHashMap<>(builder.textureShapes));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
         this.oreOverlay = builder.oreOverlay;
@@ -83,6 +89,7 @@ public final class Material {
         this.displayItems = List.copyOf(builder.displayItems);
         this.paletteTexture = builder.paletteTexture;
         this.paletteGlow = builder.paletteGlow;
+        this.textureStyle = builder.textureStyle;
         this.lensColor = builder.lensColor;
         this.nameStyleItem = builder.nameStyleItem;
         this.grindingBall = builder.grindingBall;
@@ -176,6 +183,14 @@ public final class Material {
         return extraTags.getOrDefault(prefix, List.of());
     }
 
+    public TagPrefix getTextureShape(TagPrefix prefix) {
+        return textureShapes.getOrDefault(prefix, prefix);
+    }
+
+    public boolean keepsItem(TagPrefix prefix, ResourceLocation item) {
+        return keptItems.getOrDefault(prefix, List.of()).contains(item);
+    }
+
     public boolean hasOre() {
         return oreStyle != null;
     }
@@ -204,6 +219,10 @@ public final class Material {
 
     public boolean hasPaletteGlow() {
         return paletteGlow;
+    }
+
+    public Optional<TextureStyle> getTextureStyle() {
+        return Optional.ofNullable(textureStyle);
     }
 
     public Optional<ResourceLocation> getNameStyleItem() {
@@ -278,6 +297,8 @@ public final class Material {
         private final Set<TagPrefix> restyledPrefixes = new LinkedHashSet<>();
         private final Map<TagPrefix, List<ResourceLocation>> aliases = new LinkedHashMap<>();
         private final Map<TagPrefix, List<ResourceLocation>> extraTags = new LinkedHashMap<>();
+        private final Map<TagPrefix, List<ResourceLocation>> keptItems = new LinkedHashMap<>();
+        private final Map<TagPrefix, TagPrefix> textureShapes = new LinkedHashMap<>();
         private final List<ResourceLocation> byproducts = new ArrayList<>();
         @Nullable
         private String oreStyle;
@@ -291,6 +312,8 @@ public final class Material {
         @Nullable
         private ResourceLocation paletteTexture;
         private boolean paletteGlow;
+        @Nullable
+        private TextureStyle textureStyle;
         @Nullable
         private DyeColor lensColor;
         @Nullable
@@ -360,6 +383,24 @@ public final class Material {
         public Builder alias(TagPrefix prefix, String item) {
             this.prefixes.add(prefix);
             this.aliases.computeIfAbsent(prefix, key -> new ArrayList<>()).add(UniMats.parse(item));
+            return this;
+        }
+
+        /**
+         * Draws this form with the base texture of another form, e.g. a block that looks like a raw ore block.
+         * The texture is tinted with the material color in the raw ore style, not with the palette texture.
+         */
+        public Builder textureShape(TagPrefix prefix, TagPrefix shape) {
+            this.textureShapes.put(prefix, shape);
+            return this;
+        }
+
+        /**
+         * Leaves an item in this form's tag as it is instead of unifying it,
+         * e.g. AE2's charged certus quartz, which shares the certus quartz gem tag.
+         */
+        public Builder keepItem(TagPrefix prefix, String item) {
+            this.keptItems.computeIfAbsent(prefix, key -> new ArrayList<>()).add(UniMats.parse(item));
             return this;
         }
 
@@ -463,6 +504,14 @@ public final class Material {
          */
         public Builder paletteGlow() {
             this.paletteGlow = true;
+            return this;
+        }
+
+        /**
+         * Draws generated textures in a special style with the palette texture's colors.
+         */
+        public Builder textureStyle(TextureStyle style) {
+            this.textureStyle = style;
             return this;
         }
 

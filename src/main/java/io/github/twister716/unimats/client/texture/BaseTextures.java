@@ -15,7 +15,9 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
+import java.awt.color.ColorSpace;
 import java.awt.image.BufferedImage;
+import java.awt.image.Raster;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -193,24 +195,53 @@ public final class BaseTextures {
     }
 
     public static Optional<BufferedImage> readVanilla(ResourceLocation location) {
+        return readVanillaImage(location).map(image -> {
+            int size = image.getWidth();
+            BufferedImage frame = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+            frame.getGraphics().drawImage(image, 0, 0, null);
+            return frame;
+        });
+    }
+
+    /**
+     * Reads a texture with its stored colors. Grayscale PNGs are not brightened by the gray color space.
+     */
+    public static Optional<BufferedImage> readExactColors(ResourceLocation texture) {
+        Optional<BufferedImage> image = texture.getNamespace().equals("minecraft")
+                ? readVanillaImage(UniMats.id("minecraft", "textures/" + texture.getPath() + ".png"))
+                : modTexturePath(texture.getNamespace(), texture.getPath()).filter(Files::exists).flatMap(BaseTextures::read);
+        return image.map(BaseTextures::exactColors);
+    }
+
+    private static Optional<BufferedImage> readVanillaImage(ResourceLocation location) {
         IoSupplier<InputStream> supplier = Minecraft.getInstance().getVanillaPackResources()
                 .getResource(PackType.CLIENT_RESOURCES, location);
         if (supplier == null) {
             return Optional.empty();
         }
         try (InputStream stream = supplier.get()) {
-            BufferedImage image = ImageIO.read(stream);
-            if (image == null) {
-                return Optional.empty();
-            }
-            int size = image.getWidth();
-            BufferedImage frame = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-            frame.getGraphics().drawImage(image, 0, 0, null);
-            return Optional.of(frame);
+            return Optional.ofNullable(ImageIO.read(stream));
         } catch (IOException e) {
             UniMats.LOGGER.error("Failed to read vanilla texture {}", location, e);
             return Optional.empty();
         }
+    }
+
+    private static BufferedImage exactColors(BufferedImage image) {
+        if (image.getColorModel().getColorSpace().getType() != ColorSpace.TYPE_GRAY) {
+            return image;
+        }
+        Raster raster = image.getRaster();
+        boolean alpha = raster.getNumBands() > 1;
+        BufferedImage result = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int gray = raster.getSample(x, y, 0) * 255 / ((1 << raster.getSampleModel().getSampleSize(0)) - 1);
+                int a = alpha ? raster.getSample(x, y, 1) * 255 / ((1 << raster.getSampleModel().getSampleSize(1)) - 1) : 0xFF;
+                result.setRGB(x, y, (a << 24) | (gray << 16) | (gray << 8) | gray);
+            }
+        }
+        return result;
     }
 
     private static BufferedImage posterize(BufferedImage image) {

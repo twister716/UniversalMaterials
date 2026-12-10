@@ -6,9 +6,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
+import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.actuallyadditions.ActuallyAdditionsRecipes;
+import io.github.twister716.unimats.compat.ae2.AE2Recipes;
+import io.github.twister716.unimats.compat.exu.ExURecipes;
 import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
 import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
@@ -81,6 +84,12 @@ public final class RecipeGenerator {
             if (VoltexRecipes.isLoaded()) {
                 VoltexRecipes.generate(recipes, targets, generator.map);
             }
+            if (AE2Recipes.isLoaded()) {
+                AE2Recipes.generate(recipes, targets, generator.map);
+            }
+            if (ExURecipes.isLoaded()) {
+                ExURecipes.generate(recipes, targets, generator.map);
+            }
             if (EnviroTechRecipes.isLoaded()) {
                 EnviroTechRecipes.process(recipes, targets, generator.map);
             }
@@ -125,11 +134,12 @@ public final class RecipeGenerator {
 
     private void addMaterial(Material material, Map<TagPrefix, Item> items) {
         Item ingot = items.get(TagPrefix.INGOT);
-        if (ingot != null && items.containsKey(TagPrefix.NUGGET)) {
+        boolean compression = ingot != null && !material.hasFlag(MaterialFlags.NO_COMPRESSION_RECIPES);
+        if (compression && items.containsKey(TagPrefix.NUGGET)) {
             shapeless(material, "ingot_from_nugget", tag(material, TagPrefix.NUGGET), 9, ingot, 1);
             shapeless(material, "nugget_from_ingot", tag(material, TagPrefix.INGOT), 1, items.get(TagPrefix.NUGGET), 9);
         }
-        if (ingot != null && items.containsKey(TagPrefix.BLOCK)) {
+        if (compression && items.containsKey(TagPrefix.BLOCK)) {
             shaped(material, "block_from_ingot", tag(material, TagPrefix.INGOT), List.of("###", "###", "###"), items.get(TagPrefix.BLOCK), 1);
             if (material.getExistingItem(TagPrefix.BLOCK).isEmpty()) {
                 shapeless(material, "ingot_from_block", tag(material, TagPrefix.BLOCK), 1, ingot, 9);

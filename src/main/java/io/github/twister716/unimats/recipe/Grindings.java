@@ -15,13 +15,19 @@ import java.util.function.Function;
 
 public final class Grindings {
     public static final List<Grinding> ALL = List.of(
-            new Grinding("minecraft:shulker_shell", "silentgear:crushed_shulker_shell", 1)
+            new Grinding("minecraft:shulker_shell", "silentgear:crushed_shulker_shell", 1),
+            new Grinding("ae2:sky_stone_block", "ae2:sky_dust", 1)
     );
     private static final List<Machine> MACHINES = List.of(
             new Machine("mekanism", "mekanism:crushing", "input", Grindings::mekanism),
             new Machine("enderio", "enderio:sag_milling", "input", Grindings::sagMill),
             new Machine("ltxi", "ltxi:grinding", "ingredients", Grindings::ltxi),
-            new Machine("industrial_core", "industrial_core:machine_recipe", "ingredient", Grindings::voltex)
+            new Machine("industrial_core", "industrial_core:machine_recipe", "ingredient", Grindings::voltex),
+            new Machine("oritech", "oritech:pulverizer", "ingredients", grinding -> oritech(grinding, "oritech:pulverizer", 100)),
+            new Machine("oritech", "oritech:grinder", "ingredients", grinding -> oritech(grinding, "oritech:grinder", 40)),
+            new Machine("nuclearcraftneohaul", "nuclearcraftneohaul:manufactory_recipe", "itemIngredients", Grindings::manufactory),
+            new Machine("actuallyadditions", "actuallyadditions:crushing", "ingredient", Grindings::actuallyAdditions),
+            new Machine("excessive_utilities", "excessive_utilities:crusher", "ingredient", Grindings::exu)
     );
 
     private Grindings() {
@@ -38,7 +44,7 @@ public final class Grindings {
                 if (!Platform.INSTANCE.isModLoaded(machine.modId()) || hasRecipe(recipes, machine, grinding.input())) {
                     continue;
                 }
-                recipes.put(UniMats.id(machine.modId() + "/grinding/" + output.getNamespace() + "/" + output.getPath()),
+                recipes.put(UniMats.id(machine.type().replace(':', '/') + "/grinding/" + output.getNamespace() + "/" + output.getPath()),
                         machine.recipe().apply(grinding));
                 count++;
             }
@@ -63,6 +69,9 @@ public final class Grindings {
     private static boolean mentions(JsonElement element, String input) {
         if (element instanceof JsonArray array) {
             return array.size() > 0 && mentions(array.get(0), input);
+        }
+        if (element instanceof JsonObject object && object.get("ingredient") instanceof JsonElement ingredient) {
+            return mentions(ingredient, input);
         }
         return element instanceof JsonObject object && object.get("item") instanceof JsonPrimitive item && item.getAsString().equals(input);
     }
@@ -125,6 +134,60 @@ public final class Grindings {
         recipe.add("result", stack(grinding));
         recipe.addProperty("processingTime", 140);
         recipe.addProperty("energyCost", 50);
+        return recipe;
+    }
+
+    private static JsonObject oritech(Grinding grinding, String type, int time) {
+        JsonArray ingredients = new JsonArray();
+        ingredients.add(item(grinding.input(), 0));
+        JsonArray results = new JsonArray();
+        results.add(stack(grinding));
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", type);
+        recipe.add("ingredients", ingredients);
+        recipe.add("results", results);
+        recipe.addProperty("time", time);
+        return recipe;
+    }
+
+    private static JsonObject manufactory(Grinding grinding) {
+        JsonObject input = new JsonObject();
+        input.addProperty("count", 1);
+        input.add("ingredient", item(grinding.input(), 0));
+        JsonArray inputs = new JsonArray();
+        inputs.add(input);
+        JsonObject product = new JsonObject();
+        product.addProperty("count", grinding.count());
+        product.add("ingredient", item(grinding.output(), 0));
+        JsonArray products = new JsonArray();
+        products.add(product);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "nuclearcraftneohaul:manufactory_recipe");
+        recipe.add("itemIngredients", inputs);
+        recipe.add("itemProducts", products);
+        recipe.addProperty("powerModifier", 1.0);
+        recipe.addProperty("radiation", 0.0);
+        recipe.addProperty("timeModifier", 1.0);
+        return recipe;
+    }
+
+    private static JsonObject exu(Grinding grinding) {
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "excessive_utilities:crusher");
+        recipe.add("ingredient", item(grinding.input(), 0));
+        recipe.add("primary_output", stack(grinding));
+        return recipe;
+    }
+
+    private static JsonObject actuallyAdditions(Grinding grinding) {
+        JsonObject output = new JsonObject();
+        output.add("result", stack(grinding));
+        JsonArray result = new JsonArray();
+        result.add(output);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "actuallyadditions:crushing");
+        recipe.add("ingredient", item(grinding.input(), 0));
+        recipe.add("result", result);
         return recipe;
     }
 
