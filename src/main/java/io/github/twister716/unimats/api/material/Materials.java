@@ -73,6 +73,7 @@ public final class Materials {
     public static final Material QUARTZ = gem("quartz", 0xE8E0D4)
             .existingItem(TagPrefix.GEM, "minecraft:quartz")
             .alias(TagPrefix.DUST, "actuallyadditions:dust_quartz")
+            .keepItem(TagPrefix.GEM, "ae2cs:purified_nether_quartz_crystal")
             .build();
     public static final Material AMETHYST = gem("amethyst", 0xA77FD7)
             .existingItem(TagPrefix.GEM, "minecraft:amethyst_shard")
@@ -959,6 +960,7 @@ public final class Materials {
             .textureStyle(TextureStyle.patterned("minecraft:block/bedrock"))
             .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_bedrockium")
             .grindingBall(2.0F, 2.0F, 180000, 1.8F)
+            .singularityCost(250)
             .build();
     public static final Material DEMON_METAL = exuMetal("demon_metal", 0xC83C28, "excessive_utilities:demon_ingot")
             .existingItem(TagPrefix.NUGGET, "excessive_utilities:demon_nugget")
@@ -976,6 +978,7 @@ public final class Materials {
             .textureStyle(TextureStyle.softFramed())
             .existingItem(TagPrefix.BLOCK, "excessive_utilities:block_of_evil_infused_iron")
             .grindingBall(1.5F, 1.5F, 90000, 1.1F)
+            .singularityCost(500)
             .build();
     public static final Material SEMISTABLE = modMetal("semistable", 0xC8C8D2, MaterialGroups.EXCESSIVE_UTILITIES, "excessive_utilities:item/unstable_ingot")
             .existingItem(TagPrefix.INGOT, "excessive_utilities:unstable_ingot")
@@ -984,17 +987,20 @@ public final class Materials {
             .flags(MaterialFlags.NO_COMPRESSION_RECIPES)
             .textureStyle(TextureStyle.glitch())
             .grindingBall(2.0F, 2.0F, 180000, 1.8F)
+            .singularityCost(250)
             .build();
 
     public static final Material CERTUS_QUARTZ = modGem("certus_quartz", 0xC4DCF0, MaterialGroups.AE2, "ae2:item/certus_quartz_crystal")
             .existingItem(TagPrefix.GEM, "ae2:certus_quartz_crystal")
             .existingItem(TagPrefix.DUST, "ae2:certus_quartz_dust")
             .keepItem(TagPrefix.GEM, "ae2:charged_certus_quartz_crystal")
+            .keepItem(TagPrefix.GEM, "ae2cs:purified_certus_quartz_crystal")
             .grindingBall(1.3F, 1.3F, 60000, 0.9F)
             .build();
     public static final Material FLUIX = modGem("fluix", 0x8A5AC8, MaterialGroups.AE2, "ae2:item/fluix_crystal")
             .existingItem(TagPrefix.GEM, "ae2:fluix_crystal")
             .existingItem(TagPrefix.DUST, "ae2:fluix_dust")
+            .keepItem(TagPrefix.GEM, "ae2cs:purified_fluix_crystal")
             .grindingBall(1.5F, 1.5F, 90000, 1.1F)
             .build();
     public static final Material SKY_STONE = modDust("sky_stone", 0x2E3438, MaterialGroups.AE2, "ae2:item/sky_dust")

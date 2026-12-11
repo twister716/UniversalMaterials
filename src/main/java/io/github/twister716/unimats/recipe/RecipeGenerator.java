@@ -52,6 +52,7 @@ public final class RecipeGenerator {
     private final Set<String> existing = new HashSet<>();
     private final Set<String> vanilla = new HashSet<>();
     private final Set<String> signatures = new HashSet<>();
+    private final Set<String> cookingInputs = new HashSet<>();
     private boolean removeDuplicates;
     private final Map<ResourceLocation, JsonObject> generated = new LinkedHashMap<>();
     private int skipped;
@@ -63,8 +64,11 @@ public final class RecipeGenerator {
     public static void generate(Map<ResourceLocation, JsonElement> recipes, UnificationMap map, boolean generate, boolean removeDuplicates) {
         RecipeGenerator generator = new RecipeGenerator(map);
         Map<String, List<ResourceLocation>> bySignature = new HashMap<>();
-        recipes.forEach((id, recipe) -> generator.signature(recipe)
-                .ifPresent(signature -> bySignature.computeIfAbsent(signature, key -> new ArrayList<>()).add(id)));
+        recipes.forEach((id, recipe) -> {
+            generator.signature(recipe)
+                    .ifPresent(signature -> bySignature.computeIfAbsent(signature, key -> new ArrayList<>()).add(id));
+            generator.cookingInput(recipe).ifPresent(generator.cookingInputs::add);
+        });
         bySignature.forEach((signature, ids) -> {
             if (ids.stream().anyMatch(id -> id.getNamespace().equals("minecraft"))) {
                 generator.vanilla.add(signature);
@@ -224,6 +228,10 @@ public final class RecipeGenerator {
 
     private void cooking(Material material, String name, String input, Item output, float experience) {
         for (String type : List.of("smelting", "blasting")) {
+            if (cookingInputs.contains(type + "|#" + input)) {
+                skipped++;
+                continue;
+            }
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "minecraft:" + type);
             recipe.addProperty("category", "misc");
@@ -250,6 +258,17 @@ public final class RecipeGenerator {
 
     private static String tag(Material material, TagPrefix prefix) {
         return prefix.tagId(material).toString();
+    }
+
+    private Optional<String> cookingInput(JsonElement element) {
+        if (!(element instanceof JsonObject recipe) || !(recipe.get("type") instanceof JsonPrimitive type)) {
+            return Optional.empty();
+        }
+        String group = RECIPE_GROUPS.get(type.getAsString());
+        if (!"smelting".equals(group) && !"blasting".equals(group)) {
+            return Optional.empty();
+        }
+        return ingredientKey(recipe.get("ingredient")).map(key -> group + "|" + key);
     }
 
     private Optional<String> signature(JsonElement element) {
