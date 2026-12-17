@@ -5,6 +5,7 @@ import io.github.twister716.unimats.api.material.Materials;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.client.texture.BaseTextures;
 import io.github.twister716.unimats.client.texture.TextureColorizer;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +37,6 @@ public final class OreOutlines {
     private static final ResourceLocation NETHERRACK = vanillaTexture("netherrack");
     private static final ResourceLocation BEDROCK = vanillaTexture("bedrock");
     private static final List<String> VANILLA_ORES = List.of("coal", "iron", "copper", "gold", "redstone", "lapis", "diamond", "emerald");
-    private static final String ORITECH = "oritech";
     private static final String ORITECH_NODE = "resource_node_";
     private static final Map<String, Set<Integer>> VANILLA_RIMS = Map.of(
             "emerald", Set.of(0x375B3E),
@@ -185,9 +185,9 @@ public final class OreOutlines {
     private static void addOritechNodes(List<Entry> entries) {
         Optional<BufferedImage> bedrock = BaseTextures.readVanilla(BEDROCK);
         BuiltInRegistries.BLOCK.keySet().stream()
-                .filter(id -> id.getNamespace().equals(ORITECH) && id.getPath().startsWith(ORITECH_NODE))
+                .filter(id -> id.getNamespace().equals(OritechRecipes.MOD_ID) && id.getPath().startsWith(ORITECH_NODE))
                 .sorted()
-                .forEach(id -> addFromTexture(entries, id, BaseTextures.readModTextureFrames(UniMats.id(ORITECH, "block/" + id.getPath())),
+                .forEach(id -> addFromTexture(entries, id, BaseTextures.readModTextureFrames(UniMats.id(OritechRecipes.MOD_ID, "block/" + id.getPath())),
                         bedrock, Set.of(id), Set.of()));
     }
 

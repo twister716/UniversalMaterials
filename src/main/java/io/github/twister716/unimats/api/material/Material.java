@@ -76,9 +76,9 @@ public final class Material {
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
         this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
         this.restyledPrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.restyledPrefixes));
-        this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(builder.aliases));
-        this.extraTags = Collections.unmodifiableMap(new LinkedHashMap<>(builder.extraTags));
-        this.keptItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.keptItems));
+        this.aliases = copyLists(builder.aliases);
+        this.extraTags = copyLists(builder.extraTags);
+        this.keptItems = copyLists(builder.keptItems);
         this.textureShapes = Collections.unmodifiableMap(new LinkedHashMap<>(builder.textureShapes));
         this.byproducts = List.copyOf(builder.byproducts);
         this.oreStyle = builder.oreStyle;
@@ -96,6 +96,12 @@ public final class Material {
         this.singularityCost = builder.singularityCost;
         this.singularity = builder.singularity;
         this.infusion = builder.infusion;
+    }
+
+    private static <K> Map<K, List<ResourceLocation>> copyLists(Map<K, List<ResourceLocation>> lists) {
+        Map<K, List<ResourceLocation>> copy = new LinkedHashMap<>();
+        lists.forEach((key, list) -> copy.put(key, List.copyOf(list)));
+        return Collections.unmodifiableMap(copy);
     }
 
     /**
@@ -451,10 +457,6 @@ public final class Material {
         }
 
         /**
-         * Gives this material ores, raw materials and raw blocks, using the given ore overlay
-         * from textures/base/ore/.
-         */
-        /**
          * Adds ores that reuse another mod's ore pattern on every ground.
          *
          * @param texture the other mod's ore block texture
@@ -465,6 +467,10 @@ public final class Material {
             return ore();
         }
 
+        /**
+         * Gives this material ores, raw materials and raw blocks, using the given ore overlay
+         * from textures/base/ore/.
+         */
         public Builder ore(String style) {
             this.oreStyle = style;
             Collections.addAll(this.prefixes, TagPrefix.RAW, TagPrefix.RAW_BLOCK, TagPrefix.ORE,
@@ -533,18 +539,24 @@ public final class Material {
         }
 
         /**
-         * Adds an Ender IO grinding ball with the given values.
+         * Sets how many items the Neutron Compressor needs for this material's singularity. Defaults to 1000.
          */
         public Builder singularityCost(int cost) {
             this.singularityCost = cost;
             return this;
         }
 
+        /**
+         * Gives this material no Avaritia singularity.
+         */
         public Builder noSingularity() {
             this.singularity = false;
             return this;
         }
 
+        /**
+         * Adds an Ender IO grinding ball with the given values.
+         */
         public Builder grindingBall(float outputMultiplier, float bonusMultiplier, int durability, float powerUse) {
             this.prefixes.add(TagPrefix.GRINDING_BALL);
             this.grindingBall = new GrindingBall(outputMultiplier, bonusMultiplier, durability, powerUse);

@@ -7,10 +7,6 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.platform.Platform;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,10 +25,10 @@ public final class UniMatsConfig {
             Map.entry("unification", "Merges the same material from different mods into one item."),
             Map.entry("unification.enabled", "Turns all of the unification below on or off."),
             Map.entry("unification.recipeOutputs", "Recipes give the unified item."),
-            Map.entry("unification.recipeInputs", "Recipes that ask for another mod's copy accept the unified item too."),
+            Map.entry("unification.recipeInputs", "Recipe inputs that name another mod's copy are switched to the unified item or the material tag."),
             Map.entry("unification.recipeInputsAsUnifiedItem", "true: such inputs become the unified item. false: they become the material tag."),
             Map.entry("unification.loot", "Loot tables drop the unified item."),
-            Map.entry("unification.hideInRecipeViewers", "Hides the replaced copies in JEI and other recipe viewers."),
+            Map.entry("unification.hideInRecipeViewers", "Hides the replaced copies in JEI."),
             Map.entry("unification.oreVariantOverrides", "Sets the ground of an ore the detection gets wrong, e.g. \"mod:example_ore\": \"deepslate\".\nGrounds: stone, deepslate, netherrack, end_stone."),
             Map.entry("avaritiaSingularities", "Avaritia singularities for materials.\nNORMAL: Vanilla, General and Integration groups. HARD: every group. OFF: Avaritia's defaults."),
             Map.entry("singularityBlackList", "Materials whose singularity is removed, e.g. [\"diamond\", \"iron\"].")
@@ -83,16 +79,11 @@ public final class UniMatsConfig {
     public static void load() {
         Path path = CommentedJson.path(Platform.INSTANCE.getConfigDir(), FILE_NAME);
 
-        if (Files.exists(path)) {
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                UniMatsConfig loaded = CommentedJson.read(GSON, reader, UniMatsConfig.class);
-                if (loaded != null) {
-                    instance = loaded;
-                }
-            } catch (IOException | JsonParseException e) {
-                UniMats.LOGGER.error("Failed to read {}, using default values", path, e);
-                return;
-            }
+        try {
+            CommentedJson.load(GSON, path, UniMatsConfig.class).ifPresent(loaded -> instance = loaded);
+        } catch (IOException | JsonParseException e) {
+            UniMats.LOGGER.error("Failed to read {}, using default values", path, e);
+            return;
         }
 
         if (instance.prefixRegistration == null) {
@@ -108,18 +99,7 @@ public final class UniMatsConfig {
             instance.singularityBlackList = new ArrayList<>();
         }
 
-        save(path);
-    }
-
-    private static void save(Path path) {
-        try {
-            Files.createDirectories(path.getParent());
-            try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                CommentedJson.write(GSON, instance, COMMENTS, writer);
-            }
-        } catch (IOException e) {
-            UniMats.LOGGER.error("Failed to write {}", path, e);
-        }
+        CommentedJson.save(GSON, path, instance, COMMENTS);
     }
 
     public static final class Unification {
@@ -157,7 +137,8 @@ public final class UniMatsConfig {
     }
 
     /**
-     * Which materials get Avaritia singularities: NORMAL for Vanilla and General, HARD for every material, OFF for none.
+     * Which groups get Avaritia singularities: NORMAL for the Vanilla, General and Integration groups,
+     * HARD for every group, OFF for none (Avaritia's own singularities stay).
      */
     public enum SingularityMode {
         NORMAL,

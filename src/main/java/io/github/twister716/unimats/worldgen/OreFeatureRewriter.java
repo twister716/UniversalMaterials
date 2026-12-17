@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class OreFeatureRewriter {
     private static int replaced;
     private static int removed;
+    private static int nodes;
 
     private OreFeatureRewriter() {
     }
@@ -19,9 +20,9 @@ public final class OreFeatureRewriter {
         if (feature.getNamespace().equals(UniMats.MOD_ID)) {
             return json;
         }
-        int before = replaced + removed;
+        int before = replaced + removed + nodes;
         if (UniMatsWorldgenConfig.get().getMode() != UniMatsWorldgenConfig.OreGenerationMode.KEEP && ResourceNodes.rewriteConfigured(json)) {
-            replaced++;
+            nodes++;
         }
         switch (UniMatsWorldgenConfig.get().getMode()) {
             case INHERIT -> replace(json);
@@ -29,7 +30,7 @@ public final class OreFeatureRewriter {
             case KEEP -> {
             }
         }
-        if (replaced + removed != before) {
+        if (replaced + removed + nodes != before) {
             UniMats.LOGGER.debug("Rewrote ore feature {}", feature);
         }
         return json;
@@ -41,11 +42,13 @@ public final class OreFeatureRewriter {
     }
 
     public static void logResults() {
-        if (replaced > 0 || removed > 0) {
-            UniMats.LOGGER.debug("Replaced {} and removed {} ore targets in other mods' features", replaced, removed);
+        if (replaced > 0 || removed > 0 || nodes > 0) {
+            UniMats.LOGGER.debug("Replaced {} and removed {} ore targets in other mods' features, rewrote {} resource node features",
+                    replaced, removed, nodes);
         }
         replaced = 0;
         removed = 0;
+        nodes = 0;
     }
 
     private static void replace(JsonElement element) {

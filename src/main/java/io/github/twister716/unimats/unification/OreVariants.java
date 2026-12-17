@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 public final class OreVariants {
@@ -18,6 +19,8 @@ public final class OreVariants {
     public static final String END_STONE = "end_stone";
 
     private static final List<String> GROUND_TAGGED = List.of(DEEPSLATE, NETHERRACK, STONE);
+    private static final Set<String> GROUNDS = Set.of(STONE, DEEPSLATE, NETHERRACK, END_STONE);
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     private final Map<String, Set<ResourceLocation>> grounds = new HashMap<>();
 
@@ -38,7 +41,12 @@ public final class OreVariants {
     public String detect(ResourceLocation ore) {
         String override = UniMatsConfig.get().getUnification().getOreVariantOverrides().get(ore.toString());
         if (override != null) {
-            return override;
+            if (GROUNDS.contains(override)) {
+                return override;
+            }
+            if (WARNED.add(ore.toString())) {
+                UniMats.LOGGER.warn("Ignoring oreVariantOverrides entry \"{}\": \"{}\", expected one of {}", ore, override, GROUNDS);
+            }
         }
         for (String ground : GROUND_TAGGED) {
             if (grounds.get(ground).contains(ore)) {

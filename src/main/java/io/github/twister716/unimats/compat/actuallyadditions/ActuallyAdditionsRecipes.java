@@ -11,7 +11,6 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
 import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +69,7 @@ public final class ActuallyAdditionsRecipes {
             Item raw = items.get(TagPrefix.RAW);
             if (material.hasOre() && raw != null && existing.add(TagPrefix.ORE.tagId(material).toString())) {
                 List<JsonObject> outputs = new ArrayList<>(List.of(output(raw, 2, 1.0F)));
-                byproduct(material, targets).ifPresent(item -> outputs.add(output(item, 1, BYPRODUCT_CHANCE)));
+                RecipeJson.byproduct(material, targets).ifPresent(item -> outputs.add(output(item, 1, BYPRODUCT_CHANCE)));
                 count += put(recipes, material, "ore", crush(TagPrefix.ORE.tagId(material).toString(), outputs));
             }
             if (dust == null) {
@@ -80,7 +79,7 @@ public final class ActuallyAdditionsRecipes {
                 count += put(recipes, material, "raw", crush(TagPrefix.RAW.tagId(material).toString(),
                         List.of(output(dust, 1, 1.0F), output(dust, 1, EXTRA_DUST_CHANCE))));
             }
-            TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix solid = RecipeJson.solidForm(items);
             if (solid != null && existing.add(solid.tagId(material).toString())) {
                 count += put(recipes, material, solid.getId().getPath(), crush(solid.tagId(material).toString(), List.of(output(dust, 1, 1.0F))));
             }
@@ -88,14 +87,8 @@ public final class ActuallyAdditionsRecipes {
         return count;
     }
 
-    private static Optional<Item> byproduct(Material material, Map<Material, Map<TagPrefix, Item>> targets) {
-        return material.getByproducts().stream().findFirst()
-                .map(other -> targets.getOrDefault(other, Map.of()))
-                .flatMap(items -> Optional.ofNullable(items.getOrDefault(TagPrefix.RAW, items.get(TagPrefix.DUST))));
-    }
-
     private static int put(Map<ResourceLocation, JsonElement> recipes, Material material, String source, JsonObject recipe) {
-        recipes.put(UniMats.id(MOD_ID + "/crushing/" + material.getName() + "_from_" + source), recipe);
+        recipes.put(RecipeJson.recipeId(CRUSHING, material.getName(), "from_" + source), recipe);
         return 1;
     }
 
@@ -143,7 +136,7 @@ public final class ActuallyAdditionsRecipes {
                 recipe.add("ingredient", RecipeJson.tag(ground.getValue()));
                 recipe.add("result", RecipeJson.stack(ore, 1));
                 recipe.addProperty("weight", weight);
-                recipes.put(UniMats.id(MOD_ID + "/mining_lens/" + ground.getKey().getId().getPath() + "/" + material.getName()), recipe);
+                recipes.put(RecipeJson.recipeId(MINING_LENS, material.getName(), ground.getKey().getId().getPath()), recipe);
                 count++;
             }
         }
@@ -184,7 +177,7 @@ public final class ActuallyAdditionsRecipes {
                 recipe.remove("neoforge:conditions");
                 recipe.add("base", RecipeJson.tag(prefix.tagId(base).toString()));
                 recipe.add("result", RecipeJson.stack(part, 1));
-                recipes.put(UniMats.id(MOD_ID + "/empowering/" + empowered.getName() + "_" + prefix.getId().getPath()), recipe);
+                recipes.put(RecipeJson.recipeId(EMPOWERING, empowered.getName(), prefix.getId().getPath()), recipe);
                 count++;
             }
         }
@@ -193,17 +186,13 @@ public final class ActuallyAdditionsRecipes {
 
     private static Optional<Item> baseItem(@Nullable JsonElement ingredient) {
         if (ingredient instanceof JsonObject object && object.get("item") instanceof JsonPrimitive id) {
-            return item(id.getAsString());
+            return RecipeJson.item(id.getAsString());
         }
         return Optional.empty();
     }
 
     private static Optional<Item> resultItem(JsonObject result) {
         JsonElement id = result.has("id") ? result.get("id") : result.get("item");
-        return id instanceof JsonPrimitive primitive ? item(primitive.getAsString()) : Optional.empty();
-    }
-
-    private static Optional<Item> item(String id) {
-        return Optional.ofNullable(ResourceLocation.tryParse(id)).flatMap(BuiltInRegistries.ITEM::getOptional);
+        return id instanceof JsonPrimitive primitive ? RecipeJson.item(primitive.getAsString()) : Optional.empty();
     }
 }

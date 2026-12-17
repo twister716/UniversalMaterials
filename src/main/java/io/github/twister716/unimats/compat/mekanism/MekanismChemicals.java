@@ -27,7 +27,7 @@ public final class MekanismChemicals {
                     new Chemical(ChemicalBuilder.infuseType().tint(infusion.color()))));
             count++;
         }
-        UniMats.LOGGER.debug("Registered {} Mekanism chemicals", count);
+        UniMats.LOGGER.debug("Mekanism: registered {} chemicals", count);
     }
 
     private static final class Slurry extends Chemical {

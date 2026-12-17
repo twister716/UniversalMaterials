@@ -9,6 +9,7 @@ import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.OreGeneration;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +26,7 @@ import java.util.Set;
 
 public final class EnviroTechRecipes {
     public static final String MOD_ID = "envirotech";
-    private static final String VOID_MINER_DROPS = "envirotech:void_miner_drops";
+    private static final String VOID_MINER_DROPS = MOD_ID + ":void_miner_drops";
     private static final int FOCUS_MULTIPLIER = 8;
     private static final int WEIGHT_PER_BLOCK = 8;
     private static final int BOTANIC_WEIGHT = 40;
@@ -99,7 +100,7 @@ public final class EnviroTechRecipes {
             if (ore == null || covered.contains(material)) {
                 continue;
             }
-            recipes.put(UniMats.id("envirotech/void_miner_drops/" + material.getName()), drops(material, ore));
+            recipes.put(RecipeJson.recipeId(VOID_MINER_DROPS, material.getName(), "ore"), drops(material, ore));
             generated++;
         }
         generated += botanicDrops(recipes);
@@ -150,7 +151,7 @@ public final class EnviroTechRecipes {
             recipe.add("programs", programs);
             recipe.add("item", item);
             recipe.add("config", config);
-            recipes.put(UniMats.id("envirotech/void_miner_drops/botanic/" + id.getNamespace() + "/" + id.getPath()), recipe);
+            recipes.put(RecipeJson.recipeId(VOID_MINER_DROPS, "botanic/" + id.getNamespace() + "/" + id.getPath()), recipe);
             count++;
         }
         return count;

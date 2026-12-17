@@ -17,6 +17,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Finds which materials other mods provide by looking for their common tag files, e.g. data/c/tags/item/ingots/tin.json.
+ * Only tag files inside mod jars are read, so tags added only by datapacks or KubeJS are not seen.
+ */
 public final class MaterialDetector {
     private static final Map<Material, Map<TagPrefix, Set<ModSource>>> DETECTED = new LinkedHashMap<>();
     private static final Set<String> IGNORED_MODS = Set.of(UniMats.MOD_ID, "minecraft", "neoforge", "forge");
@@ -74,8 +78,9 @@ public final class MaterialDetector {
         DETECTED.forEach((material, prefixes) -> prefixes.forEach((prefix, sources) ->
                 UniMats.LOGGER.debug("Detected {} {} from {}", material.getName(), prefix.getId().getPath(),
                         sources.stream().map(ModSource::modId).collect(Collectors.joining(", ")))));
-        UniMats.LOGGER.info("Universal Materials {}: detected {} of {} materials ({})",
-                Platform.INSTANCE.getModVersion(UniMats.MOD_ID).orElse("unknown"), DETECTED.size(), Material.all().size(),
+        UniMats.LOGGER.info("Universal Materials {}: detected {} of {} materials",
+                Platform.INSTANCE.getModVersion(UniMats.MOD_ID).orElse("unknown"), DETECTED.size(), Material.all().size());
+        UniMats.LOGGER.debug("Detected materials: {}",
                 DETECTED.keySet().stream().map(Material::getName).collect(Collectors.joining(", ")));
     }
 }

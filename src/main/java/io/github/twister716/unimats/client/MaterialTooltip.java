@@ -3,6 +3,8 @@ package io.github.twister716.unimats.client;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.envirocore.EnviroCoreTiers;
+import io.github.twister716.unimats.content.MaterialHolder;
 import io.github.twister716.unimats.detection.MaterialDetector;
 import io.github.twister716.unimats.platform.ModSource;
 import net.minecraft.ChatFormatting;
@@ -36,7 +38,17 @@ public final class MaterialTooltip {
     private MaterialTooltip() {
     }
 
-    public static Optional<Material> getExistingMaterial(Item item) {
+    /**
+     * The material of an item made by Universal Materials or used as one of its forms.
+     */
+    public static Optional<Material> getMaterial(Item item) {
+        if (item instanceof MaterialHolder holder) {
+            return Optional.of(holder.getMaterial());
+        }
+        return getExistingMaterial(item);
+    }
+
+    private static Optional<Material> getExistingMaterial(Item item) {
         if (existingItems == null) {
             Map<Item, Material> map = new HashMap<>();
             for (Material material : Material.all()) {
@@ -66,11 +78,12 @@ public final class MaterialTooltip {
             }
         }
         List<Component> added = new ArrayList<>();
+        EnviroCoreTiers.append(material, added);
         append(material, added);
         lines.addAll(index, added);
     }
 
-    public static void append(Material material, List<Component> lines) {
+    private static void append(Material material, List<Component> lines) {
         boolean shift = Screen.hasShiftDown();
         boolean ctrl = Screen.hasControlDown();
         String descriptionKey = material.getTranslationKey() + ".description";

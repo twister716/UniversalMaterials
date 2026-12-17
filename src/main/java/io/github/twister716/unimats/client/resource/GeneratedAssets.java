@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class GeneratedAssets {
-    private static final ResourceLocation SINGULARITY_BASE = UniMats.id("avaritia", "item/resource/singularity/singularity");
-    private static final ResourceLocation SINGULARITY_OVERLAY = UniMats.id("avaritia", "item/resource/singularity/singularity_overlay");
-    private static final ResourceLocation INFINITY_INGOT = UniMats.id("avaritia", "item/resource/infinity/infinity_ingot");
+    private static final ResourceLocation SINGULARITY_BASE = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/singularity/singularity");
+    private static final ResourceLocation SINGULARITY_OVERLAY = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/singularity/singularity_overlay");
+    private static final ResourceLocation INFINITY_INGOT = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/infinity/infinity_ingot");
     private static final float SINGULARITY_UNDERLAY = 0.55F;
     private static final float COSMIC_THRESHOLD = 0.45F;
 
@@ -290,7 +290,7 @@ public final class GeneratedAssets {
         }
         if (style.type() == TextureStyle.Type.PATTERNED) {
             return Optional.ofNullable(style.pattern())
-                    .flatMap(BaseTextures::readExactColors)
+                    .flatMap(BaseTextures::readModTextureFrames)
                     .map(pattern -> StyledTextures.patterned(base.get(), pattern, palette.get()));
         }
         return Optional.of(StyledTextures.framed(base.get(), palette.get(), style.type()));

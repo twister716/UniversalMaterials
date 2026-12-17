@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -19,7 +18,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(UniMats.MOD_ID)
 public final class UniMatsNeoForge {
-    public UniMatsNeoForge(IEventBus modEventBus, ModContainer modContainer) {
+    public UniMatsNeoForge(IEventBus modEventBus) {
         UniMats.init();
         modEventBus.addListener(UniMatsNeoForge::onRegister);
         modEventBus.addListener(UniMatsNeoForge::onAddPackFinders);

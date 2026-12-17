@@ -5,8 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
-import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.api.tag.CommonTags;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.recipe.RecipeGenerator;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,7 +62,9 @@ public final class RecipeUnifier {
             recipes.values().forEach(unifier::unifyRecipe);
             UniMats.LOGGER.info("Unified {} recipe outputs and {} recipe inputs", unifier.outputCount, unifier.inputCount);
         }
-        CoalDusts.apply(recipes, map);
+        if (config.recipeInputs()) {
+            CoalDusts.apply(recipes, map);
+        }
     }
 
     private static Function<ResourceLocation, Collection<Item>> loadTags(ResourceManager resourceManager) {
@@ -204,11 +206,19 @@ public final class RecipeUnifier {
             return null;
         }
         if (object.has("item") && !object.has("tag")) {
-            return findItem(object.get("item")).flatMap(map::getTarget).map(target -> {
-                object.addProperty("item", BuiltInRegistries.ITEM.getKey(target).toString());
-                inputCount++;
-                return (JsonElement) object;
-            }).orElse(null);
+            Optional<Item> item = findItem(object.get("item"));
+            Optional<Item> target = item.flatMap(map::getTarget);
+            if (target.isEmpty()) {
+                return null;
+            }
+            if (inputsAsItem) {
+                object.addProperty("item", BuiltInRegistries.ITEM.getKey(target.get()).toString());
+            } else {
+                object.remove("item");
+                object.addProperty("tag", map.getTag(item.get()).orElseThrow().location().toString());
+            }
+            inputCount++;
+            return object;
         }
         if (object.has("tag") && !object.has("item") && inputsAsItem && replaceTagIngredient(object.get("tag")) instanceof JsonObject replaced) {
             object.remove("tag");
@@ -223,7 +233,7 @@ public final class RecipeUnifier {
             return null;
         }
         ResourceLocation tag = ResourceLocation.tryParse(primitive.getAsString());
-        if (tag == null) {
+        if (tag == null || map.hasKeptItems(tag)) {
             return null;
         }
         return map.getTargetForTag(tag).map(target -> {

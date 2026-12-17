@@ -11,10 +11,12 @@ import io.github.twister716.unimats.UniMats;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Reads and writes config files in JSON5, so they can carry "//" comments.
@@ -40,6 +42,29 @@ final class CommentedJson {
             }
         }
         return path;
+    }
+
+    /**
+     * Reads the config file, or returns empty when it does not exist yet.
+     */
+    static <T> Optional<T> load(Gson gson, Path path, Class<T> type) throws IOException {
+        if (!Files.exists(path)) {
+            return Optional.empty();
+        }
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            return Optional.ofNullable(read(gson, reader, type));
+        }
+    }
+
+    static void save(Gson gson, Path path, Object value, Map<String, String> comments) {
+        try {
+            Files.createDirectories(path.getParent());
+            try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+                write(gson, value, comments, writer);
+            }
+        } catch (IOException e) {
+            UniMats.LOGGER.error("Failed to write {}", path, e);
+        }
     }
 
     static <T> T read(Gson gson, Reader reader, Class<T> type) {

@@ -99,10 +99,10 @@ public final class EnderIOCompat {
             recipe.add("key", key);
             recipe.add("pattern", pattern);
             recipe.add("result", result);
-            recipes.put(UniMats.id("enderio/" + material.getName() + "_grinding_ball"), recipe);
+            recipes.put(RecipeJson.recipeId("minecraft:crafting", material.getName(), "grinding_ball_from_ingot"), recipe);
             count++;
         }
-        UniMats.LOGGER.debug("Generated {} Ender IO grinding ball recipes", count);
+        UniMats.LOGGER.debug("Ender IO: generated {} grinding ball recipes", count);
     }
 
     private static Set<String> craftingResults(Map<ResourceLocation, JsonElement> recipes) {
@@ -127,11 +127,11 @@ public final class EnderIOCompat {
             if (dust == null) {
                 continue;
             }
-            TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix solid = RecipeJson.solidForm(items);
             if (solid != null && existing.add(solid.tagId(material).toString())) {
                 JsonObject recipe = sag(solid.tagId(material).toString(), output(dust, 1.0F));
                 recipe.addProperty("bonus", "none");
-                recipes.put(UniMats.id("enderio/sag_milling/" + material.getName() + "_from_" + solid.getId().getPath()), recipe);
+                recipes.put(RecipeJson.recipeId(SAG_MILLING, material.getName(), "from_" + solid.getId().getPath()), recipe);
                 count++;
             }
             Item raw = items.get(TagPrefix.RAW);
@@ -139,7 +139,7 @@ public final class EnderIOCompat {
                 continue;
             }
             if (existing.add(TagPrefix.ORE.tagId(material).toString())) {
-                recipes.put(UniMats.id("enderio/sag_milling/" + material.getName() + "_from_ore"), sag(TagPrefix.ORE.tagId(material).toString(),
+                recipes.put(RecipeJson.recipeId(SAG_MILLING, material.getName(), "from_ore"), sag(TagPrefix.ORE.tagId(material).toString(),
                         output(raw, 1.0F), output(raw, 0.33F), output(BuiltInRegistries.ITEM.get(COBBLESTONE), 0.15F)));
                 count++;
             }
@@ -148,12 +148,12 @@ public final class EnderIOCompat {
                 material.getByproducts().stream().findFirst()
                         .map(other -> targets.getOrDefault(other, Map.of()).get(TagPrefix.DUST))
                         .ifPresent(byproduct -> outputs.add(output(byproduct, 0.2F)));
-                recipes.put(UniMats.id("enderio/sag_milling/" + material.getName() + "_from_raw"),
+                recipes.put(RecipeJson.recipeId(SAG_MILLING, material.getName(), "from_raw"),
                         sag(TagPrefix.RAW.tagId(material).toString(), outputs.toArray(JsonObject[]::new)));
                 count++;
             }
         }
-        UniMats.LOGGER.debug("Generated {} Ender IO SAG milling recipes", count);
+        UniMats.LOGGER.debug("Ender IO: generated {} SAG milling recipes", count);
     }
 
     private static void alloySmelting(Map<ResourceLocation, JsonElement> recipes, Map<Material, Map<TagPrefix, Item>> targets, UnificationMap map) {
@@ -183,11 +183,11 @@ public final class EnderIOCompat {
                 recipe.addProperty("experience", 0.3F);
                 recipe.add("inputs", inputs);
                 recipe.add("output", output);
-                recipes.put(UniMats.id("enderio/alloy_smelting/" + alloy.output() + (variant == 0 ? "" : "_" + variant)), recipe);
+                recipes.put(RecipeJson.recipeId(ALLOY_SMELTING, alloy.output(), "alloy" + (variant == 0 ? "" : "_" + variant)), recipe);
                 count++;
             }
         }
-        UniMats.LOGGER.debug("Generated {} Ender IO alloy smelting recipes", count);
+        UniMats.LOGGER.debug("Ender IO: generated {} alloy smelting recipes", count);
     }
 
     private static JsonObject sag(String input, JsonObject... outputs) {

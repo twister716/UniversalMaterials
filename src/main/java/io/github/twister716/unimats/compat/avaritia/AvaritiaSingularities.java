@@ -13,6 +13,7 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -172,23 +173,20 @@ public final class AvaritiaSingularities {
             if (singularity == null || !items.containsKey(source)) {
                 continue;
             }
-            JsonObject ingredient = new JsonObject();
-            if (source == TagPrefix.BLOCK) {
-                ingredient.addProperty("item", BuiltInRegistries.ITEM.getKey(items.get(source)).toString());
-            } else {
-                ingredient.addProperty("tag", source.tagId(material).toString());
-            }
-            recipes.put(UniMats.id("avaritia/singularity/" + material.getName()), compressor(ingredient, singularity, material.getSingularityCost()));
+            JsonObject ingredient = source == TagPrefix.BLOCK
+                    ? RecipeJson.ingredient(items.get(source))
+                    : RecipeJson.tag(RecipeJson.tag(material, source));
+            recipes.put(RecipeJson.recipeId(MOD_ID + ":compressor", material.getName(), "singularity"), compressor(ingredient, singularity, material.getSingularityCost()));
             if (BuiltInRegistries.RECIPE_SERIALIZER.containsKey(MEKANISM_COMPRESSOR)) {
                 JsonObject input = ingredient.deepCopy();
                 input.addProperty("count", material.getSingularityCost());
                 JsonObject mekanism = new JsonObject();
                 mekanism.addProperty("type", MEKANISM_COMPRESSOR.toString());
                 mekanism.add("input", input);
-                mekanism.add("output", stack(singularity));
-                recipes.put(UniMats.id("avaritia/singularity_compressor/" + material.getName()), mekanism);
+                mekanism.add("output", RecipeJson.stack(singularity, 1));
+                recipes.put(RecipeJson.recipeId(MEKANISM_COMPRESSOR.toString(), material.getName(), "singularity"), mekanism);
             }
-            byGroup.computeIfAbsent(material.getGroup(), key -> new JsonArray()).add(item(singularity));
+            byGroup.computeIfAbsent(material.getGroup(), key -> new JsonArray()).add(RecipeJson.ingredient(singularity));
             count++;
         }
 
@@ -208,8 +206,9 @@ public final class AvaritiaSingularities {
                 }
                 ingredients = trimmed;
             }
-            recipes.put(UniMats.id("avaritia/group_singularity/" + entry.getKey().getId().getPath()), table(ingredients, stack(result.get())));
-            eternal.add(item(result.get()));
+            recipes.put(RecipeJson.recipeId(MOD_ID + ":shapeless_table", entry.getKey().getId().getPath(), "group_singularity"),
+                    table(ingredients, RecipeJson.stack(result.get(), 1)));
+            eternal.add(RecipeJson.ingredient(result.get()));
             count++;
         }
 
@@ -219,15 +218,12 @@ public final class AvaritiaSingularities {
             }
         }
         if (eternal.size() <= TABLE_SLOTS) {
-            JsonObject result = new JsonObject();
-            result.addProperty("count", 1);
-            result.addProperty("id", ETERNAL_SINGULARITY.toString());
-            recipes.put(ETERNAL_SINGULARITY, table(eternal, result));
+            recipes.put(ETERNAL_SINGULARITY, table(eternal, RecipeJson.stack(ETERNAL_SINGULARITY.toString(), 1)));
         } else {
             UniMats.LOGGER.warn("Eternal Singularity would need {} items, keeping Avaritia's recipe", eternal.size());
         }
         recipes.remove(INFINITY_CATALYST);
-        UniMats.LOGGER.debug("Generated {} Avaritia singularity recipes", count);
+        UniMats.LOGGER.debug("Avaritia: generated {} singularity recipes", count);
     }
 
     /**
@@ -276,7 +272,7 @@ public final class AvaritiaSingularities {
         recipe.addProperty("type", MOD_ID + ":compressor");
         recipe.add("ingredient", ingredient);
         recipe.addProperty("inputCount", count);
-        recipe.add("result", stack(result));
+        recipe.add("result", RecipeJson.stack(result, 1));
         recipe.addProperty("timeCost", TIME_COST);
         return recipe;
     }
@@ -298,18 +294,5 @@ public final class AvaritiaSingularities {
         ingredient.addProperty("items", MOD_ID + ":singularity");
         ingredient.add("components", components);
         return ingredient;
-    }
-
-    private static JsonObject item(Item item) {
-        JsonObject json = new JsonObject();
-        json.addProperty("item", BuiltInRegistries.ITEM.getKey(item).toString());
-        return json;
-    }
-
-    private static JsonObject stack(Item item) {
-        JsonObject json = new JsonObject();
-        json.addProperty("count", 1);
-        json.addProperty("id", BuiltInRegistries.ITEM.getKey(item).toString());
-        return json;
     }
 }

@@ -259,14 +259,6 @@ public final class TagPrefix {
     }
 
     /**
-     * @deprecated Use {@link #getRequiredMods()}, as a prefix can need one of several mods.
-     */
-    @Deprecated
-    public Optional<String> getRequiredMod() {
-        return requiredMods.stream().findFirst();
-    }
-
-    /**
      * Whether items of this prefix from the given mod stay as they are instead of being unified.
      */
     public boolean keepsItemsOf(String namespace) {
@@ -282,13 +274,6 @@ public final class TagPrefix {
      */
     public Optional<ExternalTexture> getExternalTexture() {
         return externalTextures.stream().filter(texture -> Platform.INSTANCE.isModLoaded(texture.modId())).findFirst();
-    }
-
-    /**
-     * The first creative tab group set for this prefix.
-     */
-    public Optional<ResourceLocation> getCreativeGroup() {
-        return creativeGroups.stream().findFirst();
     }
 
     /**
@@ -371,6 +356,9 @@ public final class TagPrefix {
             return this;
         }
 
+        /**
+         * Marks this prefix as the ore on the given ground, e.g. "deepslate". Only ores of that ground are unified into it.
+         */
         public Builder oreVariant(String ground) {
             this.oreVariant = ground;
             return this;
@@ -385,6 +373,9 @@ public final class TagPrefix {
             return this;
         }
 
+        /**
+         * Draws this ore form on the given block texture instead of stone, e.g. bedrock for resource nodes.
+         */
         public Builder oreGround(ResourceLocation texture) {
             this.oreGround = texture;
             return this;
@@ -399,9 +390,6 @@ public final class TagPrefix {
         }
 
         /**
-         * Adds a texture source. When several are given, the first one whose mod is loaded is used.
-         */
-        /**
          * Leaves items of this prefix from the given mods out of unification, e.g. a mod's own processing intermediates.
          */
         public Builder keepItemsOf(String... modIds) {
@@ -409,6 +397,9 @@ public final class TagPrefix {
             return this;
         }
 
+        /**
+         * Adds a texture source. When several are given, the first one whose mod is loaded is used.
+         */
         public Builder externalTexture(ExternalTexture texture) {
             this.externalTextures.add(texture);
             return this;

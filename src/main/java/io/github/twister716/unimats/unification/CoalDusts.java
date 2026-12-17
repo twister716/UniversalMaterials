@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
@@ -17,7 +18,7 @@ import java.util.Set;
 public final class CoalDusts {
     private static final String COAL_DUST = TagPrefix.DUST.tagId("coal").toString();
     private static final String CHARCOAL_DUST = TagPrefix.DUST.tagId("charcoal").toString();
-    private static final List<String> CARBON_DUSTS = List.of("ltxi:carbon_dust");
+    private static final List<String> CARBON_DUSTS = List.of(LTXIRecipes.MOD_ID + ":carbon_dust");
     private static final Set<String> EXTRA_KEYS = Set.of("count", "consume_chance");
 
     private CoalDusts() {

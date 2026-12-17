@@ -36,6 +36,9 @@ public final class UniMats {
         return id(MOD_ID, path);
     }
 
+    /**
+     * Parses an id. An id without a namespace uses {@value #MOD_ID}, not {@code minecraft}.
+     */
     public static ResourceLocation parse(String id) {
         return id.contains(":") ? parseFull(id) : id(id);
     }

@@ -7,9 +7,9 @@ import io.github.twister716.unimats.api.material.MaterialGroup;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.detection.MaterialDetector;
-import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -34,12 +34,12 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 
 public final class UniMatsContent {
+    public static final ResourceLocation AVARITIA_ICON = UniMats.id("avaritia_icon");
     private static final Map<Material, Map<TagPrefix, MaterialBlock>> BLOCKS = new LinkedHashMap<>();
     private static final Map<Material, Map<TagPrefix, Item>> ITEMS = new LinkedHashMap<>();
     private static final Map<MaterialGroup, Item> GROUP_SINGULARITIES = new LinkedHashMap<>();
     private static final int ROW_SIZE = 9;
     private static Item tabIcon;
-    public static final ResourceLocation AVARITIA_ICON = UniMats.id("avaritia_icon");
 
     private UniMatsContent() {
     }

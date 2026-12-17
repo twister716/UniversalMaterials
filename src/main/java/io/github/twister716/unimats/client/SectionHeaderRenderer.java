@@ -65,20 +65,6 @@ public final class SectionHeaderRenderer {
         }
     }
 
-    private static int lerp(int from, int to, float t) {
-        int red = Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * t);
-        int green = Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * t);
-        int blue = Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * t);
-        return (red << 16) | (green << 8) | blue;
-    }
-
-    private static int scale(int color, float factor) {
-        int red = Math.round(((color >> 16) & 0xFF) * factor);
-        int green = Math.round(((color >> 8) & 0xFF) * factor);
-        int blue = Math.round((color & 0xFF) * factor);
-        return (red << 16) | (green << 8) | blue;
-    }
-
     private static void renderRainbow(GuiGraphics graphics, Font font, String text, int x, int y) {
         float time = Util.getMillis() / 50.0F / RAINBOW_PERIOD;
         int index = 0;
@@ -101,16 +87,8 @@ public final class SectionHeaderRenderer {
         } else if (banner.isPresent()) {
             graphics.blit(banner.get(), x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
         } else {
-            for (int column = 0; column < WIDTH; column++) {
-                int color = lerp(group.getGradientStart(), group.getGradientEnd(), column / (float) (WIDTH - 1));
-                int shadow = scale(color, SHADOW_SCALE);
-                if (column == WIDTH - 1) {
-                    graphics.fill(x + column, y, x + column + 1, y + HEIGHT, 0xFF000000 | shadow);
-                } else {
-                    graphics.fill(x + column, y, x + column + 1, y + HEIGHT - 1, 0xFF000000 | color);
-                    graphics.fill(x + column, y + HEIGHT - 1, x + column + 1, y + HEIGHT, 0xFF000000 | shadow);
-                }
-            }
+            CosmicBanner.drawBar(graphics, x, y, WIDTH, HEIGHT, SHADOW_SCALE,
+                    column -> CosmicBanner.lerp(group.getGradientStart(), group.getGradientEnd(), column / (float) (WIDTH - 1)));
         }
         Optional<Item> icon = group.getIcon().flatMap(BuiltInRegistries.ITEM::getOptional);
         icon.ifPresent(item -> graphics.renderItem(new ItemStack(item), x + 1, y + 1));

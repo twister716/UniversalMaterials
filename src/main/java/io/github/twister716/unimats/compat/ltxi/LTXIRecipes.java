@@ -11,13 +11,11 @@ import io.github.twister716.unimats.platform.Platform;
 import io.github.twister716.unimats.recipe.Alloys;
 import io.github.twister716.unimats.recipe.RecipeJson;
 import io.github.twister716.unimats.unification.UnificationMap;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public final class LTXIRecipes {
@@ -43,35 +41,35 @@ public final class LTXIRecipes {
         for (Map.Entry<Material, Map<TagPrefix, Item>> entry : targets.entrySet()) {
             Material material = entry.getKey();
             Map<TagPrefix, Item> items = entry.getValue();
-            String path = "ltxi/" + material.getName() + "/";
+            String name = material.getName();
 
             Item pebbles = items.get(TagPrefix.ORE_PEBBLES);
             Item ingot = items.get(TagPrefix.INGOT);
             if (pebbles != null && ingot != null) {
                 String pebbleTag = TagPrefix.ORE_PEBBLES.tagId(material).toString();
-                count += grind(recipes, grinding, path + "ore_pebbles/from_ore", TagPrefix.ORE.tagId(material).toString(), pebbles, PEBBLES_PER_ORE);
-                count += grind(recipes, grinding, path + "ore_pebbles/from_raw", TagPrefix.RAW.tagId(material).toString(), pebbles, PEBBLES_PER_RAW);
+                count += grind(recipes, grinding, RecipeJson.recipeId(GRINDING, name, "ore_pebbles_from_ore"), TagPrefix.ORE.tagId(material).toString(), pebbles, PEBBLES_PER_ORE);
+                count += grind(recipes, grinding, RecipeJson.recipeId(GRINDING, name, "ore_pebbles_from_raw"), TagPrefix.RAW.tagId(material).toString(), pebbles, PEBBLES_PER_RAW);
                 if (!smelting.contains(pebbleTag)) {
-                    recipes.put(UniMats.id(path + "ingot/smelting_ore_pebbles"), cooking("minecraft:smelting", pebbleTag, ingot, 200));
+                    recipes.put(RecipeJson.recipeId("minecraft:smelting", name, "ingot_from_ore_pebbles"), cooking("minecraft:smelting", pebbleTag, ingot, 200));
                     count++;
                 }
                 if (!blasting.contains(pebbleTag)) {
-                    recipes.put(UniMats.id(path + "ingot/blasting_ore_pebbles"), cooking("minecraft:blasting", pebbleTag, ingot, 100));
+                    recipes.put(RecipeJson.recipeId("minecraft:blasting", name, "ingot_from_ore_pebbles"), cooking("minecraft:blasting", pebbleTag, ingot, 100));
                     count++;
                 }
             }
 
             Item dust = items.get(TagPrefix.DUST);
-            TagPrefix source = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix source = RecipeJson.solidForm(items);
             if (dust != null && source != null) {
-                count += grind(recipes, grinding, path + "dust/from_" + source.getId().getPath(), source.tagId(material).toString(), dust, 1);
+                count += grind(recipes, grinding, RecipeJson.recipeId(GRINDING, name, "dust_from_" + source.getId().getPath()), source.tagId(material).toString(), dust, 1);
             }
         }
         count += fuseAlloys(recipes, targets, map);
-        UniMats.LOGGER.debug("Generated {} LTX Industries recipes", count);
+        UniMats.LOGGER.debug("LTX Industries: generated {} recipes", count);
     }
 
-    private static int grind(Map<ResourceLocation, JsonElement> recipes, Set<String> existing, String id, String inputTag, Item output, int amount) {
+    private static int grind(Map<ResourceLocation, JsonElement> recipes, Set<String> existing, ResourceLocation id, String inputTag, Item output, int amount) {
         if (!existing.add(inputTag)) {
             return 0;
         }
@@ -79,7 +77,7 @@ public final class LTXIRecipes {
         recipe.addProperty("type", GRINDING);
         recipe.add("ingredients", single(RecipeJson.tag(inputTag, 1)));
         recipe.add("item_results", single(RecipeJson.stack(output, amount)));
-        recipes.put(UniMats.id(id), recipe);
+        recipes.put(id, recipe);
         return 1;
     }
 
@@ -89,7 +87,7 @@ public final class LTXIRecipes {
             if (RecipeJson.isType(recipe, MATERIAL_FUSING) && recipe.getAsJsonObject().get("item_results") instanceof JsonArray results) {
                 results.forEach(result -> {
                     if (result instanceof JsonObject stack && stack.get("id") instanceof JsonPrimitive id) {
-                        Optional.ofNullable(ResourceLocation.tryParse(id.getAsString())).flatMap(BuiltInRegistries.ITEM::getOptional)
+                        RecipeJson.item(id.getAsString())
                                 .ifPresent(item -> existing.add(map.getTarget(item).orElse(item)));
                     }
                 });
@@ -110,7 +108,7 @@ public final class LTXIRecipes {
                 recipe.addProperty("type", MATERIAL_FUSING);
                 recipe.add("ingredients", ingredients);
                 recipe.add("item_results", single(RecipeJson.stack(ingot, alloy.count())));
-                recipes.put(UniMats.id("ltxi/" + alloy.output() + "/ingot/material_fusing" + (variant == 0 ? "" : "_" + variant)), recipe);
+                recipes.put(RecipeJson.recipeId(MATERIAL_FUSING, alloy.output(), "alloy" + (variant == 0 ? "" : "_" + variant)), recipe);
                 count++;
             }
         }

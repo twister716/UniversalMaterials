@@ -304,9 +304,9 @@
   "material.unimats.electrum.description": "金と銀の合金。\n電気をよく通す。",
   "material.unimats.constantan.description": "銅とニッケルの合金。\n温度が変わっても電気抵抗がほぼ変わらない。",
   "material.unimats.brass.description": "銅と亜鉛の合金。\n金色に輝き、機械部品に使われる。",
-  "material.unimats.signalum.description": "銅・銀・レッドストーンの合金。\nブロックは最大強度のレッドストーン信号を出す。",
-  "material.unimats.lumium.description": "錫・銀・グロウストーンの合金。\nブロックは最大の明るさで光る。",
-  "material.unimats.enderium.description": "鉛・ダイヤモンド・エンダーパールの合金。\n空間をゆがめる力を秘めている。",
+  "material.unimats.signalum.description": "銅・銀・レッドストーンの合金。\nレッドストーンの力を帯び、信号を放つ。",
+  "material.unimats.lumium.description": "錫・銀・グロウストーンの合金。\nグロウストーンの力を帯び、光を放つ。",
+  "material.unimats.enderium.description": "鉛・ダイヤモンド・エンダーパールの合金。\nエンダーの力を帯び、空間を歪める。",
 
   "tooltip.unimats.hold_shift": "%sで情報を表示",
   "tooltip.unimats.hold_ctrl": "%sで追加元を表示",

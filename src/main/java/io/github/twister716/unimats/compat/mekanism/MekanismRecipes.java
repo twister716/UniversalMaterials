@@ -89,12 +89,12 @@ public final class MekanismRecipes {
             for (Map.Entry<String, JsonObject> template : templates.entrySet()) {
                 JsonObject recipe = template.getValue().deepCopy();
                 if (rewrite(recipe, material, items)) {
-                    recipes.put(UniMats.id("mekanism/" + material.getName() + "/" + template.getKey()), recipe);
+                    recipes.put(RecipeJson.recipeId(MekanismCompat.MOD_ID + ":processing", material.getName(), template.getKey()), recipe);
                     count++;
                 }
             }
         }
-        UniMats.LOGGER.debug("Generated {} Mekanism processing recipes", count);
+        UniMats.LOGGER.debug("Mekanism: generated {} processing recipes", count);
     }
 
     /**
@@ -109,7 +109,7 @@ public final class MekanismRecipes {
             Material material = entry.getKey();
             Map<TagPrefix, Item> items = entry.getValue();
             Item dust = items.get(TagPrefix.DUST);
-            TagPrefix source = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix source = RecipeJson.solidForm(items);
             if (dust == null || source == null) {
                 continue;
             }
@@ -121,10 +121,10 @@ public final class MekanismRecipes {
             recipe.addProperty("type", "mekanism:crushing");
             recipe.add("input", RecipeJson.tag(inputTag, 1));
             recipe.add("output", RecipeJson.stack(dust, 1));
-            recipes.put(UniMats.id("mekanism/" + material.getName() + "/dust/from_" + source.getId().getPath()), recipe);
+            recipes.put(RecipeJson.recipeId("mekanism:crushing", material.getName(), "from_" + source.getId().getPath()), recipe);
             count++;
         }
-        UniMats.LOGGER.debug("Generated {} Mekanism crushing recipes", count);
+        UniMats.LOGGER.debug("Mekanism: generated {} crushing recipes", count);
     }
 
     /**
@@ -145,10 +145,10 @@ public final class MekanismRecipes {
             recipe.addProperty("type", "mekanism:enriching");
             recipe.add("input", RecipeJson.tag(inputTag, 1));
             recipe.add("output", RecipeJson.stack(gem, 1));
-            recipes.put(UniMats.id("mekanism/" + material.getName() + "/gem/from_dust"), recipe);
+            recipes.put(RecipeJson.recipeId("mekanism:enriching", material.getName(), "gem_from_dust"), recipe);
             count++;
         }
-        UniMats.LOGGER.debug("Generated {} Mekanism enriching recipes", count);
+        UniMats.LOGGER.debug("Mekanism: generated {} enriching recipes", count);
     }
 
     /**
@@ -166,7 +166,6 @@ public final class MekanismRecipes {
                 continue;
             }
             String chemical = MekanismCompat.infuseType(material).toString();
-            String path = "mekanism/" + material.getName() + "/";
             TagPrefix source = items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : TagPrefix.DUST;
             String sourceTag = source.tagId(material).toString();
             if (!enriching.contains(sourceTag)) {
@@ -174,12 +173,12 @@ public final class MekanismRecipes {
                 recipe.addProperty("type", "mekanism:enriching");
                 recipe.add("input", RecipeJson.tag(sourceTag, 1));
                 recipe.add("output", RecipeJson.stack(enriched, 1));
-                recipes.put(UniMats.id(path + "enriched/from_" + source.getId().getPath()), recipe);
+                recipes.put(RecipeJson.recipeId("mekanism:enriching", material.getName(), "enriched_from_" + source.getId().getPath()), recipe);
                 count++;
             }
-            recipes.put(UniMats.id(path + "infuse_type/from_enriched"),
+            recipes.put(RecipeJson.recipeId("mekanism:chemical_conversion", material.getName(), "from_enriched"),
                     conversion(TagPrefix.ENRICHED.tagId(material).toString(), chemical, CHEMICAL_FROM_ENRICHED));
-            recipes.put(UniMats.id(path + "infuse_type/from_dust"),
+            recipes.put(RecipeJson.recipeId("mekanism:chemical_conversion", material.getName(), "from_dust"),
                     conversion(TagPrefix.DUST.tagId(material).toString(), chemical, CHEMICAL_PER_INFUSION));
             count += 2;
         }
@@ -219,11 +218,11 @@ public final class MekanismRecipes {
                 recipe.add("item_input", RecipeJson.tag(form.tagId(input.get()).toString(), alloy.inputCount()));
                 recipe.add("output", RecipeJson.stack(output.get(), alloy.outputCount()));
                 recipe.addProperty("per_tick_usage", false);
-                recipes.put(UniMats.id("mekanism/" + alloy.output() + "/" + form.getId().getPath() + "/from_infusing"), recipe);
+                recipes.put(RecipeJson.recipeId("mekanism:metallurgic_infusing", alloy.output(), "from_" + form.getId().getPath()), recipe);
                 count++;
             }
         }
-        UniMats.LOGGER.debug("Generated {} Mekanism infusing recipes", count);
+        UniMats.LOGGER.debug("Mekanism: generated {} infusing recipes", count);
     }
 
     private static Optional<Material> material(String name) {

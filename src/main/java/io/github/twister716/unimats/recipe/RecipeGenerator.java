@@ -8,16 +8,16 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.MaterialFlags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
-import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.actuallyadditions.ActuallyAdditionsRecipes;
 import io.github.twister716.unimats.compat.ae2.AE2Recipes;
-import io.github.twister716.unimats.compat.exu.ExURecipes;
-import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
-import io.github.twister716.unimats.compat.oritech.OritechRecipes;
+import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
+import io.github.twister716.unimats.compat.exu.ExURecipes;
 import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
+import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.compat.voltex.VoltexRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.unification.UnificationMap;
@@ -140,52 +140,52 @@ public final class RecipeGenerator {
         Item ingot = items.get(TagPrefix.INGOT);
         boolean compression = ingot != null && !material.hasFlag(MaterialFlags.NO_COMPRESSION_RECIPES);
         if (compression && items.containsKey(TagPrefix.NUGGET)) {
-            shapeless(material, "ingot_from_nugget", tag(material, TagPrefix.NUGGET), 9, ingot, 1);
-            shapeless(material, "nugget_from_ingot", tag(material, TagPrefix.INGOT), 1, items.get(TagPrefix.NUGGET), 9);
+            shapeless(material, "ingot_from_nugget", RecipeJson.tag(material, TagPrefix.NUGGET), 9, ingot, 1);
+            shapeless(material, "nugget_from_ingot", RecipeJson.tag(material, TagPrefix.INGOT), 1, items.get(TagPrefix.NUGGET), 9);
         }
         if (compression && items.containsKey(TagPrefix.BLOCK)) {
-            shaped(material, "block_from_ingot", tag(material, TagPrefix.INGOT), List.of("###", "###", "###"), items.get(TagPrefix.BLOCK), 1);
+            shaped(material, "block_from_ingot", RecipeJson.tag(material, TagPrefix.INGOT), List.of("###", "###", "###"), items.get(TagPrefix.BLOCK), 1);
             if (material.getExistingItem(TagPrefix.BLOCK).isEmpty()) {
-                shapeless(material, "ingot_from_block", tag(material, TagPrefix.BLOCK), 1, ingot, 9);
+                shapeless(material, "ingot_from_block", RecipeJson.tag(material, TagPrefix.BLOCK), 1, ingot, 9);
             }
         }
         Item dust = items.get(TagPrefix.DUST);
         if (dust != null && items.containsKey(TagPrefix.SMALL_DUST)) {
-            shapeless(material, "dust_from_small_dust", tag(material, TagPrefix.SMALL_DUST), 4, dust, 1);
-            shapeless(material, "small_dust_from_dust", tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.SMALL_DUST), 4);
+            shapeless(material, "dust_from_small_dust", RecipeJson.tag(material, TagPrefix.SMALL_DUST), 4, dust, 1);
+            shapeless(material, "small_dust_from_dust", RecipeJson.tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.SMALL_DUST), 4);
         }
         if (dust != null && items.containsKey(TagPrefix.TINY_DUST)) {
-            shapeless(material, "dust_from_tiny_dust", tag(material, TagPrefix.TINY_DUST), 9, dust, 1);
-            shapeless(material, "tiny_dust_from_dust", tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.TINY_DUST), 9);
+            shapeless(material, "dust_from_tiny_dust", RecipeJson.tag(material, TagPrefix.TINY_DUST), 9, dust, 1);
+            shapeless(material, "tiny_dust_from_dust", RecipeJson.tag(material, TagPrefix.DUST), 1, items.get(TagPrefix.TINY_DUST), 9);
         }
         if (items.containsKey(TagPrefix.RAW) && items.containsKey(TagPrefix.RAW_BLOCK)) {
-            shaped(material, "raw_block_from_raw", tag(material, TagPrefix.RAW), List.of("###", "###", "###"), items.get(TagPrefix.RAW_BLOCK), 1);
-            shapeless(material, "raw_from_raw_block", tag(material, TagPrefix.RAW_BLOCK), 1, items.get(TagPrefix.RAW), 9);
+            shaped(material, "raw_block_from_raw", RecipeJson.tag(material, TagPrefix.RAW), List.of("###", "###", "###"), items.get(TagPrefix.RAW_BLOCK), 1);
+            shapeless(material, "raw_from_raw_block", RecipeJson.tag(material, TagPrefix.RAW_BLOCK), 1, items.get(TagPrefix.RAW), 9);
         }
         if (ingot != null) {
             if (items.containsKey(TagPrefix.RAW)) {
-                cooking(material, "ingot_from_raw", tag(material, TagPrefix.RAW), ingot, 0.7F);
+                cooking(material, "ingot_from_raw", RecipeJson.tag(material, TagPrefix.RAW), ingot, 0.7F);
             }
             if (ORES.stream().anyMatch(items::containsKey)) {
-                cooking(material, "ingot_from_ore", tag(material, TagPrefix.ORE), ingot, 0.7F);
+                cooking(material, "ingot_from_ore", RecipeJson.tag(material, TagPrefix.ORE), ingot, 0.7F);
             }
             if (items.containsKey(TagPrefix.DUST)) {
-                cooking(material, "ingot_from_dust", tag(material, TagPrefix.DUST), ingot, 0.0F);
+                cooking(material, "ingot_from_dust", RecipeJson.tag(material, TagPrefix.DUST), ingot, 0.0F);
             }
         }
         Item gem = items.get(TagPrefix.GEM);
         if (gem != null && dust != null && !MekanismCompat.isLoaded()) {
-            cooking(material, "gem_from_dust", tag(material, TagPrefix.DUST), gem, 0.0F);
+            cooking(material, "gem_from_dust", RecipeJson.tag(material, TagPrefix.DUST), gem, 0.0F);
         }
         if (ingot != null) {
             if (items.containsKey(TagPrefix.PLATE) && !isModOwned(material, TagPrefix.PLATE)) {
-                shaped(material, "plate", tag(material, TagPrefix.INGOT), List.of("##"), items.get(TagPrefix.PLATE), 1);
+                shaped(material, "plate_from_ingot", RecipeJson.tag(material, TagPrefix.INGOT), List.of("##"), items.get(TagPrefix.PLATE), 1);
             }
             if (items.containsKey(TagPrefix.ROD) && !isModOwned(material, TagPrefix.ROD)) {
-                shaped(material, "rod", tag(material, TagPrefix.INGOT), List.of("#", "#"), items.get(TagPrefix.ROD), 2);
+                shaped(material, "rod_from_ingot", RecipeJson.tag(material, TagPrefix.INGOT), List.of("#", "#"), items.get(TagPrefix.ROD), 2);
             }
             if (items.containsKey(TagPrefix.GEAR) && !isModOwned(material, TagPrefix.GEAR)) {
-                shaped(material, "gear", Map.of('#', tag(material, TagPrefix.INGOT), 'n', IRON_NUGGET),
+                shaped(material, "gear_from_ingot", Map.of('#', RecipeJson.tag(material, TagPrefix.INGOT), 'n', IRON_NUGGET),
                         List.of("n#n", "# #", "n#n"), items.get(TagPrefix.GEAR), 1);
             }
         }
@@ -210,7 +210,7 @@ public final class RecipeGenerator {
         recipe.add("key", key);
         recipe.add("pattern", rows);
         recipe.add("result", RecipeJson.stack(output, count));
-        add(material, name, recipe);
+        add(material, "minecraft:crafting", name, recipe);
     }
 
     private void shapeless(Material material, String name, String input, int inputCount, Item output, int count) {
@@ -223,7 +223,7 @@ public final class RecipeGenerator {
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", ingredients);
         recipe.add("result", RecipeJson.stack(output, count));
-        add(material, name, recipe);
+        add(material, "minecraft:crafting", name, recipe);
     }
 
     private void cooking(Material material, String name, String input, Item output, float experience) {
@@ -239,11 +239,11 @@ public final class RecipeGenerator {
             recipe.addProperty("experience", experience);
             recipe.addProperty("cookingtime", type.equals("smelting") ? 200 : 100);
             recipe.add("result", RecipeJson.stack(output, 1));
-            add(material, name + "_" + type, recipe);
+            add(material, "minecraft:" + type, name, recipe);
         }
     }
 
-    private void add(Material material, String name, JsonObject recipe) {
+    private void add(Material material, String type, String name, JsonObject recipe) {
         Optional<String> signature = signature(recipe);
         if (signature.isPresent()) {
             boolean keepExisting = removeDuplicates ? vanilla.contains(signature.get()) : existing.contains(signature.get());
@@ -253,11 +253,7 @@ public final class RecipeGenerator {
             }
             signatures.add(signature.get());
         }
-        generated.put(UniMats.id(material.getName() + "/" + name), recipe);
-    }
-
-    private static String tag(Material material, TagPrefix prefix) {
-        return prefix.tagId(material).toString();
+        generated.put(RecipeJson.recipeId(type, material.getName(), name), recipe);
     }
 
     private Optional<String> cookingInput(JsonElement element) {
@@ -367,7 +363,18 @@ public final class RecipeGenerator {
             }
         }
         int finalCount = count;
-        return Optional.ofNullable(id).map(value -> normalizeItem(value) + "x" + finalCount);
+        String data = element instanceof JsonObject object ? outputData(object) : "";
+        return Optional.ofNullable(id).map(value -> normalizeItem(value) + "x" + finalCount + data);
+    }
+
+    private static String outputData(JsonObject stack) {
+        StringBuilder data = new StringBuilder();
+        for (String key : List.of("components", "nbt", "tag")) {
+            if (stack.has(key)) {
+                data.append('{').append(key).append('=').append(stack.get(key)).append('}');
+            }
+        }
+        return data.toString();
     }
 
     private String normalizeItem(String id) {

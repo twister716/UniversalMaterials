@@ -5,6 +5,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
+import io.github.twister716.unimats.compat.actuallyadditions.ActuallyAdditionsRecipes;
+import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
+import io.github.twister716.unimats.compat.exu.ExURecipes;
+import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
+import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
+import io.github.twister716.unimats.compat.voltex.VoltexRecipes;
 import io.github.twister716.unimats.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -19,15 +27,15 @@ public final class Grindings {
             new Grinding("ae2:sky_stone_block", "ae2:sky_dust", 1)
     );
     private static final List<Machine> MACHINES = List.of(
-            new Machine("mekanism", "mekanism:crushing", "input", Grindings::mekanism),
-            new Machine("enderio", "enderio:sag_milling", "input", Grindings::sagMill),
-            new Machine("ltxi", "ltxi:grinding", "ingredients", Grindings::ltxi),
-            new Machine("industrial_core", "industrial_core:machine_recipe", "ingredient", Grindings::voltex),
-            new Machine("oritech", "oritech:pulverizer", "ingredients", grinding -> oritech(grinding, "oritech:pulverizer", 100)),
-            new Machine("oritech", "oritech:grinder", "ingredients", grinding -> oritech(grinding, "oritech:grinder", 40)),
-            new Machine("nuclearcraftneohaul", "nuclearcraftneohaul:manufactory_recipe", "itemIngredients", Grindings::manufactory),
-            new Machine("actuallyadditions", "actuallyadditions:crushing", "ingredient", Grindings::actuallyAdditions),
-            new Machine("excessive_utilities", "excessive_utilities:crusher", "ingredient", Grindings::exu)
+            new Machine(MekanismCompat.MOD_ID, MekanismCompat.MOD_ID + ":crushing", "input", Grindings::mekanism),
+            new Machine(EnderIOCompat.MOD_ID, EnderIOCompat.MOD_ID + ":sag_milling", "input", Grindings::sagMill),
+            new Machine(LTXIRecipes.MOD_ID, LTXIRecipes.MOD_ID + ":grinding", "ingredients", Grindings::ltxi),
+            new Machine(VoltexRecipes.MOD_ID, VoltexRecipes.MOD_ID + ":machine_recipe", "ingredient", Grindings::voltex),
+            new Machine(OritechRecipes.MOD_ID, OritechRecipes.MOD_ID + ":pulverizer", "ingredients", grinding -> oritech(grinding, OritechRecipes.MOD_ID + ":pulverizer", 100)),
+            new Machine(OritechRecipes.MOD_ID, OritechRecipes.MOD_ID + ":grinder", "ingredients", grinding -> oritech(grinding, OritechRecipes.MOD_ID + ":grinder", 40)),
+            new Machine(NuclearcraftRecipes.MOD_ID, NuclearcraftRecipes.MOD_ID + ":manufactory_recipe", "itemIngredients", Grindings::manufactory),
+            new Machine(ActuallyAdditionsRecipes.MOD_ID, ActuallyAdditionsRecipes.MOD_ID + ":crushing", "ingredient", Grindings::actuallyAdditions),
+            new Machine(ExURecipes.MOD_ID, ExURecipes.MOD_ID + ":crusher", "ingredient", Grindings::exu)
     );
 
     private Grindings() {
@@ -39,12 +47,12 @@ public final class Grindings {
             if (!exists(grinding.input()) || !exists(grinding.output())) {
                 continue;
             }
-            ResourceLocation output = UniMats.parse(grinding.output());
+            ResourceLocation input = UniMats.parse(grinding.input());
             for (Machine machine : MACHINES) {
                 if (!Platform.INSTANCE.isModLoaded(machine.modId()) || hasRecipe(recipes, machine, grinding.input())) {
                     continue;
                 }
-                recipes.put(UniMats.id(machine.type().replace(':', '/') + "/grinding/" + output.getNamespace() + "/" + output.getPath()),
+                recipes.put(RecipeJson.recipeId(machine.type(), "grinding/" + input.getNamespace() + "/" + input.getPath()),
                         machine.recipe().apply(grinding));
                 count++;
             }
@@ -86,10 +94,7 @@ public final class Grindings {
     }
 
     private static JsonObject stack(Grinding grinding) {
-        JsonObject stack = new JsonObject();
-        stack.addProperty("count", grinding.count());
-        stack.addProperty("id", grinding.output());
-        return stack;
+        return RecipeJson.stack(grinding.output(), grinding.count());
     }
 
     private static JsonObject mekanism(Grinding grinding) {

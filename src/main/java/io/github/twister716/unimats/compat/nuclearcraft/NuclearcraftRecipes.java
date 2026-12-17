@@ -96,7 +96,7 @@ public final class NuclearcraftRecipes {
             recipe.addProperty("powerModifier", 1.0);
             recipe.addProperty("radiation", 0.0);
             recipe.addProperty("timeModifier", 1.0);
-            recipes.put(UniMats.id(MOD_ID + "/alloy_furnace/" + alloy.output()), recipe);
+            recipes.put(RecipeJson.recipeId(MOD_ID + ":alloy_furnace", alloy.output(), "alloy"), recipe);
             count++;
         }
         return count;
@@ -138,7 +138,7 @@ public final class NuclearcraftRecipes {
                 count += put(recipes, "manufactory", material, "raw",
                         recipe(MANUFACTORY, TagPrefix.RAW.tagId(material).toString(), 1, List.of(product)));
             }
-            TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix solid = RecipeJson.solidForm(items);
             if (solid != null && existing.add(solid.tagId(material).toString())) {
                 count += put(recipes, "manufactory", material, solid.getId().getPath(),
                         recipe(MANUFACTORY, solid.tagId(material).toString(), 1, List.of(product(dust, 1))));
@@ -265,7 +265,7 @@ public final class NuclearcraftRecipes {
     }
 
     private static int put(Map<ResourceLocation, JsonElement> recipes, String machine, Material material, String source, JsonObject recipe) {
-        recipes.put(UniMats.id(MOD_ID + "/" + machine + "/" + material.getName() + "_from_" + source), recipe);
+        recipes.put(RecipeJson.recipeId(MOD_ID + ":" + machine, material.getName(), "from_" + source), recipe);
         return 1;
     }
 

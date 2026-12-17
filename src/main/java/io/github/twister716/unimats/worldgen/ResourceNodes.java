@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.oritech.OritechRecipes;
 import io.github.twister716.unimats.config.UniMatsWorldgenConfig;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.platform.Platform;
@@ -22,10 +23,9 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 
 public final class ResourceNodes {
-    public static final String MOD_ID = "oritech";
-    private static final String FEATURE_TYPE = MOD_ID + ":resource_node";
-    private static final String OIL = MOD_ID + ":still_oil_block";
-    private static final String FUEL = MOD_ID + ":still_fuel_block";
+    private static final String FEATURE_TYPE = OritechRecipes.MOD_ID + ":resource_node";
+    private static final String OIL = OritechRecipes.MOD_ID + ":still_oil_block";
+    private static final String FUEL = OritechRecipes.MOD_ID + ":still_fuel_block";
     private static final String DEEPSLATE = "minecraft:deepslate";
     private static final int MIN_NODES = 3;
     private static final int ORITECH_RARITY_MULTIPLIER = 2;
@@ -42,7 +42,7 @@ public final class ResourceNodes {
     }
 
     public static boolean isEnabled() {
-        return Platform.INSTANCE.isModLoaded(MOD_ID) && UniMatsWorldgenConfig.get().isOritechResourceNodes();
+        return Platform.INSTANCE.isModLoaded(OritechRecipes.MOD_ID) && UniMatsWorldgenConfig.get().isOritechResourceNodes();
     }
 
     /**
@@ -114,7 +114,7 @@ public final class ResourceNodes {
         Optional<Material> material = Material.get(UniMats.id(name));
         Optional<String> node = material.map(found -> UniMatsContent.id(found, TagPrefix.RESOURCE_NODE).toString())
                 .filter(registered::contains)
-                .or(() -> blockIfPresent(MOD_ID + ":resource_node_" + name));
+                .or(() -> blockIfPresent(OritechRecipes.MOD_ID + ":resource_node_" + name));
         Optional<String> ore = material.flatMap(found -> found.getExistingItem(TagPrefix.DEEPSLATE_ORE)).map(ResourceLocation::toString)
                 .or(() -> material.map(found -> UniMatsContent.id(found, TagPrefix.DEEPSLATE_ORE).toString()).filter(registered::contains))
                 .or(() -> blockIfPresent("minecraft:deepslate_" + name + "_ore"));
@@ -144,7 +144,10 @@ public final class ResourceNodes {
                 continue;
             }
             for (int i = 0; i < blocks.size(); i++) {
-                String id = blocks.get(i).getAsString();
+                if (!(blocks.get(i) instanceof JsonPrimitive primitive) || !primitive.isString()) {
+                    continue;
+                }
+                String id = primitive.getAsString();
                 Optional<String> target = Optional.ofNullable(nodes.get(id)).or(() -> Optional.ofNullable(ResourceLocation.tryParse(id))
                         .flatMap(OreGenerationIndex.get()::getReplacement).map(ResourceLocation::toString));
                 if (target.isPresent()) {
@@ -160,8 +163,8 @@ public final class ResourceNodes {
      * Makes Oritech's node features rarer, so the Universal Materials groups keep the total amount about the same.
      */
     public static boolean rewritePlaced(ResourceLocation id, JsonElement json) {
-        if (!isEnabled() || !id.getNamespace().equals(MOD_ID) || !(json instanceof JsonObject placed)
-                || !(placed.get("feature") instanceof JsonPrimitive feature) || !feature.getAsString().startsWith(MOD_ID + ":resource_node")
+        if (!isEnabled() || !id.getNamespace().equals(OritechRecipes.MOD_ID) || !(json instanceof JsonObject placed)
+                || !(placed.get("feature") instanceof JsonPrimitive feature) || !feature.getAsString().startsWith(OritechRecipes.MOD_ID + ":resource_node")
                 || !(placed.get("placement") instanceof JsonArray placement)) {
             return false;
         }

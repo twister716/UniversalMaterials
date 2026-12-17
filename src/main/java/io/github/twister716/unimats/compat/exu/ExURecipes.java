@@ -13,7 +13,6 @@ import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public final class ExURecipes {
@@ -38,7 +37,7 @@ public final class ExURecipes {
             Item dust = items.get(TagPrefix.DUST);
             Item raw = items.get(TagPrefix.RAW);
             if (material.hasOre() && raw != null && existing.add(TagPrefix.ORE.tagId(material).toString())) {
-                Item byproduct = byproduct(material, targets).orElse(null);
+                Item byproduct = RecipeJson.byproduct(material, targets).orElse(null);
                 count += put(recipes, material, "ore", crush(TagPrefix.ORE, material, raw, 2, byproduct, BYPRODUCT_CHANCE));
             }
             if (dust == null) {
@@ -47,12 +46,12 @@ public final class ExURecipes {
             if (raw != null && existing.add(TagPrefix.RAW.tagId(material).toString())) {
                 count += put(recipes, material, "raw", crush(TagPrefix.RAW, material, dust, 1, dust, EXTRA_DUST_CHANCE));
             }
-            TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+            TagPrefix solid = RecipeJson.solidForm(items);
             if (solid != null && existing.add(solid.tagId(material).toString())) {
                 count += put(recipes, material, solid.getId().getPath(), crush(solid, material, dust, 1, null, 0.0F));
             }
         }
-        UniMats.LOGGER.debug("Generated {} Excessive Utilities crusher recipes", count);
+        UniMats.LOGGER.debug("Excessive Utilities: generated {} crusher recipes", count);
     }
 
     private static JsonObject crush(TagPrefix input, Material material, Item output, int count, @Nullable Item secondary, float chance) {
@@ -67,14 +66,8 @@ public final class ExURecipes {
         return recipe;
     }
 
-    private static Optional<Item> byproduct(Material material, Map<Material, Map<TagPrefix, Item>> targets) {
-        return material.getByproducts().stream().findFirst()
-                .map(other -> targets.getOrDefault(other, Map.of()))
-                .flatMap(items -> Optional.ofNullable(items.getOrDefault(TagPrefix.RAW, items.get(TagPrefix.DUST))));
-    }
-
     private static int put(Map<ResourceLocation, JsonElement> recipes, Material material, String source, JsonObject recipe) {
-        recipes.put(UniMats.id(MOD_ID + "/crusher/" + material.getName() + "_from_" + source), recipe);
+        recipes.put(RecipeJson.recipeId(CRUSHER, material.getName(), "from_" + source), recipe);
         return 1;
     }
 }

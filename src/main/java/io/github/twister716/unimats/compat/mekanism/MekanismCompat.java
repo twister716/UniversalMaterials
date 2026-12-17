@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class MekanismCompat {
     public static final String MOD_ID = "mekanism";
+    private static final Map<Material, Boolean> NATIVE = new ConcurrentHashMap<>();
 
     private MekanismCompat() {
     }
@@ -22,8 +23,6 @@ public final class MekanismCompat {
     public static boolean isLoaded() {
         return Platform.INSTANCE.isModLoaded(MOD_ID);
     }
-
-    private static final Map<Material, Boolean> NATIVE = new ConcurrentHashMap<>();
 
     public static boolean isNative(Material material) {
         return NATIVE.computeIfAbsent(material, MekanismCompat::hasProcessing);

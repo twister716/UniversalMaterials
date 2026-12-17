@@ -1,5 +1,6 @@
 package io.github.twister716.unimats.unification;
 
+import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.Item;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +24,7 @@ public final class UnificationMap {
     private final Map<Item, TagKey<Item>> tags = new LinkedHashMap<>();
     private final Map<ResourceLocation, Item> tagTargets = new LinkedHashMap<>();
     private final Map<Item, TagKey<Item>> targetTags = new LinkedHashMap<>();
+    private final Set<ResourceLocation> tagsWithKeptItems = new HashSet<>();
 
     private UnificationMap() {
     }
@@ -50,10 +53,15 @@ public final class UnificationMap {
                 }
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
                 if (prefix.keepsItemsOf(id.getNamespace()) || material.keepsItem(prefix, id)) {
+                    map.tagsWithKeptItems.add(tag.location());
                     continue;
                 }
                 if (item != target) {
-                    map.targets.put(item, target);
+                    Item previous = map.targets.put(item, target);
+                    if (previous != null && previous != target) {
+                        UniMats.LOGGER.warn("{} is in the tags of two unified items, {} and {}; using {}",
+                                id, BuiltInRegistries.ITEM.getKey(previous), BuiltInRegistries.ITEM.getKey(target), BuiltInRegistries.ITEM.getKey(target));
+                    }
                     map.tags.put(item, tag);
                 }
             }
@@ -79,6 +87,13 @@ public final class UnificationMap {
 
     public Optional<Item> getTargetForTag(ResourceLocation tag) {
         return Optional.ofNullable(tagTargets.get(tag));
+    }
+
+    /**
+     * Whether the tag also holds items that are left out of unification, so it cannot be replaced by its unified item.
+     */
+    public boolean hasKeptItems(ResourceLocation tag) {
+        return tagsWithKeptItems.contains(tag);
     }
 
     public Set<Item> getUnifiedItems() {

@@ -7,13 +7,10 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.OreGeneration;
 import io.github.twister716.unimats.platform.Platform;
+import io.github.twister716.unimats.unification.OreVariants;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,10 +19,6 @@ public final class UniMatsWorldgenConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String FILE_NAME = UniMats.MOD_ID + "-worldgen";
 
-    public static final String STONE = "stone";
-    public static final String DEEPSLATE = "deepslate";
-    public static final String NETHERRACK = "netherrack";
-    public static final String END_STONE = "end_stone";
 
     private static final Map<String, String> COMMENTS = Map.of(
             "mode", "How ores from other mods are handled.\nINHERIT: other mods' ore features place the unified ores. UNIMATS: those features are removed and Universal Materials generates every ore.\nKEEP: other mods' features are left as they are.",
@@ -77,48 +70,43 @@ public final class UniMatsWorldgenConfig {
 
     public int getMinY(Material material, String variant) {
         MaterialSettings settings = getMaterial(material);
-        VariantSettings override = settings.variants.get(variant);
+        VariantSettings override = settings == null || settings.variants == null ? null : settings.variants.get(variant);
         if (override != null && override.minY != null) {
             return override.minY;
         }
         return switch (variant) {
-            case NETHERRACK -> 10;
-            case END_STONE -> 0;
-            default -> settings.minY;
+            case OreVariants.NETHERRACK -> 10;
+            case OreVariants.END_STONE -> 0;
+            default -> settings == null || settings.minY == null ? material.getOreGeneration().minY() : settings.minY;
         };
     }
 
     public int getMaxY(Material material, String variant) {
         MaterialSettings settings = getMaterial(material);
-        VariantSettings override = settings.variants.get(variant);
+        VariantSettings override = settings == null || settings.variants == null ? null : settings.variants.get(variant);
         if (override != null && override.maxY != null) {
             return override.maxY;
         }
         return switch (variant) {
-            case NETHERRACK -> 118;
-            case END_STONE -> 80;
-            default -> settings.maxY;
+            case OreVariants.NETHERRACK -> 118;
+            case OreVariants.END_STONE -> 80;
+            default -> settings == null || settings.maxY == null ? material.getOreGeneration().maxY() : settings.maxY;
         };
     }
 
     public static void load() {
         Path path = CommentedJson.path(Platform.INSTANCE.getConfigDir(), FILE_NAME);
 
-        if (Files.exists(path)) {
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                UniMatsWorldgenConfig loaded = CommentedJson.read(GSON, reader, UniMatsWorldgenConfig.class);
-                if (loaded != null) {
-                    instance = loaded;
-                }
-            } catch (IOException | JsonParseException e) {
-                UniMats.LOGGER.error("Failed to read {}, using default values", path, e);
-                fillDefaults();
-                return;
-            }
+        try {
+            CommentedJson.load(GSON, path, UniMatsWorldgenConfig.class).ifPresent(loaded -> instance = loaded);
+        } catch (IOException | JsonParseException e) {
+            UniMats.LOGGER.error("Failed to read {}, using default values", path, e);
+            fillDefaults();
+            return;
         }
 
         fillDefaults();
-        save(path);
+        CommentedJson.save(GSON, path, instance, COMMENTS);
     }
 
     private static void fillDefaults() {
@@ -143,22 +131,11 @@ public final class UniMatsWorldgenConfig {
 
     private static Map<String, Boolean> defaultVariants() {
         Map<String, Boolean> variants = new LinkedHashMap<>();
-        variants.put(STONE, true);
-        variants.put(DEEPSLATE, true);
-        variants.put(NETHERRACK, false);
-        variants.put(END_STONE, false);
+        variants.put(OreVariants.STONE, true);
+        variants.put(OreVariants.DEEPSLATE, true);
+        variants.put(OreVariants.NETHERRACK, false);
+        variants.put(OreVariants.END_STONE, false);
         return variants;
-    }
-
-    private static void save(Path path) {
-        try {
-            Files.createDirectories(path.getParent());
-            try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                CommentedJson.write(GSON, instance, COMMENTS, writer);
-            }
-        } catch (IOException e) {
-            UniMats.LOGGER.error("Failed to write {}", path, e);
-        }
     }
 
     public enum OreGenerationMode {

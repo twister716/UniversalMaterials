@@ -38,7 +38,7 @@ public final class AE2Recipes {
         AE2Recipes generator = new AE2Recipes(recipes, map);
         recipes.values().forEach(generator::collectExisting);
         targets.forEach(generator::addMaterial);
-        UniMats.LOGGER.debug("Generated {} AE2 recipes", generator.count);
+        UniMats.LOGGER.debug("AE2: generated {} inscriber recipes", generator.count);
     }
 
     private void addMaterial(Material material, Map<TagPrefix, Item> items) {
@@ -71,7 +71,7 @@ public final class AE2Recipes {
         recipe.add("ingredients", ingredients);
         recipe.addProperty("mode", "inscribe");
         recipe.add("result", RecipeJson.stack(output, amount));
-        recipes.put(UniMats.id("ae2/inscriber/" + material.getName() + "_dust_from_" + input.getId().getPath()), recipe);
+        recipes.put(RecipeJson.recipeId(INSCRIBER, material.getName(), "from_" + input.getId().getPath()), recipe);
         count++;
     }
 

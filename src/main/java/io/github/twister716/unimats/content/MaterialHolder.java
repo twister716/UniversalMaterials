@@ -12,7 +12,7 @@ public interface MaterialHolder {
     TagPrefix getPrefix();
 
     /**
-     * Uses "tagprefix.<namespace>.<prefix>.<material>" when the current language has it,
+     * Uses "tagprefix.&lt;namespace&gt;.&lt;prefix&gt;.&lt;material&gt;" when the current language has it,
      * so a language can name a single material and form freely (e.g. "残響のプレート").
      */
     default MutableComponent getMaterialName() {

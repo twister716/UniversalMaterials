@@ -153,6 +153,7 @@ publishMods {
         javaVersions.add(requiredJava)
         clientRequired = true
         serverRequired = true
+        sc.properties["publish.curseforge_optional"].split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { optional(it) }
     }
 
     if (githubToken.isPresent) {

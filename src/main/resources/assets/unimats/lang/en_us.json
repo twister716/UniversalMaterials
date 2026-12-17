@@ -294,9 +294,9 @@
   "material.unimats.electrum.description": "An alloy of gold and silver.\nIt conducts electricity well.",
   "material.unimats.constantan.description": "An alloy of copper and nickel.\nIts electrical resistance barely changes with temperature.",
   "material.unimats.brass.description": "An alloy of copper and zinc.\nIt shines golden and is used in machine parts.",
-  "material.unimats.signalum.description": "An alloy of copper, silver and redstone.\nIts block emits a full-strength redstone signal.",
-  "material.unimats.lumium.description": "An alloy of tin, silver and glowstone.\nIts block glows at full brightness.",
-  "material.unimats.enderium.description": "An alloy of lead, diamond and ender pearls.\nIt holds the power to bend space.",
+  "material.unimats.signalum.description": "An alloy of copper, silver and redstone.\nCharged with the power of redstone, it emits a signal.",
+  "material.unimats.lumium.description": "An alloy of tin, silver and glowstone.\nCharged with the power of glowstone, it gives off light.",
+  "material.unimats.enderium.description": "An alloy of lead, diamond and ender pearls.\nCharged with the power of the End, it warps space.",
 
   "tooltip.unimats.hold_shift": "Hold %s for info",
   "tooltip.unimats.hold_ctrl": "Hold %s for source",

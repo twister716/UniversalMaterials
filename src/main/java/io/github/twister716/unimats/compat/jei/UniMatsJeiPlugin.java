@@ -34,10 +34,12 @@ public final class UniMatsJeiPlugin implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(SectionMarkers.getItem(), new ISubtypeInterpreter<>() {
+            @Override
             public Object getSubtypeData(ItemStack stack, UidContext context) {
                 return SectionMarkers.getSubtypeKey(stack);
             }
 
+            @Override
             public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
                 return SectionMarkers.getSubtypeKey(stack);
             }
@@ -54,7 +56,7 @@ public final class UniMatsJeiPlugin implements IModPlugin {
         List<ItemStack> hidden = map.getUnifiedItems().stream().map(ItemStack::new).toList();
         if (!hidden.isEmpty()) {
             runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
-            UniMats.LOGGER.debug("Hid {} unified items from JEI", hidden.size());
+            UniMats.LOGGER.debug("JEI: hid {} unified items", hidden.size());
         }
     }
 

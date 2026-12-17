@@ -3,11 +3,11 @@ package io.github.twister716.unimats.platform.neoforge;
 //? if neoforge {
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.TagPrefix;
-import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.client.MaterialTooltip;
 import io.github.twister716.unimats.client.resource.GeneratedAssets;
 import io.github.twister716.unimats.client.resource.OreOutlines;
 import io.github.twister716.unimats.client.resource.RestyledTextures;
+import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.resource.GeneratedPack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -46,7 +46,7 @@ public final class UniMatsNeoForgeClient {
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {
-        MaterialTooltip.getExistingMaterial(event.getItemStack().getItem())
+        MaterialTooltip.getMaterial(event.getItemStack().getItem())
                 .ifPresent(material -> MaterialTooltip.insertBeforeAdvanced(material, event.getItemStack(), event.getToolTip()));
     }
 

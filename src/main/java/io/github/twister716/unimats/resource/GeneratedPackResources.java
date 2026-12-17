@@ -59,8 +59,8 @@ public final class GeneratedPackResources implements PackResources {
 
     @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-        if (type != this.type) {
+    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+        if (packType != type) {
             return null;
         }
         byte[] data = files().get(location);
@@ -68,8 +68,8 @@ public final class GeneratedPackResources implements PackResources {
     }
 
     @Override
-    public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
-        if (type != this.type) {
+    public void listResources(PackType packType, String namespace, String path, ResourceOutput output) {
+        if (packType != type) {
             return;
         }
         String prefix = path.endsWith("/") ? path : path + "/";
@@ -81,8 +81,8 @@ public final class GeneratedPackResources implements PackResources {
     }
 
     @Override
-    public Set<String> getNamespaces(PackType type) {
-        if (type != this.type) {
+    public Set<String> getNamespaces(PackType packType) {
+        if (packType != type) {
             return Set.of();
         }
         return files().keySet().stream().map(ResourceLocation::getNamespace).collect(Collectors.toSet());

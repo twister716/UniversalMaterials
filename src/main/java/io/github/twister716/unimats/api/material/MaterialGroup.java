@@ -105,6 +105,9 @@ public final class MaterialGroup {
         return this;
     }
 
+    /**
+     * Sets the header text color without a shadow.
+     */
     public MaterialGroup withTextColor(int color) {
         this.textColor = color;
         this.textShadowColor = null;

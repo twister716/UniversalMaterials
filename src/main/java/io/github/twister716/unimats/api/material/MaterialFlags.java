@@ -3,7 +3,13 @@ package io.github.twister716.unimats.api.material;
 import io.github.twister716.unimats.UniMats;
 
 public final class MaterialFlags {
+    /**
+     * Shows "material.&lt;namespace&gt;.&lt;name&gt;.description" in the tooltip when the language has it.
+     */
     public static final MaterialFlag HAS_DESCRIPTION = MaterialFlag.create(UniMats.id("has_description"));
+    /**
+     * Storage blocks of this material can be used as a Nether portal frame.
+     */
     public static final MaterialFlag PORTAL_FRAME = MaterialFlag.create(UniMats.id("portal_frame"));
     /**
      * The storage block emits a redstone signal of 15.

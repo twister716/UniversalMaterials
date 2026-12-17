@@ -4,6 +4,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.material.Materials;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.avaritia.AvaritiaSingularities;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,10 +20,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class AvaritiaTextures {
-    private static final ResourceLocation CRYSTAL_MATRIX = UniMats.id("avaritia", "item/resource/crystal/crystal_matrix_ingot");
-    private static final ResourceLocation NEUTRONIUM = UniMats.id("avaritia", "item/resource/neutron/neutron_ingot");
-    private static final ResourceLocation INFINITY = UniMats.id("avaritia", "item/resource/infinity/infinity_ingot");
-    private static final ResourceLocation BLAZE_CUBE = UniMats.id("avaritia", "item/resource/blaze/blaze_cube");
+    private static final ResourceLocation CRYSTAL_MATRIX = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/crystal/crystal_matrix_ingot");
+    private static final ResourceLocation NEUTRONIUM = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/neutron/neutron_ingot");
+    private static final ResourceLocation INFINITY = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/infinity/infinity_ingot");
+    private static final ResourceLocation BLAZE_CUBE = UniMats.id(AvaritiaSingularities.MOD_ID, "item/resource/blaze/blaze_cube");
     private static final ResourceLocation BARE_WIRE = UniMats.id("industrial_core", "item/bare_copper_wire");
     private static final String INFINITY_HALO = "{\"texture\":\"#halo\",\"color\":-16777216,\"size\":10,\"pulse\":true}";
     private static final String NEUTRONIUM_HALO = "{\"texture\":\"#halo\",\"color\":-1711276033,\"size\":6,\"pulse\":false}";

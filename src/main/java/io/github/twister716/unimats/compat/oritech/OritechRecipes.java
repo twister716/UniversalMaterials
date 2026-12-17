@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
+import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.platform.ModSource;
 import io.github.twister716.unimats.platform.Platform;
 import io.github.twister716.unimats.recipe.Alloys;
@@ -103,9 +104,9 @@ public final class OritechRecipes {
         Set<String> replaced = new HashSet<>();
         targets.forEach((material, items) -> {
             if (items.containsKey(TagPrefix.SMALL_CLUMP) && items.containsKey(TagPrefix.REFINED_GEM) && !isNative(material)) {
-                replaced.add(tag(material, TagPrefix.ORE));
-                replaced.add(tag(material, TagPrefix.RAW));
-                replaced.add(tag(material, TagPrefix.CLUMP));
+                replaced.add(RecipeJson.tag(material, TagPrefix.ORE));
+                replaced.add(RecipeJson.tag(material, TagPrefix.RAW));
+                replaced.add(RecipeJson.tag(material, TagPrefix.CLUMP));
             }
         });
         int removed = 0;
@@ -126,23 +127,23 @@ public final class OritechRecipes {
 
     private static Optional<Item> clump(Material material, Map<TagPrefix, Item> items) {
         return Optional.ofNullable(items.get(TagPrefix.CLUMP))
-                .or(() -> BuiltInRegistries.ITEM.getOptional(UniMats.id("mekanism", "clump_" + material.getName())));
+                .or(() -> BuiltInRegistries.ITEM.getOptional(UniMats.id(MekanismCompat.MOD_ID, "clump_" + material.getName())));
     }
 
     private void crushing(String type, int time, Material material, Map<TagPrefix, Item> items,
                           Map<Material, Map<TagPrefix, Item>> targets, Set<String> existing, boolean grinder) {
         Item dust = items.get(TagPrefix.DUST);
         Item raw = items.get(TagPrefix.RAW);
-        Map<TagPrefix, Item> byproduct = byproduct(material, targets);
+        Map<TagPrefix, Item> byproduct = RecipeJson.byproductItems(material, targets);
         String machine = type.substring(MOD_ID.length() + 1);
-        if (material.hasOre() && raw != null && existing.add(tag(material, TagPrefix.ORE))) {
+        if (material.hasOre() && raw != null && existing.add(RecipeJson.tag(material, TagPrefix.ORE))) {
             List<JsonObject> results = new ArrayList<>(List.of(RecipeJson.stack(raw, 2)));
             if (grinder && byproduct.containsKey(TagPrefix.RAW)) {
                 results.add(RecipeJson.stack(byproduct.get(TagPrefix.RAW), 1));
             }
-            put(machine, material, "ore", machine(type, time, List.of(tag(material, TagPrefix.ORE)), results));
+            put(machine, material, "ore", machine(type, time, List.of(RecipeJson.tag(material, TagPrefix.ORE)), results));
         }
-        if (raw != null && existing.add(tag(material, TagPrefix.RAW))) {
+        if (raw != null && existing.add(RecipeJson.tag(material, TagPrefix.RAW))) {
             List<JsonObject> results = new ArrayList<>();
             Item clump = clump(material, items).orElse(null);
             Item smallClump = items.get(TagPrefix.SMALL_CLUMP);
@@ -159,19 +160,19 @@ public final class OritechRecipes {
                 }
             }
             if (!results.isEmpty()) {
-                put(machine, material, "raw", machine(type, time, List.of(tag(material, TagPrefix.RAW)), results));
+                put(machine, material, "raw", machine(type, time, List.of(RecipeJson.tag(material, TagPrefix.RAW)), results));
             }
         }
         if (dust == null) {
             return;
         }
-        TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
-        if (solid != null && existing.add(tag(material, solid))) {
-            put(machine, material, solid.getId().getPath(), machine(type, time, List.of(tag(material, solid)), List.of(RecipeJson.stack(dust, 1))));
+        TagPrefix solid = RecipeJson.solidForm(items);
+        if (solid != null && existing.add(RecipeJson.tag(material, solid))) {
+            put(machine, material, solid.getId().getPath(), machine(type, time, List.of(RecipeJson.tag(material, solid)), List.of(RecipeJson.stack(dust, 1))));
         }
         Item tiny = items.get(TagPrefix.TINY_DUST);
-        if (tiny != null && items.containsKey(TagPrefix.NUGGET) && existing.add(tag(material, TagPrefix.NUGGET))) {
-            put(machine, material, "nugget", machine(type, time, List.of(tag(material, TagPrefix.NUGGET)), List.of(RecipeJson.stack(tiny, 1))));
+        if (tiny != null && items.containsKey(TagPrefix.NUGGET) && existing.add(RecipeJson.tag(material, TagPrefix.NUGGET))) {
+            put(machine, material, "nugget", machine(type, time, List.of(RecipeJson.tag(material, TagPrefix.NUGGET)), List.of(RecipeJson.stack(tiny, 1))));
         }
     }
 
@@ -182,24 +183,24 @@ public final class OritechRecipes {
         if (clump == null || gem == null) {
             return;
         }
-        String clumpTag = tag(material, TagPrefix.CLUMP);
-        String gemTag = tag(material, TagPrefix.REFINED_GEM);
+        String clumpTag = RecipeJson.tag(material, TagPrefix.CLUMP);
+        String gemTag = RecipeJson.tag(material, TagPrefix.REFINED_GEM);
         Item smallClump = items.get(TagPrefix.SMALL_CLUMP);
         if (smallClump != null) {
             JsonArray ingredients = new JsonArray();
             for (int i = 0; i < 9; i++) {
-                ingredients.add(RecipeJson.tag(tag(material, TagPrefix.SMALL_CLUMP)));
+                ingredients.add(RecipeJson.tag(RecipeJson.tag(material, TagPrefix.SMALL_CLUMP)));
             }
             JsonObject recipe = new JsonObject();
             recipe.addProperty("type", "minecraft:crafting_shapeless");
             recipe.addProperty("category", "misc");
             recipe.add("ingredients", ingredients);
             recipe.add("result", RecipeJson.stack(clump, 1));
-            recipes.putIfAbsent(UniMats.id(MOD_ID + "/crafting/" + material.getName() + "_clump_from_small_clump"), recipe);
+            recipes.putIfAbsent(RecipeJson.recipeId("minecraft:crafting", material.getName(), "clump_from_small_clump"), recipe);
         }
         if (centrifuge.add(clumpTag)) {
             List<JsonObject> results = new ArrayList<>(List.of(RecipeJson.stack(gem, 1)));
-            Item byproductDust = byproduct(material, targets).get(TagPrefix.TINY_DUST);
+            Item byproductDust = RecipeJson.byproductItems(material, targets).get(TagPrefix.TINY_DUST);
             if (byproductDust != null) {
                 results.add(RecipeJson.stack(byproductDust, 2));
             }
@@ -232,16 +233,16 @@ public final class OritechRecipes {
                 recipe.addProperty("experience", 1.0F);
                 recipe.add("ingredient", RecipeJson.tag(gemTag));
                 recipe.add("result", RecipeJson.stack(ingot, 1));
-                recipes.putIfAbsent(UniMats.id(MOD_ID + "/" + cooking + "/" + material.getName() + "_ingot_from_gem"), recipe);
+                recipes.putIfAbsent(RecipeJson.recipeId("minecraft:" + cooking, material.getName(), "ingot_from_refined_gem"), recipe);
             }
         }
     }
 
     private void deepDrill(Material material, Map<TagPrefix, Item> items, Set<String> existing) {
         Item raw = items.get(TagPrefix.RAW);
-        if (raw != null && items.containsKey(TagPrefix.RESOURCE_NODE) && existing.add(tag(material, TagPrefix.RESOURCE_NODE))) {
+        if (raw != null && items.containsKey(TagPrefix.RESOURCE_NODE) && existing.add(RecipeJson.tag(material, TagPrefix.RESOURCE_NODE))) {
             put("deep_drill", material, "resource_node",
-                    machine(DEEP_DRILL, DEEP_DRILL_TIME, List.of(tag(material, TagPrefix.RESOURCE_NODE)), List.of(RecipeJson.stack(raw, 1))));
+                    machine(DEEP_DRILL, DEEP_DRILL_TIME, List.of(RecipeJson.tag(material, TagPrefix.RESOURCE_NODE)), List.of(RecipeJson.stack(raw, 1))));
         }
     }
 
@@ -280,7 +281,7 @@ public final class OritechRecipes {
                 results.add(RecipeJson.stack(ingot, output));
                 recipe.add("results", results);
                 recipe.addProperty("time", FOUNDRY_TIME);
-                recipes.put(UniMats.id(MOD_ID + "/foundry/" + alloy.output()), recipe);
+                recipes.put(RecipeJson.recipeId(FOUNDRY, alloy.output(), "alloy"), recipe);
                 count++;
                 break;
             }
@@ -291,10 +292,6 @@ public final class OritechRecipes {
         JsonObject ingredient = Alloys.ingredient(key, 1);
         ingredient.remove("count");
         return ingredient;
-    }
-
-    private static Map<TagPrefix, Item> byproduct(Material material, Map<Material, Map<TagPrefix, Item>> targets) {
-        return material.getByproducts().stream().findFirst().map(other -> targets.getOrDefault(other, Map.of())).orElse(Map.of());
     }
 
     private Set<String> inputTags(String type) {
@@ -330,12 +327,8 @@ public final class OritechRecipes {
         return fluid;
     }
 
-    private static String tag(Material material, TagPrefix prefix) {
-        return prefix.tagId(material).toString();
-    }
-
     private void put(String machine, Material material, String source, JsonObject recipe) {
-        recipes.put(UniMats.id(MOD_ID + "/" + machine + "/" + material.getName() + "_from_" + source), recipe);
+        recipes.put(RecipeJson.recipeId(MOD_ID + ":" + machine, material.getName(), "from_" + source), recipe);
         count++;
     }
 }

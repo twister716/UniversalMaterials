@@ -51,7 +51,7 @@ public final class OreGenerationIndex {
     private OreGenerationIndex() {
     }
 
-    public static OreGenerationIndex get() {
+    public static synchronized OreGenerationIndex get() {
         if (instance == null) {
             instance = build();
         }
@@ -92,6 +92,9 @@ public final class OreGenerationIndex {
                 }
                 index.materials.put(block, material);
                 TagPrefix prefix = VARIANT_PREFIXES.get(variants.detect(block));
+                if (prefix == null) {
+                    continue;
+                }
                 ResourceLocation target = UniMatsContent.id(material, prefix);
                 if (registered.contains(target.toString())) {
                     index.replacements.put(block, target);

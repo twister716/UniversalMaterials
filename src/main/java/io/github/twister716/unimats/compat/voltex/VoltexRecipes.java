@@ -56,14 +56,14 @@ public final class VoltexRecipes {
         VoltexRecipes generator = new VoltexRecipes(recipes, targets, map);
         recipes.values().forEach(generator::collectExisting);
         targets.forEach(generator::addMaterial);
-        UniMats.LOGGER.debug("Generated {} Voltex recipes", generator.count);
+        UniMats.LOGGER.debug("Voltex: generated {} recipes", generator.count);
     }
 
     private void addMaterial(Material material, Map<TagPrefix, Item> items) {
         Item dust = items.get(TagPrefix.DUST);
         Item plate = items.get(TagPrefix.PLATE);
         Item wire = items.get(TagPrefix.BARE_WIRE);
-        TagPrefix solid = items.containsKey(TagPrefix.INGOT) ? TagPrefix.INGOT : items.containsKey(TagPrefix.GEM) ? TagPrefix.GEM : null;
+        TagPrefix solid = RecipeJson.solidForm(items);
 
         if (solid != null && dust != null) {
             machine(material, CRUSHING, solid, dust, 1, 140, 50);
@@ -106,7 +106,7 @@ public final class VoltexRecipes {
         recipe.add("result", RecipeJson.stack(output, amount));
         recipe.addProperty("processingTime", time);
         recipe.addProperty("energyCost", energy);
-        put(machine.substring(machine.indexOf(':') + 1) + "/" + material.getName() + "_from_" + input.getId().getPath(), recipe);
+        put(RecipeJson.recipeId(machine, material.getName(), "from_" + input.getId().getPath()), recipe);
     }
 
     private void washing(Material material, TagPrefix input, Item output, int amount, @Nullable Item byproduct, float chance, boolean late) {
@@ -129,7 +129,7 @@ public final class VoltexRecipes {
         if (late) {
             recipe.addProperty("lateOnly", true);
         }
-        put((late ? "late_washing/" : "washing/") + material.getName() + "_from_" + input.getId().getPath(), recipe);
+        put(RecipeJson.recipeId(MOD_ID + ":" + (late ? LATE_WASHING : WASHING), material.getName(), "from_" + input.getId().getPath()), recipe);
     }
 
     private void tool(Material material, String tool, TagPrefix input, Item output) {
@@ -146,7 +146,8 @@ public final class VoltexRecipes {
         recipe.addProperty("type", "minecraft:crafting_shapeless");
         recipe.add("ingredients", ingredients);
         recipe.add("result", RecipeJson.stack(output, 1));
-        put(tool.substring(tool.indexOf(':') + 1) + "/" + material.getName() + "_from_" + input.getId().getPath(), recipe);
+        put(RecipeJson.recipeId("minecraft:crafting", material.getName(),
+                "from_" + input.getId().getPath() + "_with_" + tool.substring(tool.indexOf(':') + 1)), recipe);
     }
 
     private void collectExisting(JsonElement element) {
@@ -181,8 +182,8 @@ public final class VoltexRecipes {
         }
     }
 
-    private void put(String path, JsonObject recipe) {
-        recipes.put(UniMats.id("voltex/" + path), recipe);
+    private void put(ResourceLocation id, JsonObject recipe) {
+        recipes.put(id, recipe);
         count++;
     }
 }

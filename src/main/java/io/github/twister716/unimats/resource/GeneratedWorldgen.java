@@ -7,6 +7,7 @@ import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.config.UniMatsWorldgenConfig;
 import io.github.twister716.unimats.content.UniMatsContent;
+import io.github.twister716.unimats.unification.OreVariants;
 import io.github.twister716.unimats.worldgen.OreGenerationIndex;
 import io.github.twister716.unimats.worldgen.ResourceNodes;
 import net.minecraft.resources.ResourceLocation;
@@ -64,26 +65,30 @@ public final class GeneratedWorldgen {
     }
 
     private void add(Material material) {
+        UniMatsWorldgenConfig config = UniMatsWorldgenConfig.get();
+        boolean sameRange = config.getMinY(material, OreVariants.STONE) == config.getMinY(material, OreVariants.DEEPSLATE)
+                && config.getMaxY(material, OreVariants.STONE) == config.getMaxY(material, OreVariants.DEEPSLATE);
         JsonArray targets = new JsonArray();
-        addTarget(targets, material, TagPrefix.ORE, UniMatsWorldgenConfig.STONE, tagMatch("minecraft:stone_ore_replaceables"));
-        addTarget(targets, material, TagPrefix.DEEPSLATE_ORE, UniMatsWorldgenConfig.DEEPSLATE, tagMatch("minecraft:deepslate_ore_replaceables"));
+        JsonArray deepslateTargets = sameRange ? targets : new JsonArray();
+        addTarget(targets, material, TagPrefix.ORE, OreVariants.STONE, tagMatch("minecraft:stone_ore_replaceables"));
+        addTarget(deepslateTargets, material, TagPrefix.DEEPSLATE_ORE, OreVariants.DEEPSLATE, tagMatch("minecraft:deepslate_ore_replaceables"));
         if (!targets.isEmpty()) {
-            String variant = targets.size() == 1 && isEnabled(material, TagPrefix.DEEPSLATE_ORE, UniMatsWorldgenConfig.DEEPSLATE)
-                    ? UniMatsWorldgenConfig.DEEPSLATE
-                    : UniMatsWorldgenConfig.STONE;
-            overworld.add(feature(material.getName() + "_ore", material, variant, targets));
+            overworld.add(feature(material.getName() + "_ore", material, OreVariants.STONE, targets));
+        }
+        if (!sameRange && !deepslateTargets.isEmpty()) {
+            overworld.add(feature("deepslate_" + material.getName() + "_ore", material, OreVariants.DEEPSLATE, deepslateTargets));
         }
 
         JsonArray netherTargets = new JsonArray();
-        addTarget(netherTargets, material, TagPrefix.NETHERRACK_ORE, UniMatsWorldgenConfig.NETHERRACK, blockMatch("minecraft:netherrack"));
+        addTarget(netherTargets, material, TagPrefix.NETHERRACK_ORE, OreVariants.NETHERRACK, blockMatch("minecraft:netherrack"));
         if (!netherTargets.isEmpty()) {
-            nether.add(feature("nether_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.NETHERRACK, netherTargets));
+            nether.add(feature("nether_" + material.getName() + "_ore", material, OreVariants.NETHERRACK, netherTargets));
         }
 
         JsonArray endTargets = new JsonArray();
-        addTarget(endTargets, material, TagPrefix.END_STONE_ORE, UniMatsWorldgenConfig.END_STONE, blockMatch("minecraft:end_stone"));
+        addTarget(endTargets, material, TagPrefix.END_STONE_ORE, OreVariants.END_STONE, blockMatch("minecraft:end_stone"));
         if (!endTargets.isEmpty()) {
-            end.add(feature("end_" + material.getName() + "_ore", material, UniMatsWorldgenConfig.END_STONE, endTargets));
+            end.add(feature("end_" + material.getName() + "_ore", material, OreVariants.END_STONE, endTargets));
         }
     }
 
