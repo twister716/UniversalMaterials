@@ -7,6 +7,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class TextureColorizer {
+    private static final int GREY_RANGE = 24;
+    private static final int NEAR_WHITE = 230;
     private static final float SHADOW = 0.35F;
     private static final float HIGHLIGHT = 0.55F;
     private static final float MAX_HUE_SHIFT = 0.04F;
@@ -314,6 +316,27 @@ public final class TextureColorizer {
                 int pixel = image.getRGB(x, y);
                 if ((pixel & 0xFFFFFF) != (base.getRGB(x, y) & 0xFFFFFF)) {
                     result.setRGB(x, y, pixel);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Removes the grey stone shading around an ore pattern, keeping colored and near-white pixels.
+     */
+    public static BufferedImage withoutGrey(BufferedImage image) {
+        BufferedImage result = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int argb = image.getRGB(x, y);
+                int r = (argb >> 16) & 0xFF;
+                int g = (argb >> 8) & 0xFF;
+                int b = argb & 0xFF;
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                if (max - min >= GREY_RANGE || max >= NEAR_WHITE) {
+                    result.setRGB(x, y, argb);
                 }
             }
         }

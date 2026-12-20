@@ -85,11 +85,33 @@ public final class Alloys {
                 }
             }
         }
-        List<Alloy> all = new ArrayList<>(ALL);
-        all.addAll(found.values());
+        List<Alloy> all = new ArrayList<>();
+        for (Alloy alloy : ALL) {
+            available(alloy, map).ifPresent(all::add);
+        }
+        for (Alloy alloy : found.values()) {
+            available(alloy, map).ifPresent(all::add);
+        }
         cachedRecipes = new WeakReference<>(recipes);
         cached = List.copyOf(all);
         return cached;
+    }
+
+    private static Optional<Alloy> available(Alloy alloy, UnificationMap map) {
+        List<Map<String, Integer>> variants = alloy.variants().stream()
+                .filter(inputs -> inputs.keySet().stream().allMatch(key -> isAvailable(key, map)))
+                .toList();
+        return variants.isEmpty() ? Optional.empty() : Optional.of(new Alloy(alloy.output(), alloy.count(), variants));
+    }
+
+    private static boolean isAvailable(String key, UnificationMap map) {
+        if (key.startsWith(ITEM_PREFIX)) {
+            return Optional.ofNullable(ResourceLocation.tryParse(key.substring(ITEM_PREFIX.length())))
+                    .filter(BuiltInRegistries.ITEM::containsKey)
+                    .isPresent();
+        }
+        ResourceLocation tag = ResourceLocation.tryParse(key);
+        return tag != null && map.hasItems(tag);
     }
 
     private static void add(Map<String, Alloy> found, List<String> builtIn, Material material, int count, Map<String, Integer> inputs) {

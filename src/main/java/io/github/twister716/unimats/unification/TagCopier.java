@@ -3,6 +3,7 @@ package io.github.twister716.unimats.unification;
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.content.UniMatsContent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagLoader;
@@ -27,6 +28,9 @@ public final class TagCopier {
             return;
         }
 
+        if (items) {
+            prioritize(tags);
+        }
         Map<ResourceLocation, ResourceLocation> targets = new HashMap<>();
         OreVariants ores = OreVariants.create(tag -> resolve(tags, tag, new HashSet<>()));
         UniMatsContent.forEachRegistered((material, prefix) -> {
@@ -75,6 +79,23 @@ public final class TagCopier {
             }
         }
         UniMats.LOGGER.debug("Copied {} {} tag entries to unified content", added, items ? "item" : "block");
+    }
+
+    private static void prioritize(Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags) {
+        UniMatsContent.forEachUnificationTarget((material, prefix, item) -> {
+            List<TagLoader.EntryWithSource> entries = tags.get(prefix.tagId(material));
+            if (entries == null) {
+                return;
+            }
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            for (int i = 1; i < entries.size(); i++) {
+                TagLoader.EntryWithSource entry = entries.get(i);
+                if (!entry.remove() && !entry.entry().isTag() && entry.entry().getId().equals(id)) {
+                    entries.add(0, entries.remove(i));
+                    return;
+                }
+            }
+        });
     }
 
     private static boolean isMiningTag(ResourceLocation tag) {

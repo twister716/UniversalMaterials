@@ -219,8 +219,11 @@ public final class GeneratedAssets {
     }
 
     private static Optional<BufferedImage> modOreOverlay(OreOverlay source) {
-        return BaseTextures.readModTextureFrames(source.texture())
-                .flatMap(ore -> BaseTextures.readVanilla(source.ground()).map(ground -> TextureColorizer.subtract(ore, ground)));
+        Optional<BufferedImage> ore = BaseTextures.readModTextureFrames(source.texture());
+        if (source.ground() == null) {
+            return ore.map(TextureColorizer::withoutGrey);
+        }
+        return ore.flatMap(image -> BaseTextures.readVanilla(source.ground()).map(ground -> TextureColorizer.subtract(image, ground)));
     }
 
     private void png(String path, BufferedImage image) {

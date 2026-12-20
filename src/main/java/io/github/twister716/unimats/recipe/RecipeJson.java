@@ -114,6 +114,10 @@ public final class RecipeJson {
         return !namespace.equals(UniMats.MOD_ID) && !namespace.equals("minecraft");
     }
 
+    public static boolean isForeign(Material material, Item item) {
+        return isForeign(item) && !material.isMachineMade(BuiltInRegistries.ITEM.getKey(item));
+    }
+
     public static Optional<String> inputTag(@Nullable JsonElement element, UnificationMap map) {
         if (!(element instanceof JsonObject ingredient)) {
             return Optional.empty();

@@ -30,6 +30,7 @@ public final class Material {
     private final Map<TagPrefix, ResourceLocation> externalModels;
     private final Map<TagPrefix, ResourceLocation> existingItems;
     private final Set<TagPrefix> restyledPrefixes;
+    private final Set<TagPrefix> machineMadePrefixes;
     private final Map<TagPrefix, List<ResourceLocation>> aliases;
     private final Map<TagPrefix, List<ResourceLocation>> extraTags;
     private final Map<TagPrefix, List<ResourceLocation>> keptItems;
@@ -76,6 +77,7 @@ public final class Material {
         this.externalModels = Collections.unmodifiableMap(new LinkedHashMap<>(builder.externalModels));
         this.existingItems = Collections.unmodifiableMap(new LinkedHashMap<>(builder.existingItems));
         this.restyledPrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.restyledPrefixes));
+        this.machineMadePrefixes = Collections.unmodifiableSet(new LinkedHashSet<>(builder.machineMadePrefixes));
         this.aliases = copyLists(builder.aliases);
         this.extraTags = copyLists(builder.extraTags);
         this.keptItems = copyLists(builder.keptItems);
@@ -219,6 +221,13 @@ public final class Material {
         return restyledPrefixes;
     }
 
+    /**
+     * Whether the given item is one of this material's existing items that other mods' machines may make.
+     */
+    public boolean isMachineMade(ResourceLocation item) {
+        return machineMadePrefixes.stream().anyMatch(prefix -> item.equals(existingItems.get(prefix)));
+    }
+
     public Optional<ResourceLocation> getPaletteTexture() {
         return Optional.ofNullable(paletteTexture);
     }
@@ -301,6 +310,7 @@ public final class Material {
         private final Map<TagPrefix, ResourceLocation> externalModels = new LinkedHashMap<>();
         private final Map<TagPrefix, ResourceLocation> existingItems = new LinkedHashMap<>();
         private final Set<TagPrefix> restyledPrefixes = new LinkedHashSet<>();
+        private final Set<TagPrefix> machineMadePrefixes = new LinkedHashSet<>();
         private final Map<TagPrefix, List<ResourceLocation>> aliases = new LinkedHashMap<>();
         private final Map<TagPrefix, List<ResourceLocation>> extraTags = new LinkedHashMap<>();
         private final Map<TagPrefix, List<ResourceLocation>> keptItems = new LinkedHashMap<>();
@@ -440,6 +450,15 @@ public final class Material {
         }
 
         /**
+         * Lets other mods' machines make this material's existing items of the given prefixes,
+         * e.g. plates that their own mod only makes by hand. Machine recipes skip other mods' items otherwise.
+         */
+        public Builder machineMade(TagPrefix... prefixes) {
+            Collections.addAll(this.machineMadePrefixes, prefixes);
+            return this;
+        }
+
+        /**
          * Sets the byproducts of ore processing. Names without a namespace refer to Universal Materials materials.
          */
         public Builder byproducts(String... materials) {
@@ -465,6 +484,19 @@ public final class Material {
         public Builder oreFrom(String texture, String ground) {
             this.oreOverlay = new OreOverlay(UniMats.parse(texture), UniMats.id("minecraft", "textures/block/" + ground + ".png"));
             return ore();
+        }
+
+        /**
+         * Adds only ore blocks on every ground, using another mod's transparent ore overlay, without the ore processing forms.
+         * The ores drop the raw material if there is one, and the gem otherwise.
+         *
+         * @param overlay the other mod's ore overlay texture, e.g. "thaumaturge:block/ore_amber_overlay"
+         */
+        public Builder oreBlocksFrom(String overlay) {
+            this.oreOverlay = new OreOverlay(UniMats.parse(overlay), null);
+            this.oreStyle = "ore_2";
+            Collections.addAll(this.prefixes, TagPrefix.ORE, TagPrefix.DEEPSLATE_ORE, TagPrefix.NETHERRACK_ORE, TagPrefix.END_STONE_ORE);
+            return this;
         }
 
         /**

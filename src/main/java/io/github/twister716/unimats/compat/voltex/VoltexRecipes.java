@@ -95,7 +95,7 @@ public final class VoltexRecipes {
 
     private void machine(Material material, String machine, TagPrefix input, Item output, int amount, int time, int energy) {
         String tag = input.tagId(material).toString();
-        if ((RecipeJson.isForeign(output) && !machine.equals(CRUSHING)) || !existing.get(machine).add(tag)) {
+        if ((RecipeJson.isForeign(material, output) && !machine.equals(CRUSHING)) || !existing.get(machine).add(tag)) {
             return;
         }
         JsonObject recipe = new JsonObject();
@@ -134,7 +134,7 @@ public final class VoltexRecipes {
 
     private void tool(Material material, String tool, TagPrefix input, Item output) {
         String tag = input.tagId(material).toString();
-        if (RecipeJson.isForeign(output) || !existing.get(tool).add(tag)) {
+        if (RecipeJson.isForeign(material, output) || !existing.get(tool).add(tag)) {
             return;
         }
         JsonObject toolItem = new JsonObject();

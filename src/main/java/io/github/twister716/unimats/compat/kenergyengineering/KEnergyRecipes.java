@@ -173,7 +173,7 @@ public final class KEnergyRecipes {
         Item output = items.get(product);
         String tag = input.tagId(material).toString();
         String mouldId = MOD_ID + ":" + mould;
-        if (output == null || RecipeJson.isForeign(output) || !compressed.add(mouldId + "|" + tag)) {
+        if (output == null || RecipeJson.isForeign(material, output) || !compressed.add(mouldId + "|" + tag)) {
             return;
         }
         JsonObject catalyst = staticInput(mouldId, 1);

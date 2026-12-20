@@ -31,7 +31,8 @@ public final class UniMatsConfig {
             Map.entry("unification.hideInRecipeViewers", "Hides the replaced copies in JEI."),
             Map.entry("unification.oreVariantOverrides", "Sets the ground of an ore the detection gets wrong, e.g. \"mod:example_ore\": \"deepslate\".\nGrounds: stone, deepslate, netherrack, end_stone."),
             Map.entry("avaritiaSingularities", "Avaritia singularities for materials.\nNORMAL: Vanilla, General and Integration groups. HARD: every group. OFF: Avaritia's defaults."),
-            Map.entry("singularityBlackList", "Materials whose singularity is removed, e.g. [\"diamond\", \"iron\"].")
+            Map.entry("singularityBlackList", "Materials whose singularity is removed, e.g. [\"diamond\", \"iron\"]."),
+            Map.entry("thaumaturgeAspects", "Gives Thaumaturge aspects to materials and parts. Aspects Thaumaturge already sets are kept.")
     );
 
     private static UniMatsConfig instance = new UniMatsConfig();
@@ -43,6 +44,7 @@ public final class UniMatsConfig {
     private Unification unification = new Unification();
     private SingularityMode avaritiaSingularities = SingularityMode.NORMAL;
     private List<String> singularityBlackList = new ArrayList<>();
+    private boolean thaumaturgeAspects = true;
 
     public static UniMatsConfig get() {
         return instance;
@@ -74,6 +76,10 @@ public final class UniMatsConfig {
 
     public boolean isSingularityEnabled(String material) {
         return singularityBlackList == null || singularityBlackList.stream().noneMatch(name -> name.equalsIgnoreCase(material));
+    }
+
+    public boolean isThaumaturgeAspects() {
+        return thaumaturgeAspects;
     }
 
     public static void load() {

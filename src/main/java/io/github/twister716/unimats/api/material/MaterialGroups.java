@@ -72,6 +72,10 @@ public final class MaterialGroups {
             .withIcon("neovitae:ingot_hellforged")
             .withTextColor(0xB41E28, 0x40080C)
             .withGradient(0xFFFFFF, 0xA01818);
+    public static final MaterialGroup THAUMATURGE = MaterialGroup.ofMod("thaumaturge")
+            .withIcon("thaumaturge:ingot_thaumium")
+            .withTextColor(0x7A4CC8, 0x241440)
+            .withGradient(0xFFFFFF, 0x6A48B0);
     public static final MaterialGroup QMD = MaterialGroup.ofMod("qmd")
             .withIcon("qmd:accelerator_ion_source_basic")
             .withTextColor(0x3C8CDC, 0x0E2A46)

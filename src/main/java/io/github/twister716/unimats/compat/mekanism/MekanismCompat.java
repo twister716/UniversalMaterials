@@ -43,6 +43,7 @@ public final class MekanismCompat {
     public static List<Material> getProcessedMaterials() {
         return Material.all().stream()
                 .filter(Material::hasOre)
+                .filter(material -> material.hasPrefix(TagPrefix.CLUMP))
                 .filter(material -> UniMatsContent.shouldRegister(material, TagPrefix.CLUMP))
                 .filter(material -> !isNative(material))
                 .toList();

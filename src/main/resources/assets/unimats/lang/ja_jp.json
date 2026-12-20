@@ -26,6 +26,7 @@
   "group.unimats.kenergyengineering": "Kenergy Engineering",
   "group.unimats.kenergyengineering.desc": "Kenergy Engineeringの連携素材と部品たち",
   "group.unimats.neovitae.desc": "Neo Vitaeの連携素材と部品たち",
+  "group.unimats.thaumaturge.desc": "Thaumaturgeの連携素材と部品たち",
 
   "tagprefix.unimats.ingot": "%sインゴット",
   "tagprefix.unimats.gem": "%s",
@@ -349,6 +350,12 @@
 
   "_comment.material.neovitae": "Neo Vitae",
   "material.unimats.hellforged": "ヘルフォージ",
+
+  "_comment.material.thaumaturge": "Thaumaturge",
+  "material.unimats.thaumium": "魔導金属",
+  "material.unimats.void_metal": "虚無金属",
+  "material.unimats.amber": "琥珀",
+  "material.unimats.cinnabar": "辰砂",
 
   "tooltip.unimats.hold_shift": "%sで情報を表示",
   "tooltip.unimats.hold_ctrl": "%sで追加元を表示",

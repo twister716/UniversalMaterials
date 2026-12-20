@@ -1029,6 +1029,27 @@ public final class Materials {
             .textureStyle(TextureStyle.crystal())
             .build();
 
+    public static final Material THAUMIUM = thaumaturgeMetal("thaumium", 0x4B3E74, "thaumium", "thaumium")
+            .grindingBall(1.6F, 1.6F, 120000, 1.3F)
+            .build();
+    public static final Material VOID_METAL = thaumaturgeMetal("void_metal", 0x1B112B, "void", "void")
+            .grindingBall(1.9F, 1.9F, 200000, 1.5F)
+            .build();
+    public static final Material AMBER = modGem("amber", 0xD26F02, MaterialGroups.THAUMATURGE, "thaumaturge:item/amber")
+            .existingItem(TagPrefix.GEM, "thaumaturge:amber")
+            .existingItem(TagPrefix.BLOCK, "thaumaturge:amber_block")
+            .oreBlocksFrom("thaumaturge:block/ore_amber_overlay")
+            .existingItem(TagPrefix.ORE, "thaumaturge:ore_amber")
+            .existingItem(TagPrefix.DEEPSLATE_ORE, "thaumaturge:deepslate_ore_amber")
+            .build();
+    public static final Material CINNABAR = modDust("cinnabar", 0x8E3235, MaterialGroups.THAUMATURGE, "thaumaturge:item/raw_cinnabar")
+            .existingItem(TagPrefix.RAW, "thaumaturge:raw_cinnabar")
+            .prefixes(TagPrefix.RAW_BLOCK)
+            .oreBlocksFrom("thaumaturge:block/ore_cinnabar_overlay")
+            .existingItem(TagPrefix.ORE, "thaumaturge:ore_cinnabar")
+            .existingItem(TagPrefix.DEEPSLATE_ORE, "thaumaturge:deepslate_ore_cinnabar")
+            .build();
+
     private Materials() {
     }
 
@@ -1110,6 +1131,15 @@ public final class Materials {
             builder.alias(prefix, "avaritia_integration:" + name + "_" + prefix.getId().getPath());
         }
         return builder;
+    }
+
+    private static Material.Builder thaumaturgeMetal(String name, int color, String item, String block) {
+        return modMetal(name, color, MaterialGroups.THAUMATURGE, "thaumaturge:item/ingot_" + item)
+                .existingItem(TagPrefix.INGOT, "thaumaturge:ingot_" + item)
+                .existingItem(TagPrefix.NUGGET, "thaumaturge:nugget_" + item)
+                .existingItem(TagPrefix.PLATE, "thaumaturge:plate_" + item)
+                .existingItem(TagPrefix.BLOCK, "thaumaturge:metal_" + block)
+                .machineMade(TagPrefix.PLATE);
     }
 
     private static Material.Builder kenergy(String name, int color) {

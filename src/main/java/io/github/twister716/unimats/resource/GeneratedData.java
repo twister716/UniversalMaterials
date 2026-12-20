@@ -9,6 +9,8 @@ import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.kenergyengineering.KEnergyRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
+import io.github.twister716.unimats.compat.thaumaturge.ThaumaturgeCompat;
+import io.github.twister716.unimats.config.UniMatsConfig;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -48,6 +50,11 @@ public final class GeneratedData {
         if (KEnergyRecipes.isLoaded()) {
             data.kenergyMats();
         }
+        if (ThaumaturgeCompat.isLoaded() && UniMatsConfig.get().isThaumaturgeAspects()) {
+            JsonObject aspects = ThaumaturgeCompat.baseAspects();
+            aspects.addProperty("replace", false);
+            data.files.put(UniMats.id(ThaumaturgeCompat.MOD_ID, "data_maps/item/base_aspects.json"), bytes(aspects));
+        }
         data.tags.forEach((path, values) -> data.files.put(path, tagJson(values)));
         GeneratedWorldgen.generate(data.files);
         UniMats.LOGGER.debug("Generated {} data files", data.files.size());
@@ -81,8 +88,9 @@ public final class GeneratedData {
             tag(CommonTags.BLOCK_TAG_DIR, "minecraft", material.getHarvestLevel().getTag(), item);
 
             ResourceLocation block = UniMatsContent.id(material, prefix);
-            if (prefix.getOreGround().isPresent() && material.hasPrefix(TagPrefix.RAW)) {
-                oreLootTable(block, material.getExistingItem(TagPrefix.RAW).orElseGet(() -> UniMatsContent.id(material, TagPrefix.RAW)));
+            TagPrefix drop = material.hasPrefix(TagPrefix.RAW) ? TagPrefix.RAW : TagPrefix.GEM;
+            if (prefix.getOreGround().isPresent() && material.hasPrefix(drop)) {
+                oreLootTable(block, material.getExistingItem(drop).orElseGet(() -> UniMatsContent.id(material, drop)));
             } else {
                 lootTable(block);
             }

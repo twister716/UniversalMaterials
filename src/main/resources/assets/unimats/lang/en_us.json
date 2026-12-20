@@ -26,6 +26,7 @@
   "group.unimats.kenergyengineering": "Kenergy Engineering",
   "group.unimats.kenergyengineering.desc": "Integration materials and parts for Kenergy Engineering",
   "group.unimats.neovitae.desc": "Integration materials and parts for Neo Vitae",
+  "group.unimats.thaumaturge.desc": "Integration materials and parts for Thaumaturge",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -339,6 +340,12 @@
 
   "_comment.material.neovitae": "Neo Vitae",
   "material.unimats.hellforged": "Hellforged",
+
+  "_comment.material.thaumaturge": "Thaumaturge",
+  "material.unimats.thaumium": "Thaumium",
+  "material.unimats.void_metal": "Void Metal",
+  "material.unimats.amber": "Amber",
+  "material.unimats.cinnabar": "Cinnabar",
 
   "tooltip.unimats.hold_shift": "Hold %s for info",
   "tooltip.unimats.hold_ctrl": "Hold %s for source",

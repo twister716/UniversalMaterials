@@ -19,6 +19,7 @@ import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
 import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
 import io.github.twister716.unimats.compat.oritech.OritechRecipes;
+import io.github.twister716.unimats.compat.thaumaturge.ThaumaturgeCompat;
 import io.github.twister716.unimats.compat.voltex.VoltexRecipes;
 import io.github.twister716.unimats.content.UniMatsContent;
 import io.github.twister716.unimats.unification.UnificationMap;
@@ -112,6 +113,9 @@ public final class RecipeGenerator {
             }
             if (KEnergyRecipes.isLoaded()) {
                 KEnergyRecipes.generate(recipes, targets, generator.map);
+            }
+            if (ThaumaturgeCompat.isLoaded()) {
+                ThaumaturgeCompat.generateRecipes(recipes, targets, generator.map);
             }
             if (MekanismCompat.isLoaded()) {
                 MekanismRecipes.generate(recipes, targets);

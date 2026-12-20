@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -25,6 +26,8 @@ public final class UnificationMap {
     private final Map<ResourceLocation, Item> tagTargets = new LinkedHashMap<>();
     private final Map<Item, TagKey<Item>> targetTags = new LinkedHashMap<>();
     private final Set<ResourceLocation> tagsWithKeptItems = new HashSet<>();
+    @Nullable
+    private Function<ResourceLocation, Collection<Item>> tagContents;
 
     private UnificationMap() {
     }
@@ -37,6 +40,7 @@ public final class UnificationMap {
 
     public static UnificationMap create(Function<ResourceLocation, Collection<Item>> tagContents) {
         UnificationMap map = new UnificationMap();
+        map.tagContents = tagContents;
         OreVariants ores = OreVariants.create(tag -> tagContents.apply(tag).stream()
                 .map(BuiltInRegistries.ITEM::getKey)
                 .collect(Collectors.toSet()));
@@ -67,6 +71,13 @@ public final class UnificationMap {
             }
         });
         return map;
+    }
+
+    /**
+     * Whether the given item tag holds any item. Returns true when the tags are not known.
+     */
+    public boolean hasItems(ResourceLocation tag) {
+        return tagContents == null || !tagContents.apply(tag).isEmpty();
     }
 
     public static UnificationMap get() {
