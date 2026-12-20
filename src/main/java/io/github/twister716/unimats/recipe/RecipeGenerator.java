@@ -13,6 +13,7 @@ import io.github.twister716.unimats.compat.ae2.AE2Recipes;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.envirotech.EnviroTechRecipes;
 import io.github.twister716.unimats.compat.exu.ExURecipes;
+import io.github.twister716.unimats.compat.kenergyengineering.KEnergyRecipes;
 import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.mekanism.MekanismRecipes;
@@ -108,6 +109,9 @@ public final class RecipeGenerator {
             }
             if (OritechRecipes.isLoaded()) {
                 OritechRecipes.generate(recipes, targets, generator.map);
+            }
+            if (KEnergyRecipes.isLoaded()) {
+                KEnergyRecipes.generate(recipes, targets, generator.map);
             }
             if (MekanismCompat.isLoaded()) {
                 MekanismRecipes.generate(recipes, targets);

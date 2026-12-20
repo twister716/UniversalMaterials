@@ -28,6 +28,10 @@ public final class RecipeUnifier {
             "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output", PRODUCT_KEY);
     private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
     private static final Set<String> INGREDIENT_EXTRA_KEYS = Set.of("count", "consume_chance");
+    private static final String KEYED_FORM = "form";
+    private static final String KEYED_ID = "key";
+    private static final String KEYED_STATIC = "static";
+    private static final String KEYED_TAG = "tag";
 
     private final UnificationMap map;
     private final boolean outputs;
@@ -129,6 +133,13 @@ public final class RecipeUnifier {
             return;
         }
         JsonObject object = element.getAsJsonObject();
+        if (isKeyedItem(object, KEYED_STATIC)) {
+            findItem(object.get(KEYED_ID)).flatMap(map::getTarget).ifPresent(target -> {
+                object.addProperty(KEYED_ID, BuiltInRegistries.ITEM.getKey(target).toString());
+                outputCount++;
+            });
+            return;
+        }
         if (STACK_ID_KEYS.stream().noneMatch(object::has) && object.get("tag") instanceof JsonPrimitive tag) {
             Optional.ofNullable(ResourceLocation.tryParse(tag.getAsString())).flatMap(map::getTargetForTag).ifPresent(target -> {
                 object.remove("tag");
@@ -177,6 +188,9 @@ public final class RecipeUnifier {
             return null;
         }
         JsonObject object = element.getAsJsonObject();
+        if (object.has(KEYED_FORM)) {
+            return replaceKeyedIngredient(object);
+        }
         if (object.size() != 1) {
             return replaceCountedIngredient(object);
         }
@@ -226,6 +240,36 @@ public final class RecipeUnifier {
             return object;
         }
         return null;
+    }
+
+    private JsonElement replaceKeyedIngredient(JsonObject object) {
+        if (isKeyedItem(object, KEYED_STATIC)) {
+            Optional<Item> item = findItem(object.get(KEYED_ID));
+            Optional<Item> target = item.flatMap(map::getTarget);
+            if (target.isEmpty()) {
+                return null;
+            }
+            if (inputsAsItem) {
+                object.addProperty(KEYED_ID, BuiltInRegistries.ITEM.getKey(target.get()).toString());
+            } else {
+                object.addProperty("type", KEYED_TAG);
+                object.addProperty(KEYED_ID, map.getTag(item.get()).orElseThrow().location().toString());
+            }
+            inputCount++;
+            return object;
+        }
+        if (inputsAsItem && isKeyedItem(object, KEYED_TAG) && replaceTagIngredient(object.get(KEYED_ID)) instanceof JsonObject replaced) {
+            object.addProperty("type", KEYED_STATIC);
+            object.add(KEYED_ID, replaced.get("item"));
+            return object;
+        }
+        return null;
+    }
+
+    private static boolean isKeyedItem(JsonObject object, String type) {
+        return object.get(KEYED_FORM) instanceof JsonPrimitive form && form.getAsString().equals("item")
+                && object.get("type") instanceof JsonPrimitive kind && kind.getAsString().equals(type)
+                && object.get(KEYED_ID) instanceof JsonPrimitive;
     }
 
     private JsonElement replaceTagIngredient(JsonElement element) {

@@ -2,6 +2,7 @@ package io.github.twister716.unimats.api.material;
 
 import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.platform.Platform;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -45,7 +46,8 @@ public final class MaterialGroup {
     }
 
     /**
-     * Returns the group for materials specific to a mod. Its header shows the mod's display name.
+     * Returns the group for materials specific to a mod. Its header shows the mod's display name,
+     * unless "group.&lt;namespace&gt;.&lt;path&gt;" is translated.
      */
     public static MaterialGroup ofMod(String modId) {
         ResourceLocation id = UniMats.id(modId);
@@ -181,7 +183,10 @@ public final class MaterialGroup {
 
     public Component getDisplayName() {
         if (modId != null) {
-            return Component.literal(Platform.INSTANCE.getModDisplayName(modId).orElse(modId));
+            String key = "group." + id.getNamespace() + "." + id.getPath();
+            return Language.getInstance().has(key)
+                    ? Component.translatable(key)
+                    : Component.literal(Platform.INSTANCE.getModDisplayName(modId).orElse(modId));
         }
         return Component.translatable("group." + id.getNamespace() + "." + id.getPath());
     }

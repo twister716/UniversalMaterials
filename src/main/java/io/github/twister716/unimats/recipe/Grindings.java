@@ -8,6 +8,7 @@ import io.github.twister716.unimats.UniMats;
 import io.github.twister716.unimats.compat.actuallyadditions.ActuallyAdditionsRecipes;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
 import io.github.twister716.unimats.compat.exu.ExURecipes;
+import io.github.twister716.unimats.compat.kenergyengineering.KEnergyRecipes;
 import io.github.twister716.unimats.compat.ltxi.LTXIRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.compat.nuclearcraft.NuclearcraftRecipes;
@@ -35,7 +36,8 @@ public final class Grindings {
             new Machine(OritechRecipes.MOD_ID, OritechRecipes.MOD_ID + ":grinder", "ingredients", grinding -> oritech(grinding, OritechRecipes.MOD_ID + ":grinder", 40)),
             new Machine(NuclearcraftRecipes.MOD_ID, NuclearcraftRecipes.MOD_ID + ":manufactory_recipe", "itemIngredients", Grindings::manufactory),
             new Machine(ActuallyAdditionsRecipes.MOD_ID, ActuallyAdditionsRecipes.MOD_ID + ":crushing", "ingredient", Grindings::actuallyAdditions),
-            new Machine(ExURecipes.MOD_ID, ExURecipes.MOD_ID + ":crusher", "ingredient", Grindings::exu)
+            new Machine(ExURecipes.MOD_ID, ExURecipes.MOD_ID + ":crusher", "ingredient", Grindings::exu),
+            new Machine(KEnergyRecipes.MOD_ID, KEnergyRecipes.PULVERIZER, "inputs", Grindings::kenergy)
     );
 
     private Grindings() {
@@ -81,7 +83,9 @@ public final class Grindings {
         if (element instanceof JsonObject object && object.get("ingredient") instanceof JsonElement ingredient) {
             return mentions(ingredient, input);
         }
-        return element instanceof JsonObject object && object.get("item") instanceof JsonPrimitive item && item.getAsString().equals(input);
+        return element instanceof JsonObject object
+                && (object.get("item") instanceof JsonPrimitive item ? item : object.get("key")) instanceof JsonPrimitive id
+                && id.getAsString().equals(input);
     }
 
     private static JsonObject item(String id, int count) {
@@ -181,6 +185,28 @@ public final class Grindings {
         recipe.addProperty("type", "excessive_utilities:crusher");
         recipe.add("ingredient", item(grinding.input(), 0));
         recipe.add("primary_output", stack(grinding));
+        return recipe;
+    }
+
+    private static JsonObject kenergy(Grinding grinding) {
+        JsonObject input = new JsonObject();
+        input.addProperty("type", "static");
+        input.addProperty("form", "item");
+        input.addProperty("key", grinding.input());
+        JsonArray inputs = new JsonArray();
+        inputs.add(input);
+        JsonObject output = new JsonObject();
+        output.addProperty("type", "static");
+        output.addProperty("form", "item");
+        output.addProperty("key", grinding.output());
+        output.addProperty("count", grinding.count());
+        JsonArray outputs = new JsonArray();
+        outputs.add(output);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", KEnergyRecipes.PULVERIZER);
+        recipe.add("inputs", inputs);
+        recipe.add("outputs", outputs);
+        recipe.addProperty("time", 120);
         return recipe;
     }
 

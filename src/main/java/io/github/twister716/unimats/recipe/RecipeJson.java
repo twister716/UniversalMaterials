@@ -141,7 +141,8 @@ public final class RecipeJson {
     }
 
     /**
-     * Checks the mod-loaded conditions of a recipe. Other condition types are treated as met.
+     * Checks the mod-loaded and Kenergy Engineering provider conditions of a recipe.
+     * Other condition types are treated as met, also inside "neoforge:not".
      */
     public static boolean conditionsMet(JsonObject recipe) {
         if (!(recipe.get("neoforge:conditions") instanceof JsonArray conditions)) {
@@ -156,11 +157,29 @@ public final class RecipeJson {
     }
 
     private static boolean conditionMet(JsonObject condition) {
+        return evaluate(condition).orElse(true);
+    }
+
+    private static Optional<Boolean> evaluate(JsonObject condition) {
         String type = condition.get("type") instanceof JsonPrimitive primitive ? primitive.getAsString() : "";
         return switch (type) {
-            case "neoforge:mod_loaded" -> !(condition.get("modid") instanceof JsonPrimitive modId) || Platform.INSTANCE.isModLoaded(modId.getAsString());
-            case "neoforge:not" -> !(condition.get("value") instanceof JsonObject value) || !conditionMet(value);
-            default -> true;
+            case "neoforge:mod_loaded" -> Optional.of(!(condition.get("modid") instanceof JsonPrimitive modId) || Platform.INSTANCE.isModLoaded(modId.getAsString()));
+            case "neoforge:not" -> condition.get("value") instanceof JsonObject value ? evaluate(value).map(met -> !met) : Optional.empty();
+            case "kenergyengineering:provider_priority" -> Optional.of(providerChosen(condition));
+            default -> Optional.empty();
         };
+    }
+
+    private static boolean providerChosen(JsonObject condition) {
+        if (!(condition.get("mod") instanceof JsonPrimitive mod) || !(condition.get("candidates") instanceof JsonArray candidates)) {
+            return true;
+        }
+        for (JsonElement candidate : candidates) {
+            String modId = candidate.getAsString();
+            if (Platform.INSTANCE.isModLoaded(modId)) {
+                return modId.equals(mod.getAsString());
+            }
+        }
+        return false;
     }
 }

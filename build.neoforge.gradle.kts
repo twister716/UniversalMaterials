@@ -92,6 +92,7 @@ fun syncModsBeforeRun(run: String, configure: Sync.() -> Unit) {
         into(file("../../run/mods"))
         includeEmptyDirs = false
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        outputs.upToDateWhen { false }
         configure()
     }
     tasks.matching { it.name == "prepare${name}Run" }.configureEach { dependsOn(sync) }

@@ -23,6 +23,8 @@
   "group.unimats.silentgear.desc": "Integration materials and parts for Silent Gear",
   "group.unimats.ae2.desc": "Integration materials and parts for Applied Energistics 2",
   "group.unimats.excessive_utilities.desc": "Integration materials and parts for Excessive Utilities",
+  "group.unimats.kenergyengineering": "Kenergy Engineering",
+  "group.unimats.kenergyengineering.desc": "Integration materials and parts for Kenergy Engineering",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -327,6 +329,12 @@
   "material.unimats.certus_quartz": "Certus Quartz",
   "material.unimats.fluix": "Fluix",
   "material.unimats.sky_stone": "Sky Stone",
+
+  "_comment.material.kenergyengineering": "Kenergy Engineering",
+  "material.unimats.chlorium": "Chlorium",
+  "material.unimats.mushrium": "Mushrium",
+  "material.unimats.powered_tin": "Powered Tin",
+  "material.unimats.starlight": "Starlight",
 
   "tooltip.unimats.hold_shift": "Hold %s for info",
   "tooltip.unimats.hold_ctrl": "Hold %s for source",

@@ -7,6 +7,7 @@ import io.github.twister716.unimats.api.material.Material;
 import io.github.twister716.unimats.api.tag.CommonTags;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import io.github.twister716.unimats.compat.enderio.EnderIOCompat;
+import io.github.twister716.unimats.compat.kenergyengineering.KEnergyRecipes;
 import io.github.twister716.unimats.compat.mekanism.MekanismCompat;
 import io.github.twister716.unimats.content.UniMatsContent;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -43,6 +44,9 @@ public final class GeneratedData {
         }
         if (EnderIOCompat.isLoaded()) {
             data.grindingBalls();
+        }
+        if (KEnergyRecipes.isLoaded()) {
+            data.kenergyMats();
         }
         data.tags.forEach((path, values) -> data.files.put(path, tagJson(values)));
         GeneratedWorldgen.generate(data.files);
@@ -156,6 +160,14 @@ public final class GeneratedData {
         UniMatsContent.forEachUnificationTarget((material, prefix, item) -> {
             for (ResourceLocation extra : material.getExtraTags(prefix)) {
                 tag(CommonTags.ITEM_TAG_DIR, extra.getNamespace(), extra.getPath(), "#" + prefix.tagId(material));
+            }
+        });
+    }
+
+    private void kenergyMats() {
+        UniMatsContent.forEachUnificationTarget((material, prefix, item) -> {
+            if (prefix == TagPrefix.INGOT || prefix == TagPrefix.GEM || prefix == TagPrefix.DUST) {
+                tag(CommonTags.ITEM_TAG_DIR, CommonTags.NAMESPACE, KEnergyRecipes.matsPath(material), "#" + prefix.tagId(material));
             }
         });
     }

@@ -3,6 +3,8 @@ package io.github.twister716.unimats.api.material;
 import io.github.twister716.unimats.api.tag.TagPrefix;
 import net.minecraft.world.item.DyeColor;
 
+import java.util.List;
+
 public final class Materials {
     public static final Material IRON = metal("iron", 0xD8D8D8)
             .group(MaterialGroups.VANILLA)
@@ -1007,6 +1009,17 @@ public final class Materials {
             .existingItem(TagPrefix.DUST, "ae2:sky_dust")
             .build();
 
+    public static final Material CHLORIUM = kenergy("chlorium", 0x327B18)
+            .existingItem(TagPrefix.BLOCK, "kenergyengineering:chlorium_block")
+            .build();
+    public static final Material MUSHRIUM = kenergy("mushrium", 0x8061BD).build();
+    public static final Material POWERED_TIN = kenergy("powered_tin", 0x5E92C1)
+            .existingItem(TagPrefix.BLOCK, "kenergyengineering:powered_tin_block")
+            .build();
+    public static final Material STARLIGHT = modDust("starlight", 0x8040BD, MaterialGroups.KENERGY_ENGINEERING, "kenergyengineering:item/material/dust/starlight_dust")
+            .existingItem(TagPrefix.DUST, "kenergyengineering:starlight_dust")
+            .build();
+
     private Materials() {
     }
 
@@ -1086,6 +1099,14 @@ public final class Materials {
     private static Material.Builder avaritiaIntegration(Material.Builder builder, String name, TagPrefix... prefixes) {
         for (TagPrefix prefix : prefixes) {
             builder.alias(prefix, "avaritia_integration:" + name + "_" + prefix.getId().getPath());
+        }
+        return builder;
+    }
+
+    private static Material.Builder kenergy(String name, int color) {
+        Material.Builder builder = modMetal(name, color, MaterialGroups.KENERGY_ENGINEERING, "kenergyengineering:item/material/ingot/" + name + "_ingot");
+        for (TagPrefix prefix : List.of(TagPrefix.INGOT, TagPrefix.NUGGET, TagPrefix.DUST, TagPrefix.PLATE, TagPrefix.GEAR, TagPrefix.ROD, TagPrefix.WIRE)) {
+            builder.existingItem(prefix, "kenergyengineering:" + name + "_" + prefix.getId().getPath());
         }
         return builder;
     }
