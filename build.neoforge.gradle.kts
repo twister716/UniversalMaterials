@@ -53,7 +53,19 @@ neoForge {
 
     runs {
         register("client") {
-            ideName = "Client ${sc.current.project}"
+            ideName = "Client (All) ${sc.current.project}"
+            gameDirectory = file("../../run/")
+            client()
+        }
+
+        register("clientCore") {
+            ideName = "Client (Core) ${sc.current.project}"
+            gameDirectory = file("../../run/")
+            client()
+        }
+
+        register("clientCustom") {
+            ideName = "Client (Custom) ${sc.current.project}"
             gameDirectory = file("../../run/")
             client()
         }
@@ -65,6 +77,40 @@ neoForge {
             programArgument("--nogui")
         }
     }
+}
+
+val modSets = file("../../run/modsets")
+val customModSets = providers.gradleProperty("dev.mods")
+    .map { value -> value.split(',').map { it.trim() }.filter { it.isNotEmpty() } }
+    .orElse(emptyList())
+
+fun syncModsBeforeRun(run: String, configure: Sync.() -> Unit) {
+    val name = run.replaceFirstChar { it.uppercase() }
+    val sync = tasks.register<Sync>("sync${name}Mods") {
+        group = "mod development"
+        description = "Copies the selected mod sets from run/modsets into run/mods"
+        into(file("../../run/mods"))
+        includeEmptyDirs = false
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        configure()
+    }
+    tasks.matching { it.name == "prepare${name}Run" }.configureEach { dependsOn(sync) }
+}
+
+syncModsBeforeRun("client") {
+    from(modSets) {
+        include("*/*.jar")
+        eachFile { path = name }
+    }
+}
+
+syncModsBeforeRun("clientCore") {
+    from(modSets.resolve("common")) { include("*.jar") }
+}
+
+syncModsBeforeRun("clientCustom") {
+    from(modSets.resolve("common")) { include("*.jar") }
+    from(customModSets.map { sets -> sets.map { modSets.resolve(it) } }) { include("*.jar") }
 }
 
 java {
