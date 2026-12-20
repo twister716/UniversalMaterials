@@ -16,7 +16,7 @@ publish.github = "twister716/UniversalMaterials"
 ["1.21.1"]
 mod.mc_releases = ["1.21", "1.21.1"]
 publish.mc_versions = "1.21, 1.21.1"
-publish.curseforge_optional = "jei, fusion-connected-textures, mekanism, ender-io, enderio-evolution, voltex, environmental-core, environmental-tech, silent-gear, ltx-industries, actually-additions, applied-energistics-2, ae2-crystal-science, re-avaritia, nuclearcraft-neohaul, qmd, oritech, excessive-utilities, kenergy-engineering-retechnicalized"
+publish.curseforge_optional = "jei, fusion-connected-textures, mekanism, ender-io, enderio-evolution, voltex, environmental-core, environmental-tech, silent-gear, ltx-industries, actually-additions, applied-energistics-2, ae2-crystal-science, re-avaritia, nuclearcraft-neohaul, qmd, oritech, excessive-utilities, kenergy-engineering-retechnicalized, neovitae"
 
 [neoforge."1.21.1"]
 mod.mc_compat = "[1.21, 1.21.1]"

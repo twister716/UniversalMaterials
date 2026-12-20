@@ -25,6 +25,7 @@
   "group.unimats.excessive_utilities.desc": "Integration materials and parts for Excessive Utilities",
   "group.unimats.kenergyengineering": "Kenergy Engineering",
   "group.unimats.kenergyengineering.desc": "Integration materials and parts for Kenergy Engineering",
+  "group.unimats.neovitae.desc": "Integration materials and parts for Neo Vitae",
 
   "tagprefix.unimats.ingot": "%s Ingot",
   "tagprefix.unimats.gem": "%s",
@@ -335,6 +336,9 @@
   "material.unimats.mushrium": "Mushrium",
   "material.unimats.powered_tin": "Powered Tin",
   "material.unimats.starlight": "Starlight",
+
+  "_comment.material.neovitae": "Neo Vitae",
+  "material.unimats.hellforged": "Hellforged",
 
   "tooltip.unimats.hold_shift": "Hold %s for info",
   "tooltip.unimats.hold_ctrl": "Hold %s for source",

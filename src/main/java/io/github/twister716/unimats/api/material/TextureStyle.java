@@ -13,7 +13,8 @@ public record TextureStyle(Type type, @Nullable ResourceLocation pattern) {
         SOFT_FRAMED,
         OUTLINED,
         PATTERNED,
-        GLITCH
+        GLITCH,
+        CRYSTAL
     }
 
     /**
@@ -42,6 +43,13 @@ public record TextureStyle(Type type, @Nullable ResourceLocation pattern) {
      */
     public static TextureStyle patterned(String texture) {
         return new TextureStyle(Type.PATTERNED, UniMats.parse(texture));
+    }
+
+    /**
+     * Paints the shape with the palette's pale colors and puts its saturated colors on the lower-right edges, like ice or glass.
+     */
+    public static TextureStyle crystal() {
+        return new TextureStyle(Type.CRYSTAL, null);
     }
 
     /**

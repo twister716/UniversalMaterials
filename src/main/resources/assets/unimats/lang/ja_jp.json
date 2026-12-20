@@ -25,6 +25,7 @@
   "group.unimats.excessive_utilities.desc": "Excessive Utilitiesの連携素材と部品たち",
   "group.unimats.kenergyengineering": "Kenergy Engineering",
   "group.unimats.kenergyengineering.desc": "Kenergy Engineeringの連携素材と部品たち",
+  "group.unimats.neovitae.desc": "Neo Vitaeの連携素材と部品たち",
 
   "tagprefix.unimats.ingot": "%sインゴット",
   "tagprefix.unimats.gem": "%s",
@@ -345,6 +346,9 @@
   "material.unimats.mushrium": "マッシュリウム",
   "material.unimats.powered_tin": "強化錫",
   "material.unimats.starlight": "スターライト",
+
+  "_comment.material.neovitae": "Neo Vitae",
+  "material.unimats.hellforged": "ヘルフォージ",
 
   "tooltip.unimats.hold_shift": "%sで情報を表示",
   "tooltip.unimats.hold_ctrl": "%sで追加元を表示",

@@ -1020,6 +1020,15 @@ public final class Materials {
             .existingItem(TagPrefix.DUST, "kenergyengineering:starlight_dust")
             .build();
 
+    public static final Material HELLFORGED = modMetal("hellforged", 0x71B7BB, MaterialGroups.NEO_VITAE, "neovitae:item/ingot_hellforged")
+            .existingItem(TagPrefix.INGOT, "neovitae:ingot_hellforged")
+            .existingItem(TagPrefix.DUST, "neovitae:hellforged_dust")
+            .existingItem(TagPrefix.BLOCK, "neovitae:hellforged_block")
+            .existingItem(TagPrefix.RAW, "neovitae:raw_demonite")
+            .existingItem(TagPrefix.RAW_BLOCK, "neovitae:raw_demonite_block")
+            .textureStyle(TextureStyle.crystal())
+            .build();
+
     private Materials() {
     }
 

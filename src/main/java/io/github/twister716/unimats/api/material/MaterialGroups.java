@@ -68,6 +68,10 @@ public final class MaterialGroups {
             .withIcon("kenergyengineering:machine_pulverizer")
             .withTextColor(0x3C78B4, 0x0E2640)
             .withGradient(0xFFFFFF, 0x5E92C1);
+    public static final MaterialGroup NEO_VITAE = MaterialGroup.ofMod("neovitae")
+            .withIcon("neovitae:ingot_hellforged")
+            .withTextColor(0xB41E28, 0x40080C)
+            .withGradient(0xFFFFFF, 0xA01818);
     public static final MaterialGroup QMD = MaterialGroup.ofMod("qmd")
             .withIcon("qmd:accelerator_ion_source_basic")
             .withTextColor(0x3C8CDC, 0x0E2A46)

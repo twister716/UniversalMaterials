@@ -293,6 +293,9 @@ public final class GeneratedAssets {
                     .flatMap(BaseTextures::readModTextureFrames)
                     .map(pattern -> StyledTextures.patterned(base.get(), pattern, palette.get()));
         }
+        if (style.type() == TextureStyle.Type.CRYSTAL) {
+            return Optional.of(StyledTextures.crystal(base.get(), palette.get(), prefix == TagPrefix.WIRE || prefix == TagPrefix.BARE_WIRE));
+        }
         return Optional.of(StyledTextures.framed(base.get(), palette.get(), style.type()));
     }
 }

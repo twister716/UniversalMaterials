@@ -2,6 +2,7 @@ package io.github.twister716.unimats.client.texture;
 
 import io.github.twister716.unimats.api.material.TextureStyle;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -189,6 +190,85 @@ public final class StyledTextures {
             }
         }
         return result;
+    }
+
+    public static BufferedImage crystal(BufferedImage base, BufferedImage palette, boolean thin) {
+        List<Integer> body = new ArrayList<>();
+        List<Integer> glint = new ArrayList<>();
+        int size = Math.min(palette.getWidth(), palette.getHeight());
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                int argb = palette.getRGB(x, y);
+                if ((argb >>> 24) != 0xFF || body.contains(argb) || glint.contains(argb)) {
+                    continue;
+                }
+                float[] hsb = Color.RGBtoHSB((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, null);
+                (hsb[1] >= 0.5F && luminance(argb) >= 0.35F ? glint : body).add(argb);
+            }
+        }
+        if (body.isEmpty()) {
+            body.addAll(glint);
+        }
+        if (glint.isEmpty()) {
+            glint.addAll(body);
+        }
+        if (body.isEmpty()) {
+            return base;
+        }
+        Comparator<Integer> byLuminance = Comparator.comparingDouble(StyledTextures::luminance);
+        body.sort(byLuminance);
+        glint.sort(byLuminance);
+
+        int width = base.getWidth();
+        int height = base.getHeight();
+        float min = 1.0F;
+        float max = 0.0F;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (isOpaque(base, x, y)) {
+                    min = Math.min(min, luminance(base.getRGB(x, y)));
+                    max = Math.max(max, luminance(base.getRGB(x, y)));
+                }
+            }
+        }
+        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int argb = base.getRGB(x, y);
+                int alpha = argb >>> 24;
+                if (alpha == 0) {
+                    continue;
+                }
+                if (alpha != 0xFF) {
+                    result.setRGB(x, y, argb);
+                    continue;
+                }
+                float t = max > min ? (luminance(argb) - min) / (max - min) : 0.5F;
+                boolean below = !isOpaque(base, x, y + 1);
+                boolean lowerRight = !isOpaque(base, x + 1, y) || below;
+                boolean upperLeft = !isOpaque(base, x - 1, y) || !isOpaque(base, x, y - 1);
+                int color;
+                if (thin) {
+                    if (t > 0.6F) {
+                        color = pick(body, 0.6F + 0.4F * t);
+                    } else {
+                        color = below ? glint.get(glint.size() / 2) : pick(body, 0.3F);
+                    }
+                } else if (lowerRight && !upperLeft) {
+                    color = pick(glint, 0.4F + 0.6F * t);
+                } else if (lowerRight || upperLeft) {
+                    color = pick(body, 0.45F * t);
+                } else {
+                    color = t > 0.92F && !isOpaque(base, x - 1, y - 1) ? WHITE : pick(body, 0.35F + 0.65F * t);
+                }
+                result.setRGB(x, y, color);
+            }
+        }
+        return result;
+    }
+
+    private static boolean isOpaque(BufferedImage image, int x, int y) {
+        return x >= 0 && y >= 0 && x < image.getWidth() && y < image.getHeight() && (image.getRGB(x, y) >>> 24) == 0xFF;
     }
 
     public static byte[] glitchMeta() {

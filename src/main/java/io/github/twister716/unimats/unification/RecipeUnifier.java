@@ -25,7 +25,7 @@ import java.util.function.Function;
 public final class RecipeUnifier {
     private static final String PRODUCT_KEY = "itemProducts";
     static final Set<String> OUTPUT_KEYS = Set.of("result", "results", "output", "outputs",
-            "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output", PRODUCT_KEY);
+            "byproduct", "byproducts", "secondary_output", "secondaryOutput", "item_results", "item_output", "guaranteed_outputs", "chance_outputs", PRODUCT_KEY);
     private static final Set<String> STACK_ID_KEYS = Set.of("id", "item");
     private static final Set<String> INGREDIENT_EXTRA_KEYS = Set.of("count", "consume_chance");
     private static final String KEYED_FORM = "form";
